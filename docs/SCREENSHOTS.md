@@ -1,22 +1,29 @@
-# Device screenshot checklist
+# DeejayFish screenshots
 
-Capture DeejayFish 1.1.6 on the phone using a consistent ambience, Balanced spacing and Medium text and icons. Use a privacy-safe account display name and sample music; avoid credentials, private playlists, family names and notifications. Retain original PNG resolution; do not add decorative mock-up frames.
+Screenshots from DeejayFish on Sailfish OS. Select any image to view it at full resolution. Account labels in Home and Settings are redacted.
 
-| Screen | Filename | Content |
+## Home and discovery
+
+| Home | Saved collections | Discover |
 | --- | --- | --- |
-| Home, upper section | `home.png` | Search, library, downloads, podcasts and radio |
-| Home, middle section | `home-shelves.png` | Saved albums, playlists and artists |
-| Now playing | `now-playing.png` | Artwork and transport controls |
-| Discover | `discover.png` | Recommendations and section spacing |
-| Album | `album.png` | Numbered tracks and durations |
-| Search | `search.png` | Tabs and results |
-| Playlist | `playlist.png` | Song and artist typography |
-| Artist | `artist.png` | Artist header, songs and releases |
-| Queue | `queue.png` | Current track and reorder handles |
-| Downloads | `downloads.png` | Category controls and saved library |
-| Album grid | `albums.png` | Artwork and titles |
-| Settings | `settings.png` | Grouped navigation |
-| Appearance | `appearance.png` | Preview and appearance choices |
-| Podcast | `podcasts.png` | Episode listing and icons |
+| [<img src="screenshots/home.png" width="210" alt="Library shortcuts and saved albums on Home">](screenshots/home.png) | [<img src="screenshots/home-shelves.png" width="210" alt="Saved playlists, saved artists and Flow on Home">](screenshots/home-shelves.png) | [<img src="screenshots/discover.png" width="210" alt="Flow, mood mixes and genre shortcuts">](screenshots/discover.png) |
 
-Save the captures in `docs/screenshots/1.1.6/`. Use Home, Now playing, Discover, Album, Search and Queue in the main README gallery; link the remaining screenshots from the user guide. The Home shelves capture may supplement the gallery. Review all images for sensitive information before committing. Do not label mock-ups or previous-release images as current screenshots.
+[Recommendations and editorial collections](screenshots/discover-recommendations.png) · [Podcasts](screenshots/podcasts.png)
+
+## Library and playback
+
+| Saved albums | Playlist | Album |
+| --- | --- | --- |
+| [<img src="screenshots/saved-albums.png" width="210" alt="Saved albums in list layout with filtering and sorting">](screenshots/saved-albums.png) | [<img src="screenshots/playlist.png" width="210" alt="Playlist details with playback controls and song list">](screenshots/playlist.png) | [<img src="screenshots/album.png" width="210" alt="Album details with its original track order">](screenshots/album.png) |
+
+[Sort a collection](screenshots/album-sort.png) · [Saved artists](screenshots/saved-artists.png) · [Song actions](screenshots/track-actions.png) · [Album actions](screenshots/album-actions.png)
+
+## Artists and settings
+
+| Artist | Artist information | Settings |
+| --- | --- | --- |
+| [<img src="screenshots/artist.png" width="210" alt="Artist page with top songs and albums">](screenshots/artist.png) | [<img src="screenshots/artist-biography.png" width="210" alt="Artist biography and a link to upcoming dates">](screenshots/artist-biography.png) | [<img src="screenshots/settings.png" width="210" alt="Grouped accounts, experience, privacy and link handling settings">](screenshots/settings.png) |
+
+[Related artists](screenshots/related-artists.png) · [Upcoming dates](screenshots/artist-dates.png) · [Orchestra page](screenshots/orchestra.png) · [Orchestra biography](screenshots/orchestra-biography.png) · [Orchestra dates](screenshots/orchestra-dates.png)
+
+[User guide](USER-GUIDE.md)

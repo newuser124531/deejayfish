@@ -1,46 +1,53 @@
-<p align="center"><img src="icons/172x172/harbour-deejayfish.png" width="116" alt="DeejayFish icon"></p>
+<p align="center"><img src="icons/172x172/harbour-deejayfish.png" width="112" alt="DeejayFish icon"></p>
 
 # DeejayFish
 
-**Native music streaming for Sailfish OS.**
+DeejayFish is an unofficial, native Sailfish OS replacement for the Deezer Android app, intended for the same everyday listening. **It requires a valid paid Deezer subscription. Songs cannot be exported through the application.** Downloads are encrypted and play inside DeejayFish.
 
-DeejayFish is an independent, unofficial Deezer client built with Sailfish Silica and the OpenDeezer engine. It brings music discovery, personal libraries, playback and encrypted offline listening together in a native interface.
+## Listen on Sailfish OS
 
-## Features
+- Browse your saved songs, albums, artists and playlists. Search your library and the Deezer catalogue, or start listening with Flow, charts and recommendations.
+- Manage the playback queue and use native media controls, gapless playback, a sleep timer and lyrics where available.
+- Save songs for offline listening, manage the download queue and switch between supported linked Family profiles.
+- Open Deezer links directly on the song, album, artist or playlist page. Podcasts and radio are available where supported.
 
-- Music discovery, Flow, charts, search, saved songs, albums, artists and playlists; podcasts and live radio where supported.
-- Personal Home shelves with recently played, recently added and daily rotating selections.
-- Queue editing, shuffle, repeat, lyrics where available, gapless playback, sleep timer and system media controls.
-- Encrypted offline listening, persistent download queue, individual retries and storage management.
-- Linked Family profiles with separate libraries and caches, and downloads retained on sign-out.
-- Sailfish ambience or plain background, independent text, icon and density settings, and [47 interface languages (partial translations)](docs/LANGUAGES.md).
-- Deezer-only native link associations with browser fallback, local listening-history clearing and experimental Chromecast and DLNA for online playback.
+<p>
+<img src="docs/screenshots/home.png" width="210" alt="Home showing library shortcuts and saved albums">
+<img src="docs/screenshots/discover.png" width="210" alt="Discover showing Flow, moods and recommendations">
+<img src="docs/screenshots/album.png" width="210" alt="An album with numbered songs and playback controls">
+</p>
 
-## Installation
+[Full screenshot gallery](docs/SCREENSHOTS.md) · [User guide](docs/USER-GUIDE.md)
 
-The target is Sailfish OS 5.2 ARM64. Install the `harbour-deejayfish` RPM from [Releases](https://github.com/newuser124531/deejayfish/releases) using an authorised GitHub account or repository-scoped read-only token. Close the application before updating. See the [installation guide](docs/INSTALLATION.md) and [compatibility notes](docs/COMPATIBILITY.md).
+## Install
 
-## Screenshots
+DeejayFish targets **Sailfish OS 5.2 on ARM64**. Download the RPM and its checksum from [GitHub Releases](https://github.com/newuser124531/deejayfish/releases). Close DeejayFish before an upgrade. The [installation guide](docs/INSTALLATION.md) covers Harpoon, upgrades and first sign-in.
 
-Device screenshots for the current interface are being collected. See the [capture checklist](docs/SCREENSHOTS.md).
+## Development and maintenance
+
+As with TubeFish and AtlasFish, I want to be transparent about my work on DeejayFish.
+
+1. I developed my contributions with AI assistance.
+2. I'm not a software developer by profession.
+3. I will maintain and update DeejayFish.
+
+That disclosure applies to my contributions to DeejayFish. OpenDeezer and its contributors deserve credit for the underlying engine. Deezer can change its services, so compatibility takes ongoing maintenance. Please report reproducible problems through [GitHub Issues](https://github.com/newuser124531/deejayfish/issues).
 
 ## Documentation
 
-| Using DeejayFish | Development and maintenance |
+| Using DeejayFish | Developing DeejayFish |
 | --- | --- |
-| [Installation and updates](docs/INSTALLATION.md) | [Build and publish](docs/BUILDING.md) |
+| [Installation and updates](docs/INSTALLATION.md) | [Build and release](docs/BUILDING.md) |
 | [User guide](docs/USER-GUIDE.md) | [Architecture](docs/ARCHITECTURE.md) |
-| [Interface languages](docs/LANGUAGES.md) | [Interface conventions](docs/INTERFACE.md) |
-| [Compatibility and limitations](docs/COMPATIBILITY.md) | [Dependencies](docs/DEPENDENCIES.md) |
+| [Screenshots](docs/SCREENSHOTS.md) | [Maintenance](docs/MAINTENANCE.md) |
+| [Language coverage](docs/LANGUAGES.md) | [Dependencies](docs/DEPENDENCIES.md) |
+| [Compatibility](docs/COMPATIBILITY.md) | [Contributing](CONTRIBUTING.md) |
 | [Privacy](PRIVACY.md) | [Security](SECURITY.md) |
-| [Changelog](CHANGELOG.md) | [Maintenance](docs/MAINTENANCE.md) · [Contributing](CONTRIBUTING.md) |
 
-## Service and rights
-
-DeejayFish is designed to provide native music listening similar to Deezer's official mobile applications. An active Deezer subscription is required for full music playback and offline listening. Saved music is retained in an encrypted application cache and cannot be exported through the application. No music is supplied or distributed with DeejayFish.
-
-DeejayFish is not affiliated with, endorsed by or authorised by Deezer. Use is subject to applicable law and Deezer's terms of service. All trademarks and media rights belong to their respective owners.
+[Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 
 ## Credits and licence
 
-Thanks to [OpenDeezer](https://github.com/Cycl0o0/OpenDeezer), its contributors and the Sailfish OS community. DeejayFish extends the pinned OpenDeezer engine with a native frontend. Licensed under [AGPL-3.0](LICENSE), with an [MIT bootstrap component](LICENSE.bootstrap). See [third-party notices](THIRD-PARTY-NOTICES.md).
+DeejayFish is an independent project. Deezer provides the catalogue and subscription service. Use is subject to Deezer's terms and applicable law. Trademarks and media rights belong to their respective owners.
+
+Built with Sailfish Silica and [OpenDeezer](https://github.com/Cycl0o0/OpenDeezer). The project is licensed under [AGPL-3.0](LICENSE), with an [MIT-licensed bootstrap component](LICENSE.bootstrap).

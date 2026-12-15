@@ -126,7 +126,9 @@ DeejayPage {
         id: startup; interval: 300
         onTriggered: {
             if (engine.savedSession && !engine.connected) {
-                if (engine.ready && !engine.networkAvailable()) home.browse("offline", "Downloads", "");
+                if (engine.ready && !engine.networkAvailable()) {
+                    if (home.status === PageStatus.Active) home.browse("offline", "Downloads", "");
+                }
                 else engine.restoreSession();
             } else if (!home.initialLoginShown && home.status === PageStatus.Active && engine.configured &&
                        !engine.savedSession && !engine.connected && !engine.connecting && !engine.linkedProfile) {

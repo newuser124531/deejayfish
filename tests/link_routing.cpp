@@ -22,6 +22,16 @@ int main(int argc,char **argv) {
     const QUrl base(shortLink);
     check(allowedRedirect(base,QUrl(direct)).toString()==direct,"direct redirect");
     check(allowedRedirect(base,QUrl("/s/other")).toString()=="https://link.deezer.com/s/other","relative share redirect");
+    const QUrl landing("https://link.deezer.com/?awf=ignored&dest=https%3A%2F%2Fwww.deezer.com%2Fen%2Ftrack%2F1042382%3Futm_source%3Duser_sharing%26deferredFl%3D1&iwf=ignored");
+    check(allowedRedirect(base,landing).toString()==direct,"current Deezer share landing destination");
+    for(const QString &u:QStringList{
+            "https://link.deezer.com/?dest=https%3A%2F%2Fexample.org%2Ftrack%2F1",
+            "https://link.deezer.com/?dest=http%3A%2F%2Fwww.deezer.com%2Ftrack%2F1",
+            "https://link.deezer.com/?dest=deezer%3A%2F%2Ftrack%2F1",
+            "https://link.deezer.com/?dest=https%3A%2F%2Fdeezer.com%2Ftrack%2F1&dest=https%3A%2F%2Fdeezer.com%2Ftrack%2F2",
+            "https://example.org/?dest=https%3A%2F%2Fdeezer.com%2Ftrack%2F1",
+            "https://person@link.deezer.com/?dest=https%3A%2F%2Fdeezer.com%2Ftrack%2F1"})
+        check(!allowedRedirect(base,QUrl(u)).isValid(),"reject untrusted share landing destination");
     for(const QString &u:QStringList{"https://example.org/track/1","http://www.deezer.com/track/1","https://www.deezer.com:8443/track/1","https://deezer.com@evil.example/track/1","file:///tmp/x"})
         check(!allowedRedirect(base,QUrl(u)).isValid(),"reject unsafe redirect");
     if(!failures)std::cout<<"Qt Deezer link routing fixtures passed.\n";

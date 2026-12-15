@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.9
+
+- Reorganise the native link receiver, short-link resolver and sign-in handoff.
+- Publish the screenshot gallery and update the listening, offline and installation guides.
+
+## 1.1.8
+
+- Register Deezer links in the current Sailfish session during installation and for each user at sign-in. DeejayFish and Android Deezer can both appear in the Open link chooser.
+
+## 1.1.7
+
+- Open Deezer links directly on the song, album, artist or playlist page through Sailfish's Open link chooser.
+- Support the landing redirects used by current Deezer short shares and resume the same destination after sign-in.
+- Refresh the Deezer host associations after installation and enable Sailfish D-Bus activation.
+
 ## 1.1.6
 
 - Replace generic browser chooser registrations with a single Deezer-specific application entry and safely retire legacy routing records.

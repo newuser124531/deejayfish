@@ -21,7 +21,8 @@ DeejayPage {
     property bool offlineBrowse: kind==="offline" || kind==="offlineCollection"
     property bool albumSequence: kind==="album" || (kind==="offlineCollection" && (argument.indexOf("album:")===0||argument.indexOf("album-name:")===0))
     readonly property var albumPositions: albumSequence ? Browse.albumTrackPositions(tracks,kind==="offlineCollection"&&argument.indexOf("album:")===0?engine.offlineAlbumCatalogs[argument.slice(6)]:[],kind==="album") : []
-    property string linkedTrackId: ""
+    property bool loadPlaylistTitle: false
+    property int playlistTitleToken: -1
     property bool fixedCollectionHeader: (libraryCollection || kind==="localArtists") && height>=width
     property bool detail: kind==="artist" || kind==="album" || kind==="playlist" || kind==="episodes"
     property bool filterable: kind==="profileArtists" || kind==="profileAlbums" || kind==="playlists" || kind==="localArtists" || kind==="favoritePodcasts" || kind==="favorites" || kind==="playlist" || offlineBrowse
@@ -202,7 +203,12 @@ DeejayPage {
         else pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:row.type==="podcast"?"episodes":row.type,titleText:Browse.title(x),argument:String(x.id),detailItem:x})
     }
     function showPlayer() { pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml")) }
-    Component.onCompleted: { initialised=true; if(!searchMode || kind==="podcasts" || search.text.trim().length>=2) load();if(kind==="podcasts"&&search.text.trim().length>=2)engine.refreshFavorites("podcast") }
+    Component.onCompleted: {
+        initialised=true;
+        if(!searchMode || kind==="podcasts" || search.text.trim().length>=2) load();
+        if(kind==="podcasts"&&search.text.trim().length>=2)engine.refreshFavorites("podcast");
+        if(loadPlaylistTitle&&kind==="playlist")playlistTitleToken=engine.request("playlistDetails",argument);
+    }
     onStatusChanged: if(status===PageStatus.Active) {
         if(firstFocus && kind==="search") { firstFocus=false; search.forceActiveFocus() }
         if(libraryDirty && (!searchMode||(kind==="podcasts"&&search.text.trim().length<2)) && requestToken<0){libraryDirty=false;load(true)}
@@ -213,7 +219,14 @@ DeejayPage {
     Connections {
         target: engine
         onResponse: {
-            if(token===page.datesToken){page.datesToken=-1;page.datesLoaded=true;page.datesComplete=!result.error&&result.complete===true;page.addedDates=result.dates||{};page.rebuild()}
+            if(token===page.playlistTitleToken){
+                page.playlistTitleToken=-1;
+                if(!result.error&&String(result.id)===page.argument&&result.name){
+                    page.titleText=result.name;
+                    page.detailItem={id:page.argument,name:result.name};
+                }
+            }
+            else if(token===page.datesToken){page.datesToken=-1;page.datesLoaded=true;page.datesComplete=!result.error&&result.complete===true;page.addedDates=result.dates||{};page.rebuild()}
             else if(token===page.artistToken){page.artistToken=-1;if(page.status===PageStatus.Active&&result.artistId)pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"artist",argument:String(result.artistId),titleText:result.artistName||result.artist||page.artistNameHint});else if(result.error){page.notice=result.error;noticeTimer.restart()}}
             else {
                 // The search field is fixed above the result view. Protect
@@ -436,7 +449,6 @@ DeejayPage {
         delegate: ListItem {
             id: itemDelegate; property var entry: modelData; property bool isSection: entry.type==="section"
             property bool numberedTrack: page.albumSequence && entry.type==="track"
-            property bool linkedTrack: page.linkedTrackId!=="" && entry.type==="track" && String(entry.item.id)===page.linkedTrackId
             property int albumPosition: numberedTrack ? (page.albumPositions[entry.trackIndex]||0) : 0
             enabled: !page.searchMode || !page.loading
             property bool podcastRow: page.kind==="podcasts"&&entry.type==="podcast"
@@ -485,7 +497,7 @@ DeejayPage {
             // album numbering changes layout, not the track title or artist size.
             Column {
                 id: trackWords; visible: !itemDelegate.isSection; anchors.left: itemDelegate.numberedTrack?albumNumber.right:itemDelegate.episodeRow?episodeBadge.right:art.right; anchors.leftMargin: itemDelegate.numberedTrack?numberSpace.implicitWidth:Theme.paddingSmall; anchors.right: durationLabel.left; anchors.rightMargin: itemDelegate.numberedTrack?Math.max(2,Theme.paddingSmall/2):Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; spacing: itemDelegate.simpleRow?0:Theme.paddingSmall*engine.uiDensityScale/3
-                Label { id: trackTitle; width: parent.width; text: itemDelegate.isSection?"":Browse.title(entry.item); textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; color: itemDelegate.highlighted || itemDelegate.linkedTrack || (!itemDelegate.isSection && entry.type==="track" && String(entry.item.id)===String(engine.current.id))?Theme.highlightColor:Theme.primaryColor; font.pixelSize: (itemDelegate.episodeRow?Theme.fontSizeSmall:Theme.fontSizeMedium)*engine.uiTextScale }
+                Label { id: trackTitle; width: parent.width; text: itemDelegate.isSection?"":Browse.title(entry.item); textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; color: itemDelegate.highlighted || (!itemDelegate.isSection && entry.type==="track" && String(entry.item.id)===String(engine.current.id))?Theme.highlightColor:Theme.primaryColor; font.pixelSize: (itemDelegate.episodeRow?Theme.fontSizeSmall:Theme.fontSizeMedium)*engine.uiTextScale }
                 BackgroundItem { width: parent.width; height: visible?artistSubtitle.implicitHeight:0; visible: !itemDelegate.episodeRow&&(!itemDelegate.numberedTrack||(!page.detailItem.id||Browse.subtitle(entry.item,"track")!==Browse.subtitle(page.detailItem,"album"))); enabled: !itemDelegate.isSection&&engine.connected&&!page.selectionMode&&(entry.type==="album"||entry.type==="track"); onClicked: page.openArtist(entry.item,entry.type)
                     Label { id: artistSubtitle; width: parent.width; text: itemDelegate.isSection?"":((!itemDelegate.numberedTrack&&entry.type==="track"&&engine.offlineCount>=0&&engine.isSaved(String(entry.item.id)))?"✓ ":"")+Browse.subtitle(entry.item,entry.type)+(parent.enabled?"  ›":""); truncationMode: TruncationMode.Fade; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
                 }

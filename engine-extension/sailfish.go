@@ -118,15 +118,23 @@ func SFMutateLibrary(session, expectedID, payload *C.char) *C.char {
 
 //export SFTrackLinks
 func SFTrackLinks(id *C.char) *C.char {
-	links, err := deezer.New("").SailfishTrackLinks(C.GoString(id))
+	requested := C.GoString(id)
+	links, track, err := deezer.New("").SailfishTrackLinks(requested)
 	if err != nil {
 		return C.CString(`{"error":"Could not load track links"}`)
 	}
-	b, err := json.Marshal(links)
-	if err != nil {
-		return C.CString(`{"error":"Invalid links"}`)
+	result := make(map[string]any, len(links)+1)
+	for key, value := range links {
+		result[key] = value
 	}
-	return C.CString(string(b))
+	if track.ID == requested && track.Name != "" {
+		song := bridge.FromTrack(track)
+		result["track"] = struct {
+			bridge.Track
+			AlbumID string `json:"albumId,omitempty"`
+		}{song, links["albumId"]}
+	}
+	return jsonStr(result, nil)
 }
 
 //export SFRemoveDownloads

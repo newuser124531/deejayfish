@@ -11,9 +11,13 @@ Native ARM64 RPM targeting Sailfish OS 5.2.0.15 and Qt 5.6.3. A paid Deezer subs
 3. Open DeejayFish and verify the account, preferences and saved-track counts. The application preserves the private data namespace across updates. Never run another client against the same private storage; an exclusive engine lock prevents concurrent engine access. If another package using that namespace is installed, close and remove it before installation, without clearing private data.
 4. If retained data is not visible, stop and inspect before signing in to a different account or deleting files.
 
+The RPM registers DeejayFish for Deezer links in the active Sailfish session at installation. Registration also runs at Sailfish login for users who were signed out. From Messages, select **DeejayFish** in the Open link chooser.
+
+If an SSH transfer stalls, the deployment script retries over a fresh connection and checks the uploaded RPM before installation. Run the same script with `--resume` from the build directory to retry an inspected build. The install terminal prints a confirmation when developer authentication succeeds and RPM starts.
+
 ## Migration from 1.1.4 or 1.1.5 test builds
 
-Before installing 1.1.6 over a test build that registered a generic browser chooser, run the source archive's `tools/retire-link-chooser.sh` as the ordinary phone user. The supplied `deploy.sh` does this automatically. For manual RPM or Harpoon installation, from the extracted source on the computer run:
+Before installing 1.1.9 over a test build that registered a generic browser chooser, run the source archive's `tools/retire-link-chooser.sh` as the ordinary phone user. The supplied `deploy.sh` does this automatically. For manual RPM or Harpoon installation, from the extracted source on the computer run:
 
 ```sh
 ssh defaultuser@PHONE_ADDRESS 'sh -s' < tools/retire-link-chooser.sh

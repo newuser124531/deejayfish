@@ -1,62 +1,133 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+
 #include <QRegularExpression>
-#include <QStringList>
 #include <QUrl>
+#include <QUrlQuery>
 
 namespace DeejayLinks {
-// Validate before dispatch. The general browser route preserves ordinary web URLs;
-// the music route accepts only explicitly enumerated service hosts and entity paths.
-inline QUrl webUrl(const QString &text) {
-    if (text.isEmpty() || text.size()>4096 || text.contains('\\')) return {};
-    for (const QChar c : text) if (c.unicode()<=0x20 || c.unicode()==0x7f) return {};
-    const QUrl u(text,QUrl::StrictMode);
-    if (!u.isValid() || u.host().isEmpty() || u.authority().contains(QLatin1Char('@')) ||
-        (u.scheme()!=QStringLiteral("http") && u.scheme()!=QStringLiteral("https"))) return {};
-    return u;
-}
-inline bool shortHost(const QString &host) {
-    return host==QStringLiteral("link.deezer.com") || host==QStringLiteral("deezer.page.link") || host==QStringLiteral("dzr.page.link");
-}
-inline bool serviceWeb(const QUrl &u) {
-    return u.isValid() && (u.host()==QStringLiteral("deezer.com") || u.host()==QStringLiteral("www.deezer.com") || shortHost(u.host()));
-}
-inline QUrl canonical(const QString &text) {
-    if (text.isEmpty() || text.size()>4096 || text.contains('\\')) return {};
-    for (const QChar c : text) if (c.unicode()<=0x20 || c.unicode()==0x7f) return {};
-    // Entity IDs and short-link tokens never require percent-encoded paths.
-    if (text.section(QLatin1Char('?'),0,0).section(QLatin1Char('#'),0,0).contains(QLatin1Char('%'))) return {};
-    const QUrl web=webUrl(text);
-    const QUrl raw(text,QUrl::StrictMode);
-    const bool custom=raw.isValid() && raw.scheme()==QStringLiteral("deezer") && !raw.authority().contains(QLatin1Char('@')) && raw.port()==-1 && text.size()<=4096 && !text.contains('\\');
-    if (!web.isValid() && !custom) return {};
-    QString path;
-    if (custom) path="/"+raw.host()+raw.path(QUrl::FullyEncoded);
-    else {
-        if (web.port()!=-1 || (web.host()!=QStringLiteral("www.deezer.com") && web.host()!=QStringLiteral("deezer.com"))) return {};
-        path=web.path(QUrl::FullyEncoded);
+
+inline QUrl parsedUrl(const QString &text)
+{
+    if (text.isEmpty() || text.size() > 4096 || text.contains('\\'))
+        return {};
+    for (const QChar character : text) {
+        if (character.unicode() <= 0x20 || character.unicode() == 0x7f)
+            return {};
     }
-    static const QRegularExpression entity(QStringLiteral("^/(?:[a-zA-Z]{2}(?:-[a-zA-Z]{2})?/)?(track|album|artist|playlist|show|podcast)/([1-9][0-9]{0,18})/?$"),QRegularExpression::CaseInsensitiveOption);
-    const auto match=entity.match(path);
-    if (!match.hasMatch()) return {};
-    return QUrl(QStringLiteral("https://www.deezer.com/")+match.captured(1).toLower()+"/"+match.captured(2));
+
+    const QUrl url(text, QUrl::StrictMode);
+    if (!url.isValid() || url.host().isEmpty() || url.authority().contains(QLatin1Char('@')))
+        return {};
+    return url;
 }
-inline QUrl shortUrl(const QString &text) {
-    if (text.section(QLatin1Char('?'),0,0).section(QLatin1Char('#'),0,0).contains(QLatin1Char('%'))) return {};
-    QUrl url=webUrl(text);
-    if (!url.isValid() || url.scheme()!=QStringLiteral("https") || url.port()!=-1 || !shortHost(url.host())) return {};
+
+inline bool isWeb(const QUrl &url)
+{
+    return url.scheme() == QStringLiteral("http") || url.scheme() == QStringLiteral("https");
+}
+
+inline QUrl webUrl(const QString &text)
+{
+    const QUrl url = parsedUrl(text);
+    return isWeb(url) ? url : QUrl();
+}
+
+inline bool catalogHost(const QString &host)
+{
+    return host == QStringLiteral("deezer.com") || host == QStringLiteral("www.deezer.com");
+}
+
+inline bool shortHost(const QString &host)
+{
+    return host == QStringLiteral("link.deezer.com") ||
+           host == QStringLiteral("deezer.page.link") ||
+           host == QStringLiteral("dzr.page.link");
+}
+
+inline bool serviceWeb(const QUrl &url)
+{
+    return url.isValid() && (catalogHost(url.host()) || shortHost(url.host()));
+}
+
+inline bool hasPlainPath(const QString &text)
+{
+    // Entity IDs and share tokens use ASCII paths. Check the supplied string
+    // before QUrl can normalise a percent-encoded path.
+    return !text.section(QLatin1Char('?'), 0, 0).section(QLatin1Char('#'), 0, 0)
+        .contains(QLatin1Char('%'));
+}
+
+inline QUrl canonical(const QString &text)
+{
+    if (!hasPlainPath(text))
+        return {};
+    const QUrl url = parsedUrl(text);
+    if (!url.isValid() || url.port() != -1)
+        return {};
+
+    QString path = url.path(QUrl::FullyEncoded);
+    if (url.scheme() == QStringLiteral("deezer"))
+        path.prepend(QLatin1Char('/') + url.host());
+    else if (!isWeb(url) || !catalogHost(url.host()))
+        return {};
+
+    static const QRegularExpression entity(
+        QStringLiteral("^/(?:[a-zA-Z]{2}(?:-[a-zA-Z]{2})?/)?(track|album|artist|playlist|show|podcast)/([1-9][0-9]{0,18})/?$"),
+        QRegularExpression::CaseInsensitiveOption);
+    const auto match = entity.match(path);
+    if (!match.hasMatch())
+        return {};
+    return QUrl(QStringLiteral("https://www.deezer.com/") + match.captured(1).toLower() +
+                QLatin1Char('/') + match.captured(2));
+}
+
+inline QUrl shortUrl(const QString &text)
+{
+    if (!hasPlainPath(text))
+        return {};
+    QUrl url = webUrl(text);
+    if (!url.isValid() || url.scheme() != QStringLiteral("https") ||
+        url.port() != -1 || !shortHost(url.host()))
+        return {};
+
     static const QRegularExpression path(QStringLiteral("^/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*/?$"));
-    if (!path.match(url.path(QUrl::FullyEncoded)).hasMatch()) return {};
-    url.setQuery(QString());url.setFragment(QString());return url;
+    if (!path.match(url.path(QUrl::FullyEncoded)).hasMatch())
+        return {};
+    url.setQuery(QString());
+    url.setFragment(QString());
+    return url;
 }
-inline QUrl musicUrl(const QString &text) {
-    const auto direct=canonical(text);
-    return direct.isValid()?direct:shortUrl(text);
+
+inline QUrl musicUrl(const QString &text)
+{
+    const QUrl direct = canonical(text);
+    return direct.isValid() ? direct : shortUrl(text);
 }
-inline QUrl allowedRedirect(const QUrl &base,const QUrl &location) {
-    if (location.isEmpty()) return {};
-    const QUrl next=base.resolved(location);
-    if (next.scheme()!=QStringLiteral("https")) return {};
-    return musicUrl(next.toString(QUrl::FullyEncoded));
+
+inline QUrl allowedRedirect(const QUrl &base, const QUrl &location)
+{
+    if (location.isEmpty())
+        return {};
+    const QUrl next = base.resolved(location);
+    if (next.scheme() != QStringLiteral("https"))
+        return {};
+
+    const QString encoded = next.toString(QUrl::FullyEncoded);
+    const QUrl direct = musicUrl(encoded);
+    if (direct.isValid())
+        return direct;
+
+    // Deezer's share landing page embeds its destination in a query parameter.
+    // Use the validated item URL without requesting the landing page itself.
+    if (!webUrl(encoded).isValid() || next.host() != QStringLiteral("link.deezer.com") ||
+        next.port() != -1 || next.path() != QStringLiteral("/"))
+        return {};
+
+    const auto destinations = QUrlQuery(next).allQueryItemValues(QStringLiteral("dest"), QUrl::FullyDecoded);
+    if (destinations.size() != 1 || webUrl(destinations.first()).scheme() != QStringLiteral("https"))
+        return {};
+    return canonical(destinations.first());
 }
-}
+
+} // namespace DeejayLinks

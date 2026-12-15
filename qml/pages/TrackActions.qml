@@ -12,6 +12,7 @@ DeejayPage {
     property var selection: []
     property string playlistId: ""
     property bool offlineSource: false
+    property bool linkedSong: false
     property var itemData: entity.id || entity.name ? entity : track
     property var music: []
     property int collectionToken: -1
@@ -135,13 +136,13 @@ DeejayPage {
         MusicMenu { onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
         Column {
             id: col; width: parent.width; spacing: Theme.paddingSmall
-            PageHeader { title: I18n.t(engine.uiLanguage,"Actions") }
+            PageHeader { title: I18n.t(engine.uiLanguage,page.linkedSong?"Song":"Actions") }
             Row {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingMedium
                 Artwork { id: cover; width: Theme.itemSizeLarge*1.2; height: width; artworkUrl: page.itemData.artworkUrl || ""; placeholderIcon: page.entityType==="artist"?"icon-m-media-artists":page.entityType==="album"?"icon-m-media-albums":"icon-m-music" }
                 Column { width: parent.width-parent.spacing-cover.width; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.paddingSmall
-                    Label { width: parent.width; text: Browse.title(page.itemData); wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; font.pixelSize: Theme.fontSizeLarge }
-                    Label { width: parent.width; text: page.entityType==="selection"?page.music.length+" songs":Browse.subtitle(page.itemData,page.entityType); truncationMode: TruncationMode.Fade; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
+                    Label { width: parent.width; text: Browse.title(page.itemData); textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; font.pixelSize: Theme.fontSizeLarge }
+                    Label { width: parent.width; text: page.entityType==="selection"?page.music.length+" songs":Browse.subtitle(page.itemData,page.entityType); textFormat: Text.PlainText; truncationMode: TruncationMode.Fade; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
                 }
             }
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: page.collectionToken>=0||page.radioToken>=0||page.navigationToken>=0; visible: running; size: BusyIndicatorSize.Medium }

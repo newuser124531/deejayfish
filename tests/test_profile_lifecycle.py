@@ -1,6 +1,7 @@
 """Profile lifecycle regressions and a Linux execution fixture; no real account."""
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -13,11 +14,13 @@ CPP = (ROOT/'src/engine.cpp').read_text()
 class ProfileLifecycleTests(unittest.TestCase):
     def test_explicit_relaunch_only_after_safe_transition(self):
         main = (ROOT/'src/main.cpp').read_text()
-        self.assertIn('restart=engine.restartRequested()', main)
+        self.assertRegex(main, r'restart\s*=\s*engine\.restartRequested\(\)')
         self.assertIn('bus.unregisterService(service)', main)
-        self.assertLess(main.index('const int result=runApplication('),
+        launch = re.search(r'const int result\s*=\s*runApplication\(', main)
+        self.assertIsNotNone(launch)
+        self.assertLess(launch.start(),
                         main.index('DeejayFishLifecycle::replaceImage("/usr/bin/harbour-deejayfish")'))
-        self.assertIn('if(restart){', main)
+        self.assertRegex(main, r'if\s*\(restart\)\s*\{')
         self.assertEqual(CPP.count('restartApplication();'), 2)
         self.assertIn('restartRequested_=true;\n    QCoreApplication::quit();', CPP)
         self.assertIn('QCoreApplication::quit()', CPP.split('bool Engine::resetCacheOnNextLaunch()',1)[1].split('void Engine::forgetSession',1)[0])

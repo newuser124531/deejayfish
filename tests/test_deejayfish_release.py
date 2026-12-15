@@ -29,14 +29,16 @@ class DeejayRelease(unittest.TestCase):
         self.assertIn('page.openSection("about")',page)
         self.assertNotIn('cannot be exported through the app',page)
         self.assertIn('LanguagePage.qml',page)
-    def test_placeholder_gallery_and_privacy(self):
+    def test_gallery_and_service_terms(self):
         readme=(ROOT/'README.md').read_text()
         self.assertNotIn('Screenshot pending',readme)
         self.assertIn('docs/SCREENSHOTS.md',readme)
         self.assertIn('cannot be exported through the application',readme)
-        self.assertIn('not affiliated with, endorsed by or authorised by Deezer',readme)
+        self.assertIn('valid paid Deezer subscription',readme)
+        self.assertIn('## Development and maintenance',readme)
         self.assertTrue((ROOT/'docs/DEPENDENCIES.md').is_file())
-        self.assertFalse(list((ROOT/'docs/screenshots/1.1.6').glob('*.png')))
+        self.assertTrue((ROOT/'docs/screenshots/home.png').is_file())
+        self.assertTrue((ROOT/'docs/screenshots/settings.png').is_file())
     def test_preinstall_refuses_running_clients(self):
         spec=(ROOT/'rpm/harbour-deejayfish.spec').read_text()
         pre=spec.split('%pre\n',1)[1].split('%prep',1)[0].replace('/proc/[0-9]*/exe','"$1"/[0-9]*/exe')

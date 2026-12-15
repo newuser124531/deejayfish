@@ -82,20 +82,17 @@ func (c *Client) SailfishPlaylist(action, id, title string, ids []string) error 
 	return err
 }
 
-// Resolve missing relationship IDs without exposing credentials or web content.
-func (c *Client) SailfishTrackLinks(id string) (map[string]string, error) {
+// Resolve song metadata and relationship IDs in one request.
+func (c *Client) SailfishTrackLinks(id string) (map[string]string, Track, error) {
 	if !sfValidID(id) {
-		return nil, fmt.Errorf("invalid track")
+		return nil, Track{}, fmt.Errorf("invalid track")
 	}
 	raw, err := c.restGet("/track/" + id)
 	if err != nil {
-		return nil, err
+		return nil, Track{}, err
 	}
 	var t struct {
-		Artist struct {
-			ID   json.Number `json:"id"`
-			Name string      `json:"name"`
-		} `json:"artist"`
+		restTrackDTO
 		Album struct {
 			ID    json.Number `json:"id"`
 			Title string      `json:"title"`
@@ -103,10 +100,13 @@ func (c *Client) SailfishTrackLinks(id string) (map[string]string, error) {
 		} `json:"album"`
 	}
 	if err = json.Unmarshal(raw, &t); err != nil {
-		return nil, err
+		return nil, Track{}, err
 	}
 	if !sfValidID(t.Artist.ID.String()) && !sfValidID(t.Album.ID.String()) {
-		return nil, fmt.Errorf("missing links")
+		return nil, Track{}, fmt.Errorf("missing links")
 	}
-	return map[string]string{"artistId": t.Artist.ID.String(), "artistName": t.Artist.Name, "albumId": t.Album.ID.String(), "albumName": t.Album.Title, "artworkUrl": t.Album.Cover}, nil
+	track := t.restTrackDTO.toTrack()
+	track.AlbumName = t.Album.Title
+	track.ArtworkURL = t.Album.Cover
+	return map[string]string{"artistId": t.Artist.ID.String(), "artistName": t.Artist.Name, "albumId": t.Album.ID.String(), "albumName": t.Album.Title, "artworkUrl": t.Album.Cover}, track, nil
 }

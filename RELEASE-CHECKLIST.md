@@ -1,4 +1,4 @@
-# Release acceptance — 1.1.6
+# Release acceptance — 1.1.9
 
 - [ ] Exact source archive and checksums verified.
 - [ ] Host regression suite passed; record skips and limitations.
@@ -8,10 +8,10 @@
 - [ ] Light/dark ambience, plain background, compact/comfortable spacing, small/large text, keyboard and album layouts checked on phone.
 - [ ] Open all saved collections from Home; check initial scroll position, cached and cold load, filtering and return position.
 - [ ] Verify all three saved shelves, consistent track typography, shelf spacing, album numbers, podcast icons, language ordering and expanded catalogue, privacy history controls and canonical links.
-- [ ] Legacy chooser migration preserves browser defaults; only DeejayFish is offered for Deezer links. Test direct and short links on cold and running app, browser fallback, ordinary sites and TubeFish separately.
+- [ ] Test a single DeejayFish chooser entry on a fresh install with Android Deezer present. Open direct and short links from cold start and while the app is running. Verify browser defaults, ordinary sites and TubeFish separately.
 - [ ] Privacy and local data icon, confirmation, profile-specific history clearing and unaffected saved music verified.
 - [ ] Compare idle and active-browsing device metrics; record measured latency rather than assuming improvement.
-- [ ] Screenshot gallery updated from real device captures.
+- [ ] Screenshot gallery checked for current interface labels, accurate captions and account redactions.
 - [ ] Scoped device security audit repeated; record unresolved findings.
 - [ ] Private repository, regular release and Harpoon install verified.
 

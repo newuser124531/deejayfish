@@ -20,7 +20,7 @@ Settings → Privacy and local data → Clear local history removes the active p
 | --- | --- |
 | Deezer account and service | Private sign-in, account verification, libraries, recommendations, catalogue and media |
 | Deezer/CDN | Audio and artwork |
-| Recognised Deezer share-link hosts | Optional short-link expansion only after confirmation; no account cookies or credentials are attached |
+| Recognised Deezer share-link hosts | Short-link expansion when you open a share in DeejayFish. These requests carry no account cookies or credentials. |
 | Selected radio broadcaster | Live streams; redirects may occur; no Deezer credential is deliberately attached |
 | Selected local receiver | Optional, temporary, receiver-restricted HTTP casting; local audio traffic is not encrypted |
 

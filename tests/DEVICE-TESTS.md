@@ -1,4 +1,4 @@
-# Device acceptance — DeejayFish 1.1.6
+# Device acceptance — DeejayFish 1.1.9
 
 Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the saved track counts before updating. After updating, the app should open with the same account. If not, stop without deleting files.
 
@@ -15,7 +15,7 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Library loading | Albums, Artists, Songs and Playlists do not flash sorting hints or empty states during the first request |
 | Language | Change to Euskara, Portuguese, Catalan, German, Japanese, Chinese variants and Arabic; verify labels, glyph rendering and navigation, persist after restart; switch to English |
 | Settings | Accounts and profiles, Experience, Services and privacy; About and tools, language and history controls reachable; safe confirmation actions |
-| Native links | Confirm legacy-default migration; only DeejayFish appears for supported Deezer hosts. Test direct track/album/artist/playlist links and short shares; choose app or browser, cancel, test cold and running instance; ordinary sites and TubeFish work independently. |
+| Native links | Install the RPM on a user who has Android Deezer and has never run the repair. Leave DeejayFish closed. From Sailfish Messages, tap direct song, album, artist and playlist links and a current `link.deezer.com/s/` share. Select the single **DeejayFish** entry. Check exact titles and IDs from a cold start and with the app running. Verify the song page and its Play action, the existing playback queue, sign-in continuation, failed short-link retry and the browser option. Test an ordinary site and a TubeFish link. |
 | Privacy | Confirm native incognito icon in light/dark ambience; clear local history with confirmation; verify the current song is not immediately re-added, other profiles are unchanged and saved music remains available |
 | System media | Cover and lock-screen controls, Bluetooth, seek and pause |
 | Offline | Existing saved songs play under verified main profile; account rules unchanged |

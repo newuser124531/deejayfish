@@ -1,7 +1,7 @@
 Name: harbour-deejayfish
 Summary: DeejayFish - independent native music client for Sailfish OS
-Version: 1.1.6
-Release: 1
+Version: 1.1.9
+Release: 2
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
 ExclusiveArch: aarch64
@@ -25,8 +25,14 @@ BuildRequires: curl
 Requires: sailfishsilica-qt5
 Requires: sailfish-components-webview-qt5
 Requires: qt5-qtmultimedia
-Requires(post): desktop-file-utils
+Requires: systemd-user-session-targets
+Requires(posttrans): desktop-file-utils
+Requires(posttrans): systemd
+Requires(posttrans): coreutils
+Requires(preun): systemd
+Requires(preun): coreutils
 Requires(postun): desktop-file-utils
+Requires(postun): coreutils
 Conflicts: harbour-opendeezer
 
 %description
@@ -48,6 +54,9 @@ exit 0
 
 %prep
 %autosetup -n %{name}-%{version}
+# An archive or checkout can be ahead of the builder clock. qmake's Makefile
+# target keeps regenerating while any of its prerequisites is in the future.
+TZ=UTC0 find . -type f -exec touch -t 200001010000 {} +
 
 %build
 # Exercise the real SDK URL parser before building the application.
@@ -77,16 +86,37 @@ install -m 0644 tests/DEVICE-TESTS.md %{buildroot}%{_datadir}/%{name}/documentat
 install -m 0644 icons/128x128/harbour-deejayfish.png %{buildroot}%{_datadir}/%{name}/documentation/icons/128x128/
 install -m 0644 icons/172x172/harbour-deejayfish.png %{buildroot}%{_datadir}/%{name}/documentation/icons/172x172/
 
-%post
-/usr/bin/update-desktop-database %{_datadir}/applications || :
+install -D -m 0644 tools/repair-link-chooser.sh %{buildroot}%{_datadir}/%{name}/tools/repair-link-chooser.sh
+install -D -m 0644 packaging/%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/%{name}-links.service
+install -d %{buildroot}%{_prefix}/lib/systemd/user/user-session.target.wants
+ln -s ../%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/user-session.target.wants/%{name}-links.service
+
+%posttrans
+# The user session can be busy while RPM is open. Queue registration and
+# leave the login target in place so it also runs for signed-out users.
+timeout -k 2 8 /usr/bin/update-desktop-database %{_datadir}/applications ||
+    echo 'DeejayFish: application MIME cache refresh did not complete.' >&2
+if timeout -k 2 4 /usr/bin/loginctl list-sessions --no-legend --no-pager 2>/dev/null | awk '$4 == "seat0" { found=1 } END { exit !found }'; then
+    timeout -k 2 5 /usr/bin/systemctl-user daemon-reload &&
+        timeout -k 2 5 /usr/bin/systemctl-user --no-block restart %{name}-links.service ||
+        echo 'DeejayFish: chooser registration will retry at the next Sailfish login.' >&2
+fi
+
+%preun
+if [ "$1" -eq 0 ] && timeout -k 2 4 /usr/bin/loginctl list-sessions --no-legend --no-pager 2>/dev/null | awk '$4 == "seat0" { found=1 } END { exit !found }'; then
+    timeout -k 2 18 /usr/bin/systemctl-user stop %{name}-links.service ||
+        echo 'DeejayFish: could not remove the active session chooser registration.' >&2
+fi
 
 %postun
-/usr/bin/update-desktop-database %{_datadir}/applications || :
+timeout -k 2 8 /usr/bin/update-desktop-database %{_datadir}/applications || :
 
 %files
 %license LICENSE LICENSE.bootstrap build/core/upstream-LICENSE
 %{_bindir}/%{name}
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
+%{_prefix}/lib/systemd/user/%{name}-links.service
+%{_prefix}/lib/systemd/user/user-session.target.wants/%{name}-links.service
 %config(noreplace) %{_sysconfdir}/sailjail/permissions/%{name}.profile
 %{_datadir}/icons/hicolor/*/apps/%{name}.png

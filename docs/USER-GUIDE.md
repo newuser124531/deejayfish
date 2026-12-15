@@ -1,46 +1,54 @@
-# User guide
+# DeejayFish user guide
 
-## Listening
+DeejayFish is a native replacement for the Deezer Android app on Sailfish OS. Sign in with a valid paid Deezer subscription to listen. Songs saved for offline playback remain in the encrypted app cache and cannot be exported.
 
-Home opens your library, podcasts and radio, followed by horizontal shelves for saved albums, playlists and artists, Flow and discovery, history and settings. Each shelf shows up to twelve unique items, combining recent playback, recent additions and a daily rotating selection. Recent playlist playback uses the originating playlist identifier when available. Artists are matched by their identifiers in listening history. Where addition timestamps are absent, the service library order is used. The Songs tile opens the account’s saved songs. Search music by song, artist, album or playlist; live radio and podcasts have their own views. Tap a track to play in the displayed order or use Shuffle. Album tracks follow the original sequence where known. The mini-player opens Now Playing, where transport, queue, lyrics, favourites, playlist and link-sharing actions are available. Content availability depends on the service and subscription.
+[Installation](INSTALLATION.md) · [Screenshot gallery](SCREENSHOTS.md)
 
-## Library and queues
+## Sign in and switch profiles
 
-Use the three-dot menu for song actions and long press for queue or selection actions. Drag a waiting queue row across the current track with shuffle off; playback stays on the current occurrence. The current track itself cannot be dragged. Sort collections by date or name and choose album grid or list. Previously loaded saved songs, albums, artists and playlists open from the account-owned metadata snapshot while the service refreshes as needed. A successful refresh can be reused for 60 seconds; pull down to refresh explicitly. If the network fails, the last displayed collection remains available. First-time loading still requires a service response. Playlist order changes require a complete, current list.
+1. Open **Settings → Accounts and profiles** and choose **Sign in**.
+2. Complete the Deezer sign-in in the private browser. Tap **Finish sign-in** to return to DeejayFish.
+3. To use an authorised linked Family profile, choose **Switch profile** from Home or Settings. The app restarts with that profile’s library and downloads.
 
-## Offline listening
+Linked profiles require an online check at startup. They block tracks marked explicit or with unknown ratings and have limited podcast and radio access. Signing out removes the session and locks retained offline music. Sign in online with the same account to regain access.
 
-Choose an album, playlist or track's download action. Additional requests join the persistent queue. Transfers are sequential; duplicate track IDs are merged and failures are skipped until manually retried. Downloads keeps its category controls above the results. Browse albums, artists, songs and playlists, or open Download queue to pause, resume, reorder or cancel pending tracks. There is no complete-album filter or background album scan. Cached original album sequences are reused; unknown offline positions are shown as a dash. Interrupted transfers restart at the beginning of the song. Storage estimates are approximate.
+## Find and play music
 
-The main profile can listen offline for up to 30 days after successful paid-account verification; linked profiles require online verification at startup. Sign-out retains the library but locks offline access until the same account is verified. Downloads are service-encrypted, not exportable through the app; Share link copies a Deezer URL. See [privacy](../PRIVACY.md).
+Use **Search music** on Home to find songs, albums, artists and playlists. The **Songs**, **Albums**, **Artists** and **Playlists** shortcuts open your saved library. The shelves below them offer quick access to your collections.
 
-## Profiles and sign-in
+Try **Flow** for a continuous mix. **Discover** contains mood mixes, genres, recommendations and editorial collections. Open **Podcasts** or **Radio** from Home when those services are available to your profile.
 
-Sign in through the private browser and finish sign-in after completing the official Deezer login. Switch between the main and authorised linked profiles from Home or Settings → Accounts and profiles → Switch profile. The app automatically replaces its process, preserving independent profile data. A brief transition is normal; if relaunch fails, reopen the launcher. Independent Family accounts are not listed. Linked profiles block explicit/unknown music and do not support podcast or radio playback; this is not a complete parental-control system.
+Tap a song to start playback in the displayed order. Tap the mini-player for **Now playing**, where you can seek, shuffle, repeat, open the queue or view available lyrics. Album tracks follow the original sequence where available.
 
-Sign out from Accounts and profiles; it removes the shared credential, stops playback and returns to sign-in. Saved music, queues, preferences and pending changes remain locked on the device. Verify the same account online to regain access. Never share session credentials.
+## Build a queue or organise a collection
 
-## Settings
+From a song’s three-dot menu, select **Play next**, **Add to queue** or **Add to playlist**. Long-press a queue row for more actions. With shuffle off, drag waiting tracks to change their order. The current song continues while you move other entries.
 
-| Section | Preferences |
+Sort saved collections by date or name. In **Albums**, use the list and grid buttons to change the layout. Pull down to refresh when you want the latest library from Deezer. Playlist reordering requires a complete, current list.
+
+## Listen offline
+
+Choose **Download for offline listening** from a song, album or playlist’s action menu. In **Downloads**, you can browse saved songs, albums, artists and playlists. Use **Download queue** to pause, resume, reorder, cancel or retry transfers.
+
+The main profile can use previously saved music offline for up to 30 days after successful verification of the paid account. **Share Deezer link** shares the URL for the item. Playback of downloaded music takes place inside DeejayFish.
+
+## Open a Deezer link
+
+In Sailfish’s **Open link** chooser, select **DeejayFish**. The app opens the linked song, album, artist, playlist or supported podcast. A song opens on its own page. Tap **Play** to listen. If sign-in is needed, the app keeps the link and opens it after restoring the session.
+
+Supported Deezer short links resolve automatically. If a link cannot be resolved, select **Retry** or **Open in browser**. To open a link from the clipboard, use **Settings → Link handling → Open copied link**. Some apps open links in their own browser and skip the Sailfish chooser.
+
+## Personalise the app
+
+| Go to | To change |
 | --- | --- |
-| Accounts and profiles | Sign-in, linked profiles and sign-out. |
-| Appearance | Ambience or Plain, Purple accent, Album grid, Text size, Spacing, Icon size, live preview and Languages. |
-| Playback | Streaming quality, gapless playback, sleep timer, track preloading and Wi-Fi buffering. |
-| Downloads | Download quality, Wi-Fi only, playlist updates, cache capacity, queue and storage. |
-| Privacy and local data | Clear local listening history for the active profile after confirmation. |
-| Link handling | Open a Deezer media link or use the copied link. |
-| Casting (Experimental) | Optional Chromecast or DLNA; verified online playback only. |
-| About and tools | Version, local audio test, pending changes and project repository. |
+| **Accounts and profiles** | Sign-in, the active profile and sign-out |
+| **Appearance** | Ambience, layout, text and icon sizes, spacing and language |
+| **Playback** | Streaming quality, gapless playback, sleep timer and buffering |
+| **Downloads** | Download quality, Wi-Fi use, queue and storage |
+| **Privacy and local data** | Listening history for the active profile |
+| **Link handling** | Open a pasted or copied Deezer link |
+| **Casting** | Experimental Chromecast or DLNA for online playback |
+| **About and tools** | App version, local audio test and pending changes |
 
-The language picker is under Appearance; names are ordered by their native display names. Track links open the containing album and highlight the requested track, rather than automatically playing it.
-
-Appearance settings change the app's presentation, not the system. Compact spacing reduces row heights and padding; Comfortable increases them. Native dialogs and controls retain their system sizing. Cache capacity changes take effect after restart. Cast is experimental and may serve a transient decoded stream to the selected receiver; disconnected cache-based casting is not supported.
-
-See [Interface languages](LANGUAGES.md) for locale coverage. For known restrictions and testing status, see [Compatibility](COMPATIBILITY.md).
-
-## External Deezer links
-
-DeejayFish accepts supported track, album, artist, playlist and podcast/show links on the recognised Deezer domains, including supported `link.deezer.com` short links. Native host associations depend on the platform. When prompted, choose DeejayFish or the browser; no playback starts automatically. Short links are expanded only after choosing DeejayFish, using a bounded, unauthenticated HTTPS redirect resolver. A short link that does not yield a supported redirect can be opened in the browser instead.
-
-Only the main DeejayFish desktop entry registers for Deezer hosts. It does not register for generic HTTP or HTTPS links and does not replace the default browser. The earlier test-build chooser can be retired with the migration described in [Installation](INSTALLATION.md). Some Android apps and browser-internal navigation bypass native dispatch.
+Interface language coverage varies by locale. See [languages](LANGUAGES.md), [compatibility](COMPATIBILITY.md) and [privacy](../PRIVACY.md).

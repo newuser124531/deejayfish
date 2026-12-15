@@ -6,6 +6,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import wave
 
@@ -19,15 +20,15 @@ class ProjectTests(unittest.TestCase):
         d = configparser.ConfigParser(interpolation=None)
         d.read(str(ROOT / 'harbour-deejayfish.desktop'))
         self.assertEqual(d['Desktop Entry']['Name'], 'DeejayFish')
-        self.assertEqual(d['Desktop Entry']['Exec'], 'harbour-deejayfish %U')
+        self.assertEqual(d['Desktop Entry']['Exec'], '/usr/bin/harbour-deejayfish %U')
         self.assertEqual(d['Desktop Entry']['Icon'], 'harbour-deejayfish')
         self.assertEqual(d['X-Sailjail']['OrganizationName'], 'org.opendeezer.sailfish')
         self.assertEqual(d['X-Sailjail']['ApplicationName'], 'OpenDeezer')
         self.assertEqual(d['X-Sailjail']['Permissions'], 'Audio;Internet;WebView')
-        for name in ('org.opendeezer.sailfish', 'OpenDeezer', '1.1.6'):
+        for name in ('org.opendeezer.sailfish', 'OpenDeezer', '1.1.9'):
             self.assertIn('"%s"' % name, (ROOT/'src/main.cpp').read_text())
         spec = (ROOT/'rpm/harbour-deejayfish.spec').read_text()
-        for field in ('Name: harbour-deejayfish', 'Version: 1.1.6', 'License: AGPL-3.0-only AND MIT', 'ExclusiveArch: aarch64', 'BuildRequires: pkgconfig(Qt5Multimedia)'):
+        for field in ('Name: harbour-deejayfish', 'Version: 1.1.9', 'License: AGPL-3.0-only AND MIT', 'ExclusiveArch: aarch64', 'BuildRequires: pkgconfig(Qt5Multimedia)'):
             self.assertIn(field, spec)
         self.assertTrue((ROOT/'LICENSE').is_file())
         self.assertIn('QStandardPaths::AppDataLocation', (ROOT/'src/player.cpp').read_text())
@@ -50,6 +51,21 @@ class ProjectTests(unittest.TestCase):
         for name in ('build.sh', 'deploy.sh', 'tools/inspect-rpm.sh', 'tools/build-core.sh'):
             subprocess.run(['sh', '-n', str(ROOT/name)], check=True)
 
+    def test_rpm_prep_normalises_future_source_timestamps(self):
+        spec = (ROOT/'rpm/harbour-deejayfish.spec').read_text()
+        prep = spec.split('%prep\n', 1)[1].split('%build\n', 1)[0]
+        # Run the shell body after RPM has unpacked the source with %autosetup.
+        shell_body = prep.split('\n', 1)[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)/'harbour-deejayfish.pro'
+            contents = (ROOT/project.name).read_bytes()
+            project.write_bytes(contents)
+            future = time.time() + 8 * 60 * 60
+            os.utime(project, (future, future))
+            subprocess.run(['sh', '-e', '-c', shell_body], cwd=tmp, check=True)
+            self.assertLess(project.stat().st_mtime, time.time())
+            self.assertEqual(project.read_bytes(), contents)
+
     def test_rpm_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)/'RPMS'
@@ -57,15 +73,16 @@ class ProjectTests(unittest.TestCase):
             arch.mkdir(parents=True)
             with self.assertRaises(ValueError):
                 select_rpm(base)
-            for name in ('harbour-deejayfish-debuginfo-1.1.6-1.aarch64.rpm',
+            for name in ('harbour-deejayfish-debuginfo-1.1.9-2.aarch64.rpm',
                          'harbour-deejayfish-0.1.0-1.aarch64.rpm',
-                         'harbour-deejayfish-1.1.8-1.1.aarch64.rpm',
-                         'harbour-deejayfish-1.1.6-1.1.x86_64.rpm'):
+                         'harbour-deejayfish-1.1.9-1.1.aarch64.rpm',
+                         'harbour-deejayfish-1.1.10-1.1.aarch64.rpm',
+                         'harbour-deejayfish-1.1.9-2.1.x86_64.rpm'):
                 (arch/name).touch()
-            main = arch/'harbour-deejayfish-1.1.6-1.1.aarch64.rpm'
+            main = arch/'harbour-deejayfish-1.1.9-2.1.aarch64.rpm'
             main.touch()
             self.assertEqual(select_rpm(base), main)
-            (arch/'harbour-deejayfish-1.1.6-1.2.aarch64.rpm').touch()
+            (arch/'harbour-deejayfish-1.1.9-2.2.aarch64.rpm').touch()
             with self.assertRaises(ValueError):
                 select_rpm(base)
 
@@ -75,7 +92,7 @@ class ProjectTests(unittest.TestCase):
             base.mkdir()
             external = Path(tmp)/'other.rpm'
             external.touch()
-            (base/'harbour-deejayfish-1.1.6-1.1.aarch64.rpm').symlink_to(external)
+            (base/'harbour-deejayfish-1.1.9-2.1.aarch64.rpm').symlink_to(external)
             with self.assertRaises(ValueError):
                 select_rpm(base)
 
@@ -90,7 +107,9 @@ class ProjectTests(unittest.TestCase):
 
 
 class DeployTests(unittest.TestCase):
-    def simulate(self, fail_build=False, ambiguous=False, fail_copy=False, mismatch=False, fail_remote_hash=False, resume=False, bad_receipt=False, audited=False, fail_inspection=False):
+    def simulate(self, fail_build=False, ambiguous=False, fail_copy=False, mismatch=False,
+                 fail_remote_hash=False, resume=False, bad_receipt=False, audited=False,
+                 fail_inspection=False, retry_copy=False):
         # Stub every remote action; never contact any device or run Docker.
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -105,27 +124,60 @@ class DeployTests(unittest.TestCase):
                 p = commands/name
                 p.write_text('#!/bin/sh\n' + text)
                 p.chmod(0o755)
-            fake_build = 'exit 1\n' if fail_build else 'mkdir RPMS\ntouch RPMS/harbour-deejayfish-1.1.6-1.1.aarch64.rpm\n'
+            fake_build = 'exit 1\n' if fail_build else 'mkdir RPMS\ntouch RPMS/harbour-deejayfish-1.1.9-2.1.aarch64.rpm\n'
             if not fail_build:
-                fake_build += 'shasum -a 256 RPMS/harbour-deejayfish-1.1.6-1.1.aarch64.rpm > RPMS/.verified-sha256\n'
+                fake_build += 'shasum -a 256 RPMS/harbour-deejayfish-1.1.9-2.1.aarch64.rpm > RPMS/.verified-sha256\n'
             if ambiguous:
-                fake_build += 'touch RPMS/harbour-deejayfish-1.1.6-1.2.aarch64.rpm\n'
+                fake_build += 'touch RPMS/harbour-deejayfish-1.1.9-2.2.aarch64.rpm\n'
             (base/'build.sh').write_text(fake_build)
             sha = 'a' * 64
             stub('shasum', 'printf "%s  file\\n" ' + sha + '\n')
-            stub('scp', 'printf "scp\\n" >> "$CALLS"\nexit %d\n' % int(fail_copy))
-            remote_sha = 'b' * 64 if mismatch else sha
-            remote_hash_command = 'exit 1' if fail_remote_hash else 'printf "%s  file\\n" ' + remote_sha
-            stub('ssh', 'case "$*" in *-MNf*) printf "auth\\n" >> "$CALLS";; *"-O exit"*) printf "close\\n" >> "$CALLS";; *sha256sum*) printf "hash\\n" >> "$CALLS"; ' + remote_hash_command + ';; *"sh -s"*) printf "migrate\\n" >> "$CALLS";; *"rpm -Uvh"*) printf "install\\n" >> "$CALLS";; *) printf "mkdir\\n" >> "$CALLS";; esac\n')
+            stub('scp', r'''
+case "$*" in
+    *' -O -o ControlPath=none '*'Downloads/.harbour-deejayfish-'*'-scp.rpm')
+        printf 'scp-direct\n' >> "$CALLS"
+        exit "$FAIL_COPY"
+        ;;
+    *'Downloads/.harbour-deejayfish-'*'-sftp.rpm')
+        printf 'scp\n' >> "$CALLS"
+        [ "$RETRY_COPY" = 0 ] && exit "$FAIL_COPY"
+        exit 1
+        ;;
+esac
+exit 2
+''')
+            stub('ssh', r'''
+case "$*" in
+    *-MNf*) printf 'auth\n' >> "$CALLS" ;;
+    *'-O exit'*) printf 'close\n' >> "$CALLS" ;;
+    *sha256sum*)
+        printf 'hash\n' >> "$CALLS"
+        case "$*" in
+            *'set -e'*'Downloads/.harbour-deejayfish-'*"$EXPECTED_SHA"*'sha256sum -c -'*'mv -f'*)
+                exit "$HASH_STATUS"
+                ;;
+        esac
+        exit 2
+        ;;
+    *'sh -s'*) printf 'migrate\n' >> "$CALLS" ;;
+    *'rpm -Uvh'*)
+        [ "$1 $2 $3" = '-tt -o ControlPath=none' ] || exit 2
+        printf 'install\n' >> "$CALLS"
+        ;;
+    *) printf 'mkdir\n' >> "$CALLS" ;;
+esac
+''')
             # The parent build may set OD_SECURITY_SCAN=1. Each simulated
             # deployment must choose its own mode and must never invoke Docker.
             (base/'tools/inspect-rpm.sh').write_text(
                 '#!/bin/sh\nprintf "inspect\\n" >> "$CALLS"\nexit %d\n' % int(fail_inspection))
             env = dict(os.environ, PATH=str(commands) + os.pathsep + os.environ['PATH'],
-                       CALLS=str(calls), OD_SECURITY_SCAN='1' if audited else '0')
+                       CALLS=str(calls), OD_SECURITY_SCAN='1' if audited else '0',
+                       FAIL_COPY=str(int(fail_copy)), RETRY_COPY=str(int(retry_copy)),
+                       EXPECTED_SHA=sha, HASH_STATUS=str(1 if mismatch else 2 if fail_remote_hash else 0))
             if resume:
                 (base/'RPMS').mkdir()
-                (base/'RPMS/harbour-deejayfish-1.1.6-1.1.aarch64.rpm').touch()
+                (base/'RPMS/harbour-deejayfish-1.1.9-2.1.aarch64.rpm').touch()
                 (base/'RPMS/.verified-sha256').write_text(('b'*64 if bad_receipt else sha)+'  file\n')
             result = subprocess.run(['sh', str(base/'deploy.sh')]+(['--resume'] if resume else [])+['defaultuser@phone.invalid'], env=env, capture_output=True, text=True)
             return result.returncode, calls.read_text().splitlines() if calls.exists() else []
@@ -143,7 +195,12 @@ class DeployTests(unittest.TestCase):
     def test_failed_copy_never_installs(self):
         code, calls = self.simulate(fail_copy=True)
         self.assertNotEqual(code, 0)
-        self.assertEqual(calls, ['auth', 'migrate', 'mkdir', 'scp', 'close'])
+        self.assertEqual(calls, ['auth', 'migrate', 'mkdir', 'scp', 'scp-direct', 'close'])
+
+    def test_failed_sftp_retries_direct_copy_and_installs(self):
+        code, calls = self.simulate(retry_copy=True)
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, ['auth', 'migrate', 'mkdir', 'scp', 'scp-direct', 'hash', 'install', 'close'])
 
     def test_checksum_mismatch_never_installs(self):
         code, calls = self.simulate(mismatch=True)

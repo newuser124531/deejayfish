@@ -85,15 +85,29 @@ esac
         self.assertEqual(main['X-Sailjail']['Permissions'],'Audio;Internet;WebView')
         self.assertEqual([p.name for p in ROOT.glob('*.desktop')],['harbour-deejayfish.desktop'])
         self.assertFalse(list((ROOT/'packaging').glob('*links.profile')))
-    def test_resolution_requires_user_action_and_no_cookies(self):
+        desktop=main['Desktop Entry']
+        self.assertTrue(desktop.getboolean('X-DBusActivatable'))
+        self.assertEqual(desktop['X-Maemo-Object-Path'], '/org/opendeezer/sailfish/OpenDeezer')
+        self.assertEqual(main['X-Sailjail']['ExecDBus'], '/usr/bin/harbour-deejayfish')
+        spec = (ROOT/'rpm/harbour-deejayfish.spec').read_text()
+        posttrans = spec.split('%posttrans\n', 1)[1].split('\n%', 1)[0]
+        self.assertIn('/usr/bin/update-desktop-database', posttrans)
+    def test_external_links_open_automatically_without_resolver_cookies(self):
         src=(ROOT/'src/linkbridge.cpp').read_text();page=(ROOT/'qml/pages/LinkPage.qml').read_text()
-        self.assertIn('allowedRedirect(r->url(),location)',src)
+        self.assertIn('allowedRedirect(reply->url(), location)',src)
         for name in ('CookieLoadControlAttribute','CookieSaveControlAttribute','AuthenticationReuseAttribute'):
-            self.assertIn('QNetworkRequest::'+name+',QNetworkRequest::Manual',src)
-        self.assertIn('++redirects_<5',src);self.assertIn('deadline_.setInterval(12000)',src)
+            self.assertIn('QNetworkRequest::'+name+', QNetworkRequest::Manual',src)
+        self.assertIn('requests_ < MaxShortRequests',src)
+        self.assertIn('ResolveTimeoutMs = 12000',src)
         self.assertIn('onClicked: page.openLink()',page)
         self.assertIn('onClicked: page.openBrowser()',page)
-        self.assertNotIn('Component.onCompleted: page.openLink()',page)
+        self.assertIn('property bool automaticPending: externalRequest',page)
+        self.assertIn('page.openLink()',page)
+        self.assertIn('pageStack.replace(target.url, target.properties)',page)
+        self.assertIn('String(result.track.id) !== page.trackId',page)
+        self.assertIn('Qt.resolvedUrl("TrackActions.qml")',page)
+        self.assertNotIn('linkedTrackId',page)
+        self.assertNotRegex(page, r'engine\.(play|enqueue)')
     def test_privacy_only_clears_history(self):
         settings=(ROOT/'qml/pages/SettingsPage.qml').read_text()
         self.assertIn('"Privacy and local data"); glyph: "icon-m-incognito"',settings)
@@ -101,5 +115,123 @@ esac
         self.assertEqual(page.count('ActionRow {'),1);self.assertIn('"Clear local history"',page);self.assertIn('action:"clearHistory"',page);self.assertNotIn('TextSwitch',page)
         for path in ('src/engine.cpp','src/engine.h','src/mpris.h','qml/cover/CoverPage.qml','qml/pages/HomePage.qml'):
             source=(ROOT/path).read_text();self.assertNotIn('hidePlaybackDetails',source);self.assertNotIn('hideHomeActivity',source)
+
+class ChooserCacheTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        self.system = root / 'system' / 'applications'
+        self.user = root / 'user' / 'applications'
+        self.system.mkdir(parents=True)
+        self.user.mkdir(parents=True)
+        self.desktop = 'harbour-deejayfish.desktop'
+        self.installed = self.system / self.desktop
+        self.installed.write_bytes((ROOT / self.desktop).read_bytes())
+        self.key = 'x-url-handler/link.deezer.com'
+        (self.system / 'mimeinfo.cache').write_text(
+            '[MIME Cache]\n' + self.key + '=' + self.desktop + ';other-native.desktop;\n'
+        )
+        self.script = (ROOT / 'tools/repair-link-chooser.sh').read_text().replace(
+            'system_apps=/usr/share/applications', 'system_apps="$FIXTURE_APPS"'
+        )
+        if os.getuid() == 0:
+            self.script = self.script.replace('[ "$(id -u)" -ne 0 ]', '[ "$(id -u)" -eq 0 ]')
+        self.env = dict(os.environ, XDG_DATA_HOME=str(self.user.parent),
+                        XDG_DATA_DIRS=str(self.system.parent), FIXTURE_APPS=str(self.system))
+
+    def repair(self, *args):
+        subprocess.run(['sh', '-s', '--', *args], input=self.script, text=True, env=self.env,
+                       check=True, capture_output=True)
+
+    def test_merges_android_and_native_handlers_without_altering_other_mime_keys(self):
+        cache = self.user / 'mimeinfo.cache'
+        generic = 'x-scheme-handler/https=harbour-tubefish-links.desktop;'
+        cache.write_text('[MIME Cache]\n' + self.key + '=android-deezer.desktop;\n' + generic + '\n')
+        defaults = self.user / 'mimeapps.list'
+        default_contents = '[Default Applications]\nx-scheme-handler/https=sailfish-browser.desktop;\n'
+        defaults.write_text(default_contents)
+        self.repair()
+        result = cache.read_text()
+        self.assertEqual([line for line in result.splitlines() if line.startswith(self.key + '=')], [
+            self.key + '=android-deezer.desktop;harbour-deejayfish.desktop;other-native.desktop;'
+        ])
+        self.assertIn(generic, result.splitlines())
+        self.assertEqual(defaults.read_text(), default_contents)
+        self.assertEqual((self.user / self.desktop).readlink(), self.installed)
+        self.repair()
+        self.assertEqual(cache.read_text(), result)
+
+    def test_preserves_a_stale_user_launcher_before_using_the_installed_entry(self):
+        local = self.user / self.desktop
+        previous = '[Desktop Entry]\nName=DeejayFish\nHidden=true\n'
+        local.write_text(previous)
+        self.repair()
+        self.assertEqual(local.readlink(), self.installed)
+        backups = list(self.user.glob('.deejayfish-backup.*/harbour-deejayfish.desktop'))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_text(), previous)
+
+    def test_unregistration_removes_only_deejayfish(self):
+        cache = self.user / 'mimeinfo.cache'
+        generic = 'x-scheme-handler/https=harbour-tubefish-links.desktop;'
+        cache.write_text('[MIME Cache]\n' + self.key + '=android-deezer.desktop;\n' + generic + '\n')
+        self.repair()
+        self.repair('--remove')
+        result = cache.read_text()
+        self.assertIn(self.key + '=android-deezer.desktop;other-native.desktop;', result.splitlines())
+        self.assertIn(generic, result.splitlines())
+        self.assertNotIn(self.desktop, result)
+        self.assertFalse((self.user / self.desktop).is_symlink())
+
+
+class PackagedChooserTests(unittest.TestCase):
+    def test_rpm_bounds_session_waits_and_queues_the_chooser_restart(self):
+        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
+        posttrans = spec.split('%posttrans\n', 1)[1].split('\n%', 1)[0]
+        for command in ('update-desktop-database', 'loginctl', 'systemctl-user daemon-reload',
+                        'systemctl-user --no-block restart'):
+            self.assertRegex(posttrans, r'timeout -k 2 [0-9]+ /usr/bin/' + command)
+
+    def test_user_session_starts_and_removes_the_packaged_registration(self):
+        unit = configparser.ConfigParser()
+        unit.read(ROOT / 'packaging/harbour-deejayfish-links.service')
+        helper = '/bin/sh /usr/share/harbour-deejayfish/tools/repair-link-chooser.sh'
+        self.assertEqual(unit['Service']['ExecStart'], helper)
+        self.assertEqual(unit['Service']['ExecStop'], helper + ' --remove')
+        self.assertTrue(unit['Service'].getboolean('RemainAfterExit'))
+        self.assertEqual(unit['Unit']['PartOf'], 'user-session.target')
+        self.assertEqual(unit['Install']['WantedBy'], 'user-session.target')
+        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
+        self.assertIn('install -D -m 0644 tools/repair-link-chooser.sh', spec)
+        self.assertIn('ln -s ../%{name}-links.service', spec)
+
+    def test_rpm_activates_the_registration_in_the_running_sailfish_session(self):
+        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
+        with tempfile.TemporaryDirectory() as temp:
+            commands = Path(temp)
+            for name, body in {
+                'loginctl': '[ "$HAS_SEAT" = 1 ] && printf "c1 100000 defaultuser seat0 tty1\\n"\n',
+                'systemctl-user': 'printf "user %s\\n" "$*"\n',
+                'update-desktop-database': 'printf "system cache\\n"\n',
+            }.items():
+                path = commands / name
+                path.write_text('#!/bin/sh\n' + body)
+                path.chmod(0o755)
+            for scriptlet, seat, installed, expected in [
+                ('posttrans', '1', '', ['system cache', 'user daemon-reload', 'user --no-block restart harbour-deejayfish-links.service']),
+                ('posttrans', '0', '', ['system cache']),
+                ('preun', '1', '0', ['user stop harbour-deejayfish-links.service']),
+                ('preun', '1', '1', []),
+            ]:
+                with self.subTest(scriptlet=scriptlet, seat=seat, installed=installed):
+                    script = spec.split('%' + scriptlet + '\n', 1)[1].split('\n%', 1)[0]
+                    script = script.replace('/usr/bin/', str(commands) + '/')
+                    script = script.replace('%{name}', 'harbour-deejayfish').replace('%{_datadir}', '/usr/share')
+                    run = subprocess.run(['sh', '-e', '-c', script, scriptlet, installed],
+                                         env=dict(os.environ, HAS_SEAT=seat), check=True,
+                                         capture_output=True, text=True)
+                    self.assertEqual(run.stdout.splitlines(), expected)
+
 
 if __name__=='__main__':unittest.main()
