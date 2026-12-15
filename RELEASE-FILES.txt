@@ -206,7 +206,7 @@ tests/test_visual_refinement.py
 tools/LoginMac.swift
 tools/album-identity-preimages.sha256
 tools/album-identity.patch
-tools/apply-1.1.9.py
+tools/apply-1.1.10.py
 tools/build-core.sh
 tools/build-docs-reader.py
 tools/check-device-links.sh
@@ -223,7 +223,7 @@ tools/patch-cache.sh
 tools/prepare-private-repo.py
 tools/profile-client-preimages.sha256
 tools/profile-client.patch
-tools/publish-private-1.1.9-deejayfish.sh
+tools/publish-public-1.1.10-deejayfish.sh
 tools/repair-link-chooser.sh
 tools/retire-link-chooser.sh
 tools/security-device.sh

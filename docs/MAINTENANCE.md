@@ -1,6 +1,6 @@
 # Maintenance
 
-Keep the private repository and regular semantic-versioned releases. Preserve past release tags and their matching source archives. Each release has an immutable source inventory, audited native build, curated RPM and provenance checksums. Use the same author/committer noreply identity and the existing builder. Verify visibility before uploading. Do not edit a released tag or replace its RPM with one built from different source.
+Publish regular semantic-versioned releases in the public repository. Preserve past release tags and their matching source archives. Each release has an immutable source inventory, audited native build, curated RPM and provenance checksums. Use the same author and committer noreply identity and the existing builder. Verify visibility before uploading. Keep published tags and their matching RPMs intact.
 
 Update the changelog, current documentation and release acceptance checks with each change. Keep dependency pins and vulnerability checks current; do not bypass an audit failure. Preserve the AGPL, MIT bootstrap and upstream licence notices. Verify service compatibility before broadening access rules. Device results are recorded only after observed tests; host checks are not device acceptance.
 

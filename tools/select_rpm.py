@@ -5,8 +5,8 @@ import sys
 
 def select_rpm(root):
     root = Path(root)
-    files = sorted(p for p in root.rglob('harbour-deejayfish-1.1.9-2*.aarch64.rpm')
-                   if (p.name == 'harbour-deejayfish-1.1.9-2.aarch64.rpm' or p.name.startswith('harbour-deejayfish-1.1.9-2.'))
+    files = sorted(p for p in root.rglob('harbour-deejayfish-1.1.10-1*.aarch64.rpm')
+                   if (p.name == 'harbour-deejayfish-1.1.10-1.aarch64.rpm' or p.name.startswith('harbour-deejayfish-1.1.10-1.'))
                    and p.is_file() and not p.is_symlink()
                    and root.resolve() in p.resolve().parents)
     if len(files) != 1:

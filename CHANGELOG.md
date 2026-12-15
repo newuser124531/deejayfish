@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.10
+
+- Remove the obsolete user launcher symlink on upgrade so DeejayFish appears once in the Sailfish app grid. Deezer links use the installed launcher.
+
 ## 1.1.9
 
 - Reorganise the native link receiver, short-link resolver and sign-in handoff.

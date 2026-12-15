@@ -22,9 +22,11 @@ do
 done
 user_app_dir=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 if [ "$(readlink "$user_app_dir/$desktop" 2>/dev/null || :)" = "$app_dir/$desktop" ]; then
-    printf '%s\n' 'The user desktop entry points to the installed launcher.'
+    printf '%s\n' 'An obsolete launcher symlink is present and may create a second icon.'
 elif [ -e "$user_app_dir/$desktop" ] || [ -L "$user_app_dir/$desktop" ]; then
     printf '%s\n' 'A user desktop entry exists with the same ID and may override the installed entry.'
+else
+    printf '%s\n' 'No user copy of the installed launcher.'
 fi
 printf 'User MIME cache for short Deezer links:\n'
 grep '^x-url-handler/link[.]deezer[.]com=' "$user_app_dir/mimeinfo.cache" 2>/dev/null || printf '  No user entry.\n'

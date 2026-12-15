@@ -1,4 +1,4 @@
-# Release acceptance — 1.1.9
+# Release acceptance — 1.1.10
 
 - [ ] Exact source archive and checksums verified.
 - [ ] Host regression suite passed; record skips and limitations.
@@ -13,6 +13,6 @@
 - [ ] Compare idle and active-browsing device metrics; record measured latency rather than assuming improvement.
 - [ ] Screenshot gallery checked for current interface labels, accurate captions and account redactions.
 - [ ] Scoped device security audit repeated; record unresolved findings.
-- [ ] Private repository, regular release and Harpoon install verified.
+- [ ] Public release and Harpoon upgrade verified. Confirm there is one app-grid icon after upgrade and after the next Sailfish login.
 
 Host validation is recorded separately. A checked release does not constitute a legal or security certification.

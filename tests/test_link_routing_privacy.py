@@ -158,25 +158,43 @@ class ChooserCacheTests(unittest.TestCase):
         ])
         self.assertIn(generic, result.splitlines())
         self.assertEqual(defaults.read_text(), default_contents)
-        self.assertEqual((self.user / self.desktop).readlink(), self.installed)
+        self.assertEqual(list(self.user.glob('*.desktop')), [])
         self.repair()
         self.assertEqual(cache.read_text(), result)
 
-    def test_preserves_a_stale_user_launcher_before_using_the_installed_entry(self):
+    def test_upgrade_removes_the_obsolete_symlink_and_keeps_the_chooser(self):
+        local = self.user / self.desktop
+        local.symlink_to(self.installed)
+        cache = self.user / 'mimeinfo.cache'
+        cache.write_text('[MIME Cache]\n' + self.key + '=android-deezer.desktop;' + self.desktop + ';\n')
+        self.repair()
+        self.assertEqual(list(self.user.glob('*.desktop')), [])
+        self.assertTrue(self.installed.is_file())
+        self.assertIn(self.key + '=android-deezer.desktop;' + self.desktop + ';', cache.read_text())
+
+    def test_preserves_a_user_supplied_launcher(self):
         local = self.user / self.desktop
         previous = '[Desktop Entry]\nName=DeejayFish\nHidden=true\n'
         local.write_text(previous)
         self.repair()
-        self.assertEqual(local.readlink(), self.installed)
-        backups = list(self.user.glob('.deejayfish-backup.*/harbour-deejayfish.desktop'))
-        self.assertEqual(len(backups), 1)
-        self.assertEqual(backups[0].read_text(), previous)
+        self.repair('--remove')
+        self.assertFalse(local.is_symlink())
+        self.assertEqual(local.read_text(), previous)
+
+    def test_preserves_symlinks_to_a_different_target(self):
+        local = self.user / self.desktop
+        target = self.user / 'custom.desktop'
+        local.symlink_to(target)
+        self.repair()
+        self.repair('--remove')
+        self.assertEqual(local.readlink(), target)
 
     def test_unregistration_removes_only_deejayfish(self):
         cache = self.user / 'mimeinfo.cache'
         generic = 'x-scheme-handler/https=harbour-tubefish-links.desktop;'
         cache.write_text('[MIME Cache]\n' + self.key + '=android-deezer.desktop;\n' + generic + '\n')
         self.repair()
+        (self.user / self.desktop).symlink_to(self.installed)
         self.repair('--remove')
         result = cache.read_text()
         self.assertIn(self.key + '=android-deezer.desktop;other-native.desktop;', result.splitlines())

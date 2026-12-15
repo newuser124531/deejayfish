@@ -29,22 +29,15 @@ user_entry=$user_apps/$desktop
 user_cache=$user_apps/mimeinfo.cache
 [ ! -L "$user_cache" ] || fail 'The user MIME cache is a symbolic link.'
 
+# ContentAction resolves desktop IDs across the XDG data directories. The
+# system launcher is sufficient, and Lipstick shows the old symlink as a
+# second icon. Remove only the exact symlink made by earlier versions.
+if [ "$(readlink "$user_entry" 2>/dev/null || :)" = "$installed" ]; then
+    rm -f "$user_entry"
+fi
+
 work=$(mktemp -d "$user_apps/.deejayfish-links.XXXXXXXX")
-backup=
-linked=no
-committed=no
-cleanup() {
-    if [ "$committed" = no ]; then
-        if [ "$linked" = yes ] && [ "$(readlink "$user_entry" 2>/dev/null || :)" = "$installed" ]; then
-            rm -f "$user_entry"
-        fi
-        if [ -n "$backup" ] && [ ! -e "$user_entry" ] && [ ! -L "$user_entry" ]; then
-            mv "$backup/$desktop" "$user_entry"
-            rmdir "$backup"
-        fi
-    fi
-    rm -rf "$work"
-}
+cleanup() { rm -rf "$work"; }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -111,16 +104,6 @@ awk -v app="$desktop" -v keys="$types" -v user="$work/input" -v remove="$remove"
     }
 ' "$@" > "$work/mimeinfo.cache"
 
-if [ "$remove" = no ] && [ "$(readlink "$user_entry" 2>/dev/null || :)" != "$installed" ]; then
-    if [ -e "$user_entry" ] || [ -L "$user_entry" ]; then
-        [ -f "$user_entry" ] || [ -L "$user_entry" ] || fail 'Unexpected existing desktop entry.'
-        backup=$(mktemp -d "$user_apps/.deejayfish-backup.XXXXXXXX")
-        mv "$user_entry" "$backup/$desktop"
-    fi
-    ln -s "$installed" "$user_entry"
-    linked=yes
-fi
-
 if [ "$original" = yes ]; then
     cmp -s "$work/original" "$user_cache" || fail 'The MIME cache changed concurrently. Run this again.'
 else
@@ -133,12 +116,6 @@ if [ "$original" = yes ]; then
 elif [ "$remove" = no ]; then
     mv -f "$work/mimeinfo.cache" "$user_cache"
 fi
-committed=yes
-if [ "$remove" = yes ]; then
-    if [ "$(readlink "$user_entry" 2>/dev/null || :)" = "$installed" ]; then
-        rm -f "$user_entry"
-    fi
-    exit 0
+if [ "$remove" = no ]; then
+    printf 'Registered DeejayFish in the user chooser cache.\n'
 fi
-[ -z "$backup" ] || printf 'Previous DeejayFish launcher saved at %s/%s\n' "$backup" "$desktop"
-printf 'Registered DeejayFish in the user chooser cache.\n'
