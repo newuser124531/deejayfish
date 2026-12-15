@@ -10,9 +10,9 @@ The primary credential stays in the root private directory. Linked profiles use 
 
 Saved audio retains service encryption. The local main-profile verification receipt is valid for up to 30 days; linked profile cold starts require online verification. Sharing copies a public Deezer URL. No saved audio export is provided. Privileged filesystem access and audio recording are outside the app's control.
 
-## Local listening history
+## Privacy and local data
 
-Settings → Privacy can disable recording new local history for the active profile or clear the existing local history after confirmation. Turning recording off does not erase existing history. Clearing the history does not erase account-side listening history, queues, downloads, or other device metadata; it suppresses immediate re-recording of the current song. These settings do not prevent service-side processing.
+Settings → Privacy and local data → Clear local history removes the active profile's local listening history after confirmation. It suppresses immediate re-recording of the current song. It does not clear Deezer's server-side history, queues, downloads, library metadata, or other profiles' data. Ordinary playback metadata remains available on the app cover and native media controls. An earlier profile preference disabling local history recording is still honoured; no new history visibility or recording controls are exposed.
 
 ## Connections
 
@@ -20,6 +20,7 @@ Settings → Privacy can disable recording new local history for the active prof
 | --- | --- |
 | Deezer account and service | Private sign-in, account verification, libraries, recommendations, catalogue and media |
 | Deezer/CDN | Audio and artwork |
+| Recognised Deezer share-link hosts | Optional short-link expansion only after confirmation; no account cookies or credentials are attached |
 | Selected radio broadcaster | Live streams; redirects may occur; no Deezer credential is deliberately attached |
 | Selected local receiver | Optional, temporary, receiver-restricted HTTP casting; local audio traffic is not encrypted |
 
@@ -28,3 +29,7 @@ The login WebView uses approved Deezer origins and accepts only a scoped session
 Build-time requests retrieve pinned upstream code, Go compiler and modules, vulnerability data and Jolla SDK packages. These are developer operations rather than application telemetry.
 
 Do not publish credentials, raw cookies, signed media URLs, private application directories or identifiable family screenshots. Review diagnostic output before sharing. For security scope and limitations, see [Security](SECURITY.md).
+
+## External links
+
+The main application registers for explicit Deezer host associations and the Deezer URL scheme, not ordinary web links. Recognised media links are canonicalised and query strings and fragments removed. Short-link expansion uses an isolated network manager, rejects unrelated hosts, non-HTTPS redirects and unexpected ports, and limits redirect count and request time. URLs are not deliberately logged or added to local listening history by link handling. The share service necessarily receives the requested short-link token and ordinary connection metadata. The migration tool restores only obsolete test-build chooser defaults and does not change independently selected browser preferences. Browser history and direct Android dispatch are outside the app's control.

@@ -59,15 +59,15 @@ DeejayPage {
             PageHeader { title: I18n.t(engine.uiLanguage,"Queue") }
             ListItem {
                 id: queueHeader; width: parent.width; contentHeight: Theme.itemSizeSmall
-                Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: engine.queue.length+" tracks"; color: Theme.secondaryColor }
+                Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: I18n.t(engine.uiLanguage,"Songs")+" · "+engine.queue.length; color: Theme.secondaryColor }
                 OverflowButton { anchors.right: parent.right; anchors.rightMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; prominent: true; onClicked: queueHeader.openMenu() }
                 menu: ContextMenu {
                     MenuItem { text: I18n.t(engine.uiLanguage,"Clear queue"); enabled: page.editable&&engine.queue.length>0; onClicked: page.clearQueue() }
                     MenuItem { text: I18n.t(engine.uiLanguage,"Stop playback"); enabled: !!engine.current.id; onClicked: engine.stop() }
-                    MenuItem { text: "Other actions"; onClicked: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
+                    MenuItem { text: I18n.t(engine.uiLanguage,"Other actions"); onClicked: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
                 }
             }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.queue.length===0; text: "Queue is empty"; wrapMode: Text.Wrap; color: Theme.secondaryColor }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.queue.length===0; text: I18n.t(engine.uiLanguage,"Queue is empty"); wrapMode: Text.Wrap; color: Theme.secondaryColor }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.casting; text: "Disconnect the receiver to edit the queue."; wrapMode: Text.Wrap; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.notice.length>0; text: page.notice; wrapMode: Text.Wrap; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
         }
@@ -83,12 +83,12 @@ DeejayPage {
             onRemovableChanged: if(!removable)closeSwipe()
             Connections { target: engine; onQueueChanged: row.closeSwipe() }
             menu: ContextMenu {
-                MenuItem { text: "Move to play next"; enabled: row.movable&&index!==engine.queueIndex+1; onClicked: engine.moveQueueItem(index,index<engine.queueIndex?engine.queueIndex:engine.queueIndex+1,modelData) }
-                MenuItem { text: "Move up"; enabled: row.movable&&index>0; onClicked: engine.moveQueueItem(index,index-1,modelData) }
-                MenuItem { text: "Move down"; enabled: row.movable&&index<engine.queue.length-1; onClicked: engine.moveQueueItem(index,index+1,modelData) }
-                MenuItem { text: "Remove from queue"; enabled: row.removable; onClicked: row.removeTrack() }
+                MenuItem { text: I18n.t(engine.uiLanguage,"Move to play next"); enabled: row.movable&&index!==engine.queueIndex+1; onClicked: engine.moveQueueItem(index,index<engine.queueIndex?engine.queueIndex:engine.queueIndex+1,modelData) }
+                MenuItem { text: I18n.t(engine.uiLanguage,"Move up"); enabled: row.movable&&index>0; onClicked: engine.moveQueueItem(index,index-1,modelData) }
+                MenuItem { text: I18n.t(engine.uiLanguage,"Move down"); enabled: row.movable&&index<engine.queue.length-1; onClicked: engine.moveQueueItem(index,index+1,modelData) }
+                MenuItem { text: I18n.t(engine.uiLanguage,"Remove from queue"); enabled: row.removable; onClicked: row.removeTrack() }
                 MenuItem { text: I18n.t(engine.uiLanguage,"Play"); enabled: !engine.castBusy; onClicked: engine.playIndex(index) }
-                MenuItem { text: "Song actions"; visible: !modelData.isLiveRadio; onClicked: row.songActions() }
+                MenuItem { text: I18n.t(engine.uiLanguage,"Song actions"); visible: !modelData.isLiveRadio; onClicked: row.songActions() }
             }
             Item {
                 width: parent.width; height: row.contentHeight; clip: true
@@ -99,7 +99,7 @@ DeejayPage {
                 BackgroundItem {
                     anchors.right: parent.right; width: Math.max(0,-slide.x); height: parent.height; clip: true; visible: slide.x<0; enabled: row.removable; onClicked: row.removeTrack()
                     Rectangle { anchors.fill: parent; color: Theme.highlightBackgroundColor; opacity: 0.45 }
-                    Label { anchors.centerIn: parent; text: "Remove"; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: Theme.primaryColor }
+                    Label { anchors.centerIn: parent; text: I18n.t(engine.uiLanguage,"Remove"); font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: Theme.primaryColor }
                 }
                 Item {
                     id: slide; width: parent.width; height: parent.height; opacity: page.dragging&&index===page.dragSource?0.30:1
@@ -107,8 +107,8 @@ DeejayPage {
                     Artwork { id: art; x: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; width: Math.min(Theme.itemSizeSmall*1.15,Theme.itemSizeSmall*engine.uiDensityScale); height: width; artworkUrl: modelData.artworkUrl || ""; networkAllowed: engine.connected }
                     Label { id: trackDuration; anchors.right: parent.right; anchors.rightMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; text: Number(modelData.durationMs)>0?engine.timeLabel(Number(modelData.durationMs)):""; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; color: Theme.secondaryColor }
                     Column { id: queueWords; anchors.left: art.right; anchors.leftMargin: Theme.paddingSmall; anchors.right: trackDuration.left; anchors.rightMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter
-                        Label { width: parent.width; truncationMode: TruncationMode.Fade; text: modelData.name || "Track"; color: row.isCurrent?Theme.highlightColor:Theme.primaryColor; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
-                        Label { width: parent.width; truncationMode: TruncationMode.Fade; text: (row.isCurrent?"Playing · ":"")+(modelData.artistLine || ""); font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: Theme.secondaryColor }
+                        Label { width: parent.width; truncationMode: TruncationMode.Fade; text: modelData.name || I18n.t(engine.uiLanguage,"Song"); color: row.isCurrent?Theme.highlightColor:Theme.primaryColor; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
+                        Label { width: parent.width; truncationMode: TruncationMode.Fade; text: (row.isCurrent?I18n.t(engine.uiLanguage,"Playing")+" · ":"")+(modelData.artistLine || ""); font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: Theme.secondaryColor }
                     }
                     MouseArea {
                         anchors.fill: parent; drag.target: row.removable?slide:null; drag.axis: Drag.XAxis; drag.minimumX: -row.revealWidth; drag.maximumX: 0

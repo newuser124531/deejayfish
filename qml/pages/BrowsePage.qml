@@ -343,7 +343,7 @@ DeejayPage {
                 onTextChanged: { if(albumGridView.visible && !page.fixedCollectionHeader && page.localFilter!==text){page.localFilter=text;localFilterTimer.restart()} }
                 EnterKey.onClicked: { focus=false }
             }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.errorText.length>0||(page.receivedInitialResult&&!page.loading&&!page.rows.length); text: page.errorText || "No matching albums"; color: Theme.secondaryColor }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.errorText.length>0||(page.receivedInitialResult&&!page.loading&&!page.rows.length); text: page.errorText || I18n.t(engine.uiLanguage,"No matching albums"); color: Theme.secondaryColor }
 
             Button { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.t(engine.uiLanguage,"Retry"); visible: page.errorText.length>0&&!page.loading; onClicked: page.load(true) }
         }
@@ -358,7 +358,7 @@ DeejayPage {
         MusicMenu { canRefresh: page.requestToken<0; onRefreshRequested: page.load(true); onActionsRequested: page.openActions() }
         header: Column {
             width: list.width; spacing: Theme.paddingSmall*engine.uiDensityScale/3
-            SectionHeader { visible: page.kind==="podcasts"; text: search.text.trim().length>=2?"Search results":"Favourite podcasts" }
+            SectionHeader { visible: page.kind==="podcasts"; text: I18n.t(engine.uiLanguage,search.text.trim().length>=2?"Search results":"Favourite podcasts") }
             PageHeader { visible: !page.searchMode&&page.kind!=="offline"&&!page.fixedCollectionHeader; title: I18n.t(engine.uiLanguage,page.detail ? (page.kind==="episodes"?"Podcast":page.kind==="artist"?"Artist":page.kind==="album"?"Album":"Playlist") : page.kind==="offlineCollection"?"Downloads":page.titleText) }
             CollectionControls {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.filterable&&!page.albumSequence&&page.kind!=="offline"&&!page.fixedCollectionHeader
@@ -385,7 +385,7 @@ DeejayPage {
                 OverflowButton { prominent: true; onClicked: page.showCollectionActions() }
             }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.kind==="offline"&&(!engine.ready||!engine.premium); color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; text: "Online verification required for offline playback." }
-            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !page.searchMode && page.grouped && page.category!=="all"; text: "Show all sections"; onClicked: page.chooseCategory("all") }
+            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !page.searchMode && page.grouped && page.category!=="all"; text: I18n.t(engine.uiLanguage,"Show all sections"); onClicked: page.chooseCategory("all") }
             SearchField {
                 width: parent.width
                 visible: page.filterable&&page.kind!=="offline"&&!page.fixedCollectionHeader
@@ -401,7 +401,7 @@ DeejayPage {
             }
             Row { x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: page.selectionMode
                 Button { width: (parent.width-2*parent.spacing)/3; text: I18n.t(engine.uiLanguage,"Select all"); onClicked: page.selectAll() }
-                Button { width: (parent.width-2*parent.spacing)/3; text: "Actions ("+page.selectedCount+")"; enabled: page.selectedCount>0; onClicked: page.actionFor("selection",{name:page.selectedCount+" songs"},page.selectedTracks()) }
+                Button { width: (parent.width-2*parent.spacing)/3; text: I18n.t(engine.uiLanguage,"Actions")+" ("+page.selectedCount+")"; enabled: page.selectedCount>0; onClicked: page.actionFor("selection",{name:page.selectedCount+" songs"},page.selectedTracks()) }
                 Button { width: (parent.width-2*parent.spacing)/3; text: I18n.t(engine.uiLanguage,"Cancel"); onClicked: page.stopSelecting() }
             }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.errorText.length>0; text: page.errorText; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
@@ -451,7 +451,7 @@ DeejayPage {
                 id: actionMenu
                 ContextMenu {
                     MenuItem { text: I18n.t(engine.uiLanguage,"More actions"); onClicked: page.actionFor(itemDelegate.entry.type,itemDelegate.entry.item) }
-                    MenuItem { visible: itemDelegate.entry.type==="track"; text: "Select song"; onClicked: {page.selectionMode=true;page.toggleSelection(itemDelegate.entry.item)} }
+                    MenuItem { visible: itemDelegate.entry.type==="track"; text: I18n.t(engine.uiLanguage,"Select song"); onClicked: {page.selectionMode=true;page.toggleSelection(itemDelegate.entry.item)} }
                     MenuItem { visible: itemDelegate.entry.type==="artist" && page.kind==="localArtists"; text: "Remove local artist"; onClicked: engine.favoriteArtist(itemDelegate.entry.item,false) }
                 }
             }

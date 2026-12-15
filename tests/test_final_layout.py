@@ -16,7 +16,7 @@ class FinalLayout(unittest.TestCase):
         self.assertEqual(h.count('HomeShelf {'),3)
         self.assertIn('topGap: Theme.paddingSmall/3; heading:',h)
         self.assertGreaterEqual(d.count('HomeShelf {'),2)
-        self.assertIn('SectionHeading {text:"Explore by genre"',d)
+        self.assertIn('SectionHeading {text:I18n.t(engine.uiLanguage,"Explore by genre")',d)
         self.assertIn('titleMetric.implicitHeight',s)
         self.assertIn('height: implicitHeight; verticalAlignment: Text.AlignTop',s)
         self.assertNotIn('childrenRect.height',s)
@@ -29,14 +29,14 @@ class FinalLayout(unittest.TestCase):
     def test_settings_order_and_typography(self):
         s=(ROOT/'qml/pages/SettingsPage.qml').read_text()
         root=s.split('active: page.section === ""',1)[1].split('active: page.section === "appearance"',1)[0]
-        labels=['Accounts and profiles','Experience','Appearance','Playback','Downloads','Services and privacy','Privacy','Link handling','Casting','About and tools']
+        labels=['Accounts and profiles','Experience','Appearance','Playback','Downloads','Services and privacy','Privacy and local data','Link handling','Casting','About and tools']
         order=[root.index('"'+label+'"') for label in labels]; self.assertEqual(order,sorted(order))
         self.assertIn('"Experimental"',root)
         self.assertIn('LanguagePage.qml',s.split('active: page.section === "appearance"',1)[1].split('active: page.section === "playback"',1)[0])
         self.assertIn('Theme.fontSizeMedium*engine.uiTextScale',(ROOT/'qml/components/ActionRow.qml').read_text())
     def test_history_controls_are_local_and_guarded(self):
         s=(ROOT/'src/engine.cpp').read_text()
-        a=s.split('void Engine::setHistoryEnabled',1)[1].split('int Engine::favoriteState',1)[0]
+        a=s.split('void Engine::clearLocalHistory',1)[1].split('int Engine::favoriteState',1)[0]
         self.assertIn('!localDataUnlocked_||signingOut_||profileSelecting_',a)
         self.assertIn('!localDataUnlocked_||!historyEnabled_',a)
         self.assertLess(a.index('writeList(dir_+"/recent.json",{})'),a.index('recent_.clear()'))

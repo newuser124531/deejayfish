@@ -13,7 +13,7 @@ DeejayPage {
     SilicaListView { id: list; anchors.fill: parent; model: page.playlists
         header: Column { width: list.width; spacing: Theme.paddingSmall
             PageHeader { title: I18n.t(engine.uiLanguage,"Add to playlist"); description: page.songs.length+" song"+(page.songs.length===1?"":"s") }
-            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; title: "Create new playlist"; subtitle: "Private playlist"; glyph: "icon-m-add"; enabled: page.songs.length>0&&!engine.busy; onClicked: pageStack.push(Qt.resolvedUrl("PlaylistEdit.qml"),{action:"create",selection:page.songs}) }
+            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; title: I18n.t(engine.uiLanguage,"Create new playlist"); subtitle: I18n.t(engine.uiLanguage,"Private playlist"); glyph: "icon-m-add"; enabled: page.songs.length>0&&!engine.busy; onClicked: pageStack.push(Qt.resolvedUrl("PlaylistEdit.qml"),{action:"create",selection:page.songs}) }
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: page.loading; visible: running; size: BusyIndicatorSize.Medium }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: page.errorText; visible: text.length>0; color: Theme.highlightColor }
             Button { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.t(engine.uiLanguage,"Retry"); visible: page.errorText.length>0&&!page.loading; onClicked: page.load() }

@@ -11,6 +11,16 @@ Native ARM64 RPM targeting Sailfish OS 5.2.0.15 and Qt 5.6.3. A paid Deezer subs
 3. Open DeejayFish and verify the account, preferences and saved-track counts. The application preserves the private data namespace across updates. Never run another client against the same private storage; an exclusive engine lock prevents concurrent engine access. If another package using that namespace is installed, close and remove it before installation, without clearing private data.
 4. If retained data is not visible, stop and inspect before signing in to a different account or deleting files.
 
+## Migration from 1.1.4 or 1.1.5 test builds
+
+Before installing 1.1.6 over a test build that registered a generic browser chooser, run the source archive's `tools/retire-link-chooser.sh` as the ordinary phone user. The supplied `deploy.sh` does this automatically. For manual RPM or Harpoon installation, from the extracted source on the computer run:
+
+```sh
+ssh defaultuser@PHONE_ADDRESS 'sh -s' < tools/retire-link-chooser.sh
+```
+
+This restores only obsolete DeejayFish browser-default entries, preserves unrelated defaults, and validates the old private restore records. If migration refuses an unknown record, inspect it rather than deleting settings blindly. No new chooser setup is required.
+
 ## Harpoon
 
 Use a repository-scoped read-only fine-grained token for `newuser124531/deejayfish` (Contents and Metadata: read-only). Keep prereleases disabled. Add `https://github.com/newuser124531/deejayfish`, refresh and install updates. Do not make the repository public or put tokens in URLs.

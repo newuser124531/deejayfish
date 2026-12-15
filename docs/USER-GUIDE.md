@@ -2,7 +2,7 @@
 
 ## Listening
 
-Home opens your library, podcasts and radio, followed by horizontal shelves for saved albums, playlists and artists, Flow and discovery, history and settings. Each shelf shows up to twelve unique items, combining recent playback, recent additions and a daily rotating selection. Recent playlist playback uses the originating playlist identifier when available. Artists are matched by their identifiers in listening history. Where addition timestamps are absent, the service library order is used. The Songs in library tile opens the account’s saved songs. Search music by song, artist, album or playlist; live radio and podcasts have their own views. Tap a track to play in the displayed order or use Shuffle. Album tracks follow the original sequence where known. The mini-player opens Now Playing, where transport, queue, lyrics, favourites, playlist and link-sharing actions are available. Content availability depends on the service and subscription.
+Home opens your library, podcasts and radio, followed by horizontal shelves for saved albums, playlists and artists, Flow and discovery, history and settings. Each shelf shows up to twelve unique items, combining recent playback, recent additions and a daily rotating selection. Recent playlist playback uses the originating playlist identifier when available. Artists are matched by their identifiers in listening history. Where addition timestamps are absent, the service library order is used. The Songs tile opens the account’s saved songs. Search music by song, artist, album or playlist; live radio and podcasts have their own views. Tap a track to play in the displayed order or use Shuffle. Album tracks follow the original sequence where known. The mini-player opens Now Playing, where transport, queue, lyrics, favourites, playlist and link-sharing actions are available. Content availability depends on the service and subscription.
 
 ## Library and queues
 
@@ -28,13 +28,19 @@ Sign out from Accounts and profiles; it removes the shared credential, stops pla
 | Appearance | Ambience or Plain, Purple accent, Album grid, Text size, Spacing, Icon size, live preview and Languages. |
 | Playback | Streaming quality, gapless playback, sleep timer, track preloading and Wi-Fi buffering. |
 | Downloads | Download quality, Wi-Fi only, playlist updates, cache capacity, queue and storage. |
-| Privacy | Enable or disable local listening history; clear existing local history. |
-| Link handling | Paste a canonical Deezer album, artist, playlist, track or podcast URL to open it. |
+| Privacy and local data | Clear local listening history for the active profile after confirmation. |
+| Link handling | Open a Deezer media link or use the copied link. |
 | Casting (Experimental) | Optional Chromecast or DLNA; verified online playback only. |
 | About and tools | Version, local audio test, pending changes and project repository. |
 
-The language picker is under Appearance; names are ordered by their native display names. Deezer link handling is in-app and does not change the system browser or expand shortened links. Track links open the containing album and highlight the requested track, rather than automatically playing it.
+The language picker is under Appearance; names are ordered by their native display names. Track links open the containing album and highlight the requested track, rather than automatically playing it.
 
 Appearance settings change the app's presentation, not the system. Compact spacing reduces row heights and padding; Comfortable increases them. Native dialogs and controls retain their system sizing. Cache capacity changes take effect after restart. Cast is experimental and may serve a transient decoded stream to the selected receiver; disconnected cache-based casting is not supported.
 
 See [Interface languages](LANGUAGES.md) for locale coverage. For known restrictions and testing status, see [Compatibility](COMPATIBILITY.md).
+
+## External Deezer links
+
+DeejayFish accepts supported track, album, artist, playlist and podcast/show links on the recognised Deezer domains, including supported `link.deezer.com` short links. Native host associations depend on the platform. When prompted, choose DeejayFish or the browser; no playback starts automatically. Short links are expanded only after choosing DeejayFish, using a bounded, unauthenticated HTTPS redirect resolver. A short link that does not yield a supported redirect can be opened in the browser instead.
+
+Only the main DeejayFish desktop entry registers for Deezer hosts. It does not register for generic HTTP or HTTPS links and does not replace the default browser. The earlier test-build chooser can be retired with the migration described in [Installation](INSTALLATION.md). Some Android apps and browser-internal navigation bypass native dispatch.

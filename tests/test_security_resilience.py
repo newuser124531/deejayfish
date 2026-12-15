@@ -22,13 +22,15 @@ class SecurityResilience(unittest.TestCase):
    base=pathlib.Path(d); rpm=base/'test.rpm';rpm.touch();fake=base/'docker'
    fake.write_text('''#!/bin/sh
 case "$*" in
- *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayfish 1.1.3 aarch64 AGPL-3.0-only AND MIT';;
+ *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayfish 1.1.6 aarch64 AGPL-3.0-only AND MIT';;
  *"%{RELEASE}"*) echo 1.1;;
- *-qpl*) echo '/usr/bin/harbour-deejayfish'; if [ "$HAS_RECEIPT" = 1 ]; then echo '/usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt'; fi;;
+ *-qpl*) echo '/usr/bin/harbour-deejayfish'; if [ "$HAS_LINKS" = 1 ]; then
+  printf '%s\n' /usr/share/applications/harbour-deejayfish.desktop /etc/sailjail/permissions/harbour-deejayfish.profile
+ fi; if [ "$HAS_RECEIPT" = 1 ]; then echo '/usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt'; fi;;
  *) echo fixture;;
 esac
 ''');fake.chmod(0o755)
-   for receipt in ('0','1'):
-    env=dict(os.environ,PATH=d+os.pathsep+os.environ['PATH'],OD_SECURITY_SCAN='1',HAS_RECEIPT=receipt)
+   for receipt,links in (('0','1'),('1','1'),('1','0')):
+    env=dict(os.environ,PATH=d+os.pathsep+os.environ['PATH'],OD_SECURITY_SCAN='1',HAS_RECEIPT=receipt,HAS_LINKS=links)
     result=subprocess.run(['sh',str(R/'tools/inspect-rpm.sh'),str(rpm)],env=env,capture_output=True,text=True)
-    self.assertEqual(result.returncode==0,receipt=='1',result.stderr)
+    self.assertEqual(result.returncode==0,receipt=='1' and links=='1',result.stderr)

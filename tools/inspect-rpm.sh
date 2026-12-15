@@ -9,16 +9,26 @@ query() {
     docker run --rm --pull=never --platform linux/arm64 --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$DIR:/rpms:ro" --entrypoint /usr/bin/rpm "$IMAGE" "$@" "$FILE"
 }
 header=$(query -qp --qf '%{NAME} %{VERSION} %{ARCH} %{LICENSE}')
-[ "$header" = 'harbour-deejayfish 1.1.3 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
+[ "$header" = 'harbour-deejayfish 1.1.6 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
 printf '%s\n' "$header"
 release=$(query -qp --qf '%{RELEASE}')
-case "$release" in 1|1.*) ;; *) echo 'Unexpected RPM release; expected 1.1.3 release 1' >&2; exit 1;; esac
+case "$release" in 1|1.*) ;; *) echo 'Unexpected RPM release; expected 1.1.6 release 1' >&2; exit 1;; esac
 printf 'Release: %s\n' "$release"
 printf '\nRequirements:\n'
-query -qpR
+requirements=$(query -qpR)
+printf '%s\n' "$requirements"
+if printf '%s\n' "$requirements" | grep -Ei '(^python3([[:space:]]|$)|/usr/bin/python3([[:space:]]|$))' >/dev/null; then echo 'Unexpected phone-side Python requirement' >&2; exit 1; fi
 printf '\nPayload:\n'
 payload=$(query -qpl)
 printf '%s\n' "$payload"
+# Exactly one app desktop file: only host-specific Deezer registration.
+for member in /usr/share/applications/harbour-deejayfish.desktop \
+              /etc/sailjail/permissions/harbour-deejayfish.profile; do
+    printf '%s\n' "$payload" | grep -Fx "$member" >/dev/null || { echo "Missing expected link handler file: $member" >&2; exit 1; }
+done
+if printf '%s\n' "$payload" | grep -E '/harbour-deejayfish-(shared-)?links\.(desktop|profile)$' >/dev/null; then
+    echo 'Obsolete generic browser chooser in RPM' >&2; exit 1
+fi
 if [ "${OD_SECURITY_SCAN:-1}" = 1 ]; then
     printf '%s\n' "$payload" | grep -Fx /usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt >/dev/null || { echo 'Audited scan receipt missing; refusing deployment' >&2; exit 1; }
 fi

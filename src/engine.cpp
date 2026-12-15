@@ -105,7 +105,7 @@ Engine::Engine(QObject *parent):QObject(parent) {
     albumGrid_=settings.value("albumGrid",false).toBool();purpleAccent_=settings.value("purpleAccent",true).toBool();
     QSettings appearance(rootDir_+"/settings.ini",QSettings::IniFormat);
     uiLanguage_=appearance.value("uiLanguage","system").toString();
-    if(!QStringList({QStringLiteral("en"),QStringLiteral("pt"),QStringLiteral("ca"),QStringLiteral("es"),QStringLiteral("fr"),QStringLiteral("de"),QStringLiteral("it"),QStringLiteral("nl"),QStringLiteral("fi"),QStringLiteral("sv"),QStringLiteral("pl"),QStringLiteral("uk"),QStringLiteral("tr"),QStringLiteral("hi"),QStringLiteral("id"),QStringLiteral("ja"),QStringLiteral("ko"),QStringLiteral("zh-Hans"),QStringLiteral("system")}).contains(uiLanguage_))uiLanguage_="system";
+    if(!QStringList({QStringLiteral("en"),QStringLiteral("ar"),QStringLiteral("eu"),QStringLiteral("bn"),QStringLiteral("bg"),QStringLiteral("ca"),QStringLiteral("zh-Hans"),QStringLiteral("zh-Hant"),QStringLiteral("zh-HK"),QStringLiteral("yue"),QStringLiteral("hr"),QStringLiteral("cs"),QStringLiteral("da"),QStringLiteral("nl"),QStringLiteral("et"),QStringLiteral("fi"),QStringLiteral("fr"),QStringLiteral("gl"),QStringLiteral("de"),QStringLiteral("el"),QStringLiteral("he"),QStringLiteral("hi"),QStringLiteral("hu"),QStringLiteral("id"),QStringLiteral("it"),QStringLiteral("ja"),QStringLiteral("ko"),QStringLiteral("lv"),QStringLiteral("lt"),QStringLiteral("ms"),QStringLiteral("nb"),QStringLiteral("fa"),QStringLiteral("pl"),QStringLiteral("pt"),QStringLiteral("ro"),QStringLiteral("ru"),QStringLiteral("sr"),QStringLiteral("sk"),QStringLiteral("sl"),QStringLiteral("es"),QStringLiteral("sw"),QStringLiteral("sv"),QStringLiteral("th"),QStringLiteral("tr"),QStringLiteral("uk"),QStringLiteral("ur"),QStringLiteral("vi"),QStringLiteral("system")}).contains(uiLanguage_))uiLanguage_="system";
     uiTextSize_=qBound(0,appearance.value("uiTextSize",1).toInt(),2);
     uiDensity_=qBound(0,appearance.value("uiDensity",1).toInt(),2);
     uiIconSize_=qBound(0,appearance.value("uiIconSize",1).toInt(),2);
@@ -903,7 +903,7 @@ void Engine::raiseWindow(){if(raiseHandler_)raiseHandler_();}
 
 void Engine::setAlbumGrid(bool v){if(!configured_||albumGrid_==v)return;albumGrid_=v;QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("albumGrid",v);emit settingsChanged();}
 void Engine::setUiLanguage(const QString &code){
-    const QStringList supported={QStringLiteral("en"),QStringLiteral("pt"),QStringLiteral("ca"),QStringLiteral("es"),QStringLiteral("fr"),QStringLiteral("de"),QStringLiteral("it"),QStringLiteral("nl"),QStringLiteral("fi"),QStringLiteral("sv"),QStringLiteral("pl"),QStringLiteral("uk"),QStringLiteral("tr"),QStringLiteral("hi"),QStringLiteral("id"),QStringLiteral("ja"),QStringLiteral("ko"),QStringLiteral("zh-Hans"),QStringLiteral("system")};
+    const QStringList supported={QStringLiteral("en"),QStringLiteral("ar"),QStringLiteral("eu"),QStringLiteral("bn"),QStringLiteral("bg"),QStringLiteral("ca"),QStringLiteral("zh-Hans"),QStringLiteral("zh-Hant"),QStringLiteral("zh-HK"),QStringLiteral("yue"),QStringLiteral("hr"),QStringLiteral("cs"),QStringLiteral("da"),QStringLiteral("nl"),QStringLiteral("et"),QStringLiteral("fi"),QStringLiteral("fr"),QStringLiteral("gl"),QStringLiteral("de"),QStringLiteral("el"),QStringLiteral("he"),QStringLiteral("hi"),QStringLiteral("hu"),QStringLiteral("id"),QStringLiteral("it"),QStringLiteral("ja"),QStringLiteral("ko"),QStringLiteral("lv"),QStringLiteral("lt"),QStringLiteral("ms"),QStringLiteral("nb"),QStringLiteral("fa"),QStringLiteral("pl"),QStringLiteral("pt"),QStringLiteral("ro"),QStringLiteral("ru"),QStringLiteral("sr"),QStringLiteral("sk"),QStringLiteral("sl"),QStringLiteral("es"),QStringLiteral("sw"),QStringLiteral("sv"),QStringLiteral("th"),QStringLiteral("tr"),QStringLiteral("uk"),QStringLiteral("ur"),QStringLiteral("vi"),QStringLiteral("system")};
     if(!configured_||code==uiLanguage_||!supported.contains(code))return;
     QSettings prefs(rootDir_+"/settings.ini",QSettings::IniFormat);
     prefs.setValue("uiLanguage",code);prefs.sync();
@@ -921,12 +921,6 @@ void Engine::setAppearance(const QString &key,int value){
     *setting=value;emit settingsChanged();
 }
 void Engine::setPurpleAccent(bool v){if(!configured_||purpleAccent_==v)return;purpleAccent_=v;QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("purpleAccent",v);emit settingsChanged();}
-void Engine::setHistoryEnabled(bool enabled){
-    if(!localDataUnlocked_||signingOut_||profileSelecting_||historyEnabled_==enabled)return;
-    QSettings prefs(dir_+"/settings.ini",QSettings::IniFormat);prefs.setValue("historyEnabled",enabled);prefs.sync();
-    if(prefs.status()!=QSettings::NoError){setMessage("Could not save history preference");return;}
-    historyEnabled_=enabled;emit settingsChanged();
-}
 void Engine::clearLocalHistory(){
     if(!localDataUnlocked_||signingOut_||profileSelecting_)return;
     if(!writeList(dir_+"/recent.json",{})){setMessage("Could not clear local history");return;}

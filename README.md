@@ -13,8 +13,8 @@ DeejayFish is an independent, unofficial Deezer client built with Sailfish Silic
 - Queue editing, shuffle, repeat, lyrics where available, gapless playback, sleep timer and system media controls.
 - Encrypted offline listening, persistent download queue, individual retries and storage management.
 - Linked Family profiles with separate libraries and caches, and downloads retained on sign-out.
-- Sailfish ambience or plain background, independent text, icon and density settings, and [18 interface languages](docs/LANGUAGES.md).
-- In-app Deezer link handling, local history controls and experimental Chromecast and DLNA for online playback.
+- Sailfish ambience or plain background, independent text, icon and density settings, and [47 interface languages (partial translations)](docs/LANGUAGES.md).
+- Deezer-only native link associations with browser fallback, local listening-history clearing and experimental Chromecast and DLNA for online playback.
 
 ## Installation
 

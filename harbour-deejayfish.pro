@@ -4,8 +4,8 @@ QT += core gui qml quick multimedia dbus concurrent network
 CONFIG += c++11 link_pkgconfig
 PKGCONFIG += sailfishapp qt5embedwidget
 INCLUDEPATH += /usr/include/sailfishapp
-SOURCES += src/main.cpp src/player.cpp src/engine.cpp
-HEADERS += src/player.h src/engine.h src/mpris.h src/downloadfailure.h src/queuemove.h src/relaunch.h
+SOURCES += src/main.cpp src/player.cpp src/engine.cpp src/linkbridge.cpp
+HEADERS += src/player.h src/engine.h src/mpris.h src/downloadfailure.h src/queuemove.h src/relaunch.h src/linkbridge.h src/linkrouting.h
 INCLUDEPATH += $$PWD/build/core
 LIBS += $$PWD/build/core/libdeezercore.a -lasound -lpthread -ldl -lm
 target.path = /usr/bin
@@ -23,3 +23,7 @@ for(size, ICON_SIZES) {
     eval($${item}.path = /usr/share/icons/hicolor/$${size}x$${size}/apps)
     INSTALLS += $$item
 }
+
+linkprofiles.files = packaging/harbour-deejayfish.profile
+linkprofiles.path = /etc/sailjail/permissions
+INSTALLS += linkprofiles

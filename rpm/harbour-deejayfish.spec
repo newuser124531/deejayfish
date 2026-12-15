@@ -1,6 +1,6 @@
 Name: harbour-deejayfish
 Summary: DeejayFish - independent native music client for Sailfish OS
-Version: 1.1.3
+Version: 1.1.6
 Release: 1
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
@@ -25,6 +25,8 @@ BuildRequires: curl
 Requires: sailfishsilica-qt5
 Requires: sailfish-components-webview-qt5
 Requires: qt5-qtmultimedia
+Requires(post): desktop-file-utils
+Requires(postun): desktop-file-utils
 Conflicts: harbour-opendeezer
 
 %description
@@ -48,6 +50,9 @@ exit 0
 %autosetup -n %{name}-%{version}
 
 %build
+# Exercise the real SDK URL parser before building the application.
+g++ -std=c++11 -fPIC $(pkg-config --cflags Qt5Core) tests/link_routing.cpp -o link-routing-test $(pkg-config --libs Qt5Core)
+./link-routing-test
 sh tools/build-core.sh
 %qmake5
 %make_build
@@ -72,9 +77,16 @@ install -m 0644 tests/DEVICE-TESTS.md %{buildroot}%{_datadir}/%{name}/documentat
 install -m 0644 icons/128x128/harbour-deejayfish.png %{buildroot}%{_datadir}/%{name}/documentation/icons/128x128/
 install -m 0644 icons/172x172/harbour-deejayfish.png %{buildroot}%{_datadir}/%{name}/documentation/icons/172x172/
 
+%post
+/usr/bin/update-desktop-database %{_datadir}/applications || :
+
+%postun
+/usr/bin/update-desktop-database %{_datadir}/applications || :
+
 %files
 %license LICENSE LICENSE.bootstrap build/core/upstream-LICENSE
 %{_bindir}/%{name}
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
+%config(noreplace) %{_sysconfdir}/sailjail/permissions/%{name}.profile
 %{_datadir}/icons/hicolor/*/apps/%{name}.png

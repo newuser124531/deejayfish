@@ -1,0 +1,5 @@
+# Host validation — 1.1.5
+
+All 198 host regression tests passed without skips using the pinned upstream fixtures. Coverage includes the shell chooser's enable, status, restoration, partial-failure rollback and coexistence with the TubeFish chooser; strict Deezer link associations; the simplified clear-history action and native Silica `icon-m-incognito` glyph; the 47-locale catalogue; existing account, playback and offline-access contracts. The Python runtime requirement introduced by the unpublished 1.1.4 test build has been removed, and RPM inspection now rejects a phone-side Python dependency.
+
+The user's previous 1.1.4 ARM64 build completed, but the RPM failed installation because `python3` was unavailable. That build was not published. This release applies directly to the published 1.1.3 source. The 1.1.5 ARM64 build, installed RPM dependency resolution, native URL dispatch, live short-link expansion, device security audit and visual acceptance still need to be checked on the target environment. New language coverage is partial and has not undergone native-speaker review; right-to-left layout has not been validated on a device.

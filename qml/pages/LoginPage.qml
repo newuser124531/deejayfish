@@ -8,7 +8,7 @@ DeejayPage {
         anchors.fill: parent; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; contentHeight: col.height
         Column {
             id: col; width: parent.width; spacing: Theme.paddingLarge
-            PageHeader { title: "Deezer account" }
+            PageHeader { title: I18n.t(engine.uiLanguage,"Deezer account") }
             Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Sign in on this phone"; enabled: !engine.connecting&&!engine.savedSession; onClicked: pageStack.push(Qt.resolvedUrl("NativeLoginPage.qml")) }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: "Other sign-in methods" }
             Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Import Mac sign-in"; enabled: !engine.connecting&&!engine.savedSession; onClicked: engine.importMacSession() }

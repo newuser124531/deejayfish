@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 DeejayPage {
     id:page
@@ -14,8 +15,8 @@ DeejayPage {
     SilicaListView {id:list;anchors.top:parent.top;anchors.topMargin:Screen.hasCutouts&&parent.height>=parent.width?Math.max(Theme.itemSizeSmall/2,Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall):0;anchors.bottom:mini.top;anchors.left:parent.left;anchors.right:parent.right;clip:true;model:page.categories
         MusicMenu {onRefreshRequested:page.load();onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
         header:Column {width:list.width;spacing:Theme.paddingSmall
-            PageHeader {title:"Editorial"}
-            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"All new releases";subtitle:"Deezer editorial catalogue";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"editorialReleases",argument:"0",titleText:"New releases"})}
+            PageHeader {title:I18n.t(engine.uiLanguage,"Editorial")}
+            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:I18n.t(engine.uiLanguage,"All new releases");subtitle:"Deezer editorial catalogue";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"editorialReleases",argument:"0",titleText:"New releases"})}
             BusyIndicator {anchors.horizontalCenter:parent.horizontalCenter;running:page.requestToken>=0;visible:running;size:BusyIndicatorSize.Medium}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:page.failure;visible:!!text}
             SectionHeader {text:"Categories";visible:page.categories.length>0}

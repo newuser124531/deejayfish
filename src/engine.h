@@ -75,7 +75,6 @@ class Engine : public QObject {
     Q_PROPERTY(int repeat READ repeat NOTIFY settingsChanged)
     Q_PROPERTY(double volume READ volume NOTIFY playbackChanged)
     Q_PROPERTY(QVariantList recent READ recent NOTIFY recentChanged)
-    Q_PROPERTY(bool historyEnabled READ historyEnabled NOTIFY settingsChanged)
     Q_PROPERTY(int libraryRevision READ libraryRevision NOTIFY libraryStateChanged)
     Q_PROPERTY(bool albumGrid READ albumGrid NOTIFY settingsChanged)
     Q_PROPERTY(bool purpleAccent READ purpleAccent NOTIFY settingsChanged)
@@ -185,8 +184,6 @@ public:
     bool purpleAccent() const { return purpleAccent_; }
     QString uiLanguage() const { return uiLanguage_; }
     Q_INVOKABLE void setUiLanguage(const QString &code);
-    bool historyEnabled() const { return historyEnabled_; }
-    Q_INVOKABLE void setHistoryEnabled(bool enabled);
     Q_INVOKABLE void clearLocalHistory();
     int uiTextSize() const { return uiTextSize_; }
     int uiDensity() const { return uiDensity_; }

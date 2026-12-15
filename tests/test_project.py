@@ -19,15 +19,15 @@ class ProjectTests(unittest.TestCase):
         d = configparser.ConfigParser(interpolation=None)
         d.read(str(ROOT / 'harbour-deejayfish.desktop'))
         self.assertEqual(d['Desktop Entry']['Name'], 'DeejayFish')
-        self.assertEqual(d['Desktop Entry']['Exec'], 'harbour-deejayfish')
+        self.assertEqual(d['Desktop Entry']['Exec'], 'harbour-deejayfish %U')
         self.assertEqual(d['Desktop Entry']['Icon'], 'harbour-deejayfish')
         self.assertEqual(d['X-Sailjail']['OrganizationName'], 'org.opendeezer.sailfish')
         self.assertEqual(d['X-Sailjail']['ApplicationName'], 'OpenDeezer')
         self.assertEqual(d['X-Sailjail']['Permissions'], 'Audio;Internet;WebView')
-        for name in ('org.opendeezer.sailfish', 'OpenDeezer', '1.1.3'):
+        for name in ('org.opendeezer.sailfish', 'OpenDeezer', '1.1.6'):
             self.assertIn('"%s"' % name, (ROOT/'src/main.cpp').read_text())
         spec = (ROOT/'rpm/harbour-deejayfish.spec').read_text()
-        for field in ('Name: harbour-deejayfish', 'Version: 1.1.3', 'License: AGPL-3.0-only AND MIT', 'ExclusiveArch: aarch64', 'BuildRequires: pkgconfig(Qt5Multimedia)'):
+        for field in ('Name: harbour-deejayfish', 'Version: 1.1.6', 'License: AGPL-3.0-only AND MIT', 'ExclusiveArch: aarch64', 'BuildRequires: pkgconfig(Qt5Multimedia)'):
             self.assertIn(field, spec)
         self.assertTrue((ROOT/'LICENSE').is_file())
         self.assertIn('QStandardPaths::AppDataLocation', (ROOT/'src/player.cpp').read_text())
@@ -57,15 +57,15 @@ class ProjectTests(unittest.TestCase):
             arch.mkdir(parents=True)
             with self.assertRaises(ValueError):
                 select_rpm(base)
-            for name in ('harbour-deejayfish-debuginfo-1.1.3-1.aarch64.rpm',
+            for name in ('harbour-deejayfish-debuginfo-1.1.6-1.aarch64.rpm',
                          'harbour-deejayfish-0.1.0-1.aarch64.rpm',
                          'harbour-deejayfish-1.1.8-1.1.aarch64.rpm',
-                         'harbour-deejayfish-1.1.3-1.1.x86_64.rpm'):
+                         'harbour-deejayfish-1.1.6-1.1.x86_64.rpm'):
                 (arch/name).touch()
-            main = arch/'harbour-deejayfish-1.1.3-1.1.aarch64.rpm'
+            main = arch/'harbour-deejayfish-1.1.6-1.1.aarch64.rpm'
             main.touch()
             self.assertEqual(select_rpm(base), main)
-            (arch/'harbour-deejayfish-1.1.3-1.2.aarch64.rpm').touch()
+            (arch/'harbour-deejayfish-1.1.6-1.2.aarch64.rpm').touch()
             with self.assertRaises(ValueError):
                 select_rpm(base)
 
@@ -75,7 +75,7 @@ class ProjectTests(unittest.TestCase):
             base.mkdir()
             external = Path(tmp)/'other.rpm'
             external.touch()
-            (base/'harbour-deejayfish-1.1.3-1.1.aarch64.rpm').symlink_to(external)
+            (base/'harbour-deejayfish-1.1.6-1.1.aarch64.rpm').symlink_to(external)
             with self.assertRaises(ValueError):
                 select_rpm(base)
 
@@ -97,6 +97,7 @@ class DeployTests(unittest.TestCase):
             shutil.copyfile(ROOT/'deploy.sh', base/'deploy.sh')
             (base/'tools').mkdir()
             shutil.copyfile(ROOT/'tools/select_rpm.py', base/'tools/select_rpm.py')
+            shutil.copyfile(ROOT/'tools/retire-link-chooser.sh', base/'tools/retire-link-chooser.sh')
             commands = base/'bin'
             commands.mkdir()
             calls = base/'calls.txt'
@@ -104,18 +105,18 @@ class DeployTests(unittest.TestCase):
                 p = commands/name
                 p.write_text('#!/bin/sh\n' + text)
                 p.chmod(0o755)
-            fake_build = 'exit 1\n' if fail_build else 'mkdir RPMS\ntouch RPMS/harbour-deejayfish-1.1.3-1.1.aarch64.rpm\n'
+            fake_build = 'exit 1\n' if fail_build else 'mkdir RPMS\ntouch RPMS/harbour-deejayfish-1.1.6-1.1.aarch64.rpm\n'
             if not fail_build:
-                fake_build += 'shasum -a 256 RPMS/harbour-deejayfish-1.1.3-1.1.aarch64.rpm > RPMS/.verified-sha256\n'
+                fake_build += 'shasum -a 256 RPMS/harbour-deejayfish-1.1.6-1.1.aarch64.rpm > RPMS/.verified-sha256\n'
             if ambiguous:
-                fake_build += 'touch RPMS/harbour-deejayfish-1.1.3-1.2.aarch64.rpm\n'
+                fake_build += 'touch RPMS/harbour-deejayfish-1.1.6-1.2.aarch64.rpm\n'
             (base/'build.sh').write_text(fake_build)
             sha = 'a' * 64
             stub('shasum', 'printf "%s  file\\n" ' + sha + '\n')
             stub('scp', 'printf "scp\\n" >> "$CALLS"\nexit %d\n' % int(fail_copy))
             remote_sha = 'b' * 64 if mismatch else sha
             remote_hash_command = 'exit 1' if fail_remote_hash else 'printf "%s  file\\n" ' + remote_sha
-            stub('ssh', 'case "$*" in *-MNf*) printf "auth\\n" >> "$CALLS";; *"-O exit"*) printf "close\\n" >> "$CALLS";; *sha256sum*) printf "hash\\n" >> "$CALLS"; ' + remote_hash_command + ';; *"rpm -Uvh"*) printf "install\\n" >> "$CALLS";; *) printf "mkdir\\n" >> "$CALLS";; esac\n')
+            stub('ssh', 'case "$*" in *-MNf*) printf "auth\\n" >> "$CALLS";; *"-O exit"*) printf "close\\n" >> "$CALLS";; *sha256sum*) printf "hash\\n" >> "$CALLS"; ' + remote_hash_command + ';; *"sh -s"*) printf "migrate\\n" >> "$CALLS";; *"rpm -Uvh"*) printf "install\\n" >> "$CALLS";; *) printf "mkdir\\n" >> "$CALLS";; esac\n')
             # The parent build may set OD_SECURITY_SCAN=1. Each simulated
             # deployment must choose its own mode and must never invoke Docker.
             (base/'tools/inspect-rpm.sh').write_text(
@@ -124,7 +125,7 @@ class DeployTests(unittest.TestCase):
                        CALLS=str(calls), OD_SECURITY_SCAN='1' if audited else '0')
             if resume:
                 (base/'RPMS').mkdir()
-                (base/'RPMS/harbour-deejayfish-1.1.3-1.1.aarch64.rpm').touch()
+                (base/'RPMS/harbour-deejayfish-1.1.6-1.1.aarch64.rpm').touch()
                 (base/'RPMS/.verified-sha256').write_text(('b'*64 if bad_receipt else sha)+'  file\n')
             result = subprocess.run(['sh', str(base/'deploy.sh')]+(['--resume'] if resume else [])+['defaultuser@phone.invalid'], env=env, capture_output=True, text=True)
             return result.returncode, calls.read_text().splitlines() if calls.exists() else []
@@ -142,32 +143,32 @@ class DeployTests(unittest.TestCase):
     def test_failed_copy_never_installs(self):
         code, calls = self.simulate(fail_copy=True)
         self.assertNotEqual(code, 0)
-        self.assertEqual(calls, ['auth', 'mkdir', 'scp', 'close'])
+        self.assertEqual(calls, ['auth', 'migrate', 'mkdir', 'scp', 'close'])
 
     def test_checksum_mismatch_never_installs(self):
         code, calls = self.simulate(mismatch=True)
         self.assertNotEqual(code, 0)
-        self.assertEqual(calls, ['auth', 'mkdir', 'scp', 'hash', 'close'])
+        self.assertEqual(calls, ['auth', 'migrate', 'mkdir', 'scp', 'hash', 'close'])
 
     def test_failed_hash_never_installs(self):
         code, calls = self.simulate(fail_remote_hash=True)
         self.assertNotEqual(code, 0)
-        self.assertEqual(calls, ['auth', 'mkdir', 'scp', 'hash', 'close'])
+        self.assertEqual(calls, ['auth', 'migrate', 'mkdir', 'scp', 'hash', 'close'])
 
     def test_successful_build_and_transfer_installs(self):
         code, calls = self.simulate()
         self.assertEqual(code, 0)
-        self.assertEqual(calls, ['auth', 'mkdir', 'scp', 'hash', 'install', 'close'])
+        self.assertEqual(calls, ['auth', 'migrate', 'mkdir', 'scp', 'hash', 'install', 'close'])
 
     def test_resume_verified_rpm(self):
         code,calls=self.simulate(resume=True,fail_build=True)
         self.assertEqual(code,0)
-        self.assertEqual(calls,['auth','mkdir','scp','hash','install','close'])
+        self.assertEqual(calls,['auth','migrate','mkdir','scp','hash','install','close'])
 
     def test_audited_resume_inspects_before_transfer(self):
         code, calls = self.simulate(resume=True, fail_build=True, audited=True)
         self.assertEqual(code, 0)
-        self.assertEqual(calls, ['auth', 'inspect', 'mkdir', 'scp', 'hash', 'install', 'close'])
+        self.assertEqual(calls, ['auth', 'inspect', 'migrate', 'mkdir', 'scp', 'hash', 'install', 'close'])
 
     def test_audited_resume_inspection_failure_never_transfers(self):
         code, calls = self.simulate(resume=True, audited=True, fail_inspection=True)

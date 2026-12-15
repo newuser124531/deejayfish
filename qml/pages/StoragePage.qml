@@ -12,7 +12,7 @@ DeejayPage {
         contentHeight:col.height+Theme.paddingLarge;clip:true
         MusicMenu {onRefreshRequested:engine.refreshOffline();onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
         Column {id:col;width:parent.width;spacing:Theme.paddingMedium
-            PageHeader {title:"Download storage"}
+            PageHeader {title:I18n.t(engine.uiLanguage,"Download storage")}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:engine.storageSummary}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:"Audio bytes retained per collection. A track in more than one collection is counted in each; the totals are not additive. Artwork and database overhead are excluded."}
             SectionHeader {text:I18n.t(engine.uiLanguage,"Albums")}

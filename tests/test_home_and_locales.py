@@ -16,13 +16,19 @@ class HomeAndLocalesTests(unittest.TestCase):
         source=(ROOT/'qml/components/Locale.js').read_text()
         locales=json.loads(source.split('var languages = ',1)[1].split(';\nvar messages',1)[0])
         messages=json.loads(source.split('var messages = ',1)[1].split(';\nfunction resolve',1)[0])
-        expected='en pt ca es fr de it nl fi sv pl uk tr hi id ja ko zh-Hans'.split()
+        expected='en ar eu bn bg ca zh-Hans zh-Hant zh-HK yue hr cs da nl et fi fr gl de el he hi hu id it ja ko lv lt ms nb fa pl pt ro ru sr sk sl es sw sv th tr uk ur vi'.split()
         self.assertEqual([x['code'] for x in locales],expected)
         self.assertEqual(set(messages),set(expected)-{'en'})
-        keys=set(messages['pt']);self.assertGreaterEqual(len(keys),123)
+        keys=set(messages['pt']);self.assertGreaterEqual(len(keys),219)
         for code,strings in messages.items():
+            self.assertTrue({"Songs","Saved artists","Privacy and local data","Clear local history","Open in DeejayFish"}.issubset(strings),code)
+            self.assertEqual(set(strings),keys,code)
             self.assertEqual(set(strings),keys,code)
             self.assertTrue(all(isinstance(s,str) and s.strip() for s in strings.values()),code)
+        used=set()
+        for path in (ROOT/'qml').rglob('*.qml'):
+            used.update(re.findall(r'I18n\.t\(engine\.uiLanguage,\s*"([^"\n]+)"\)',path.read_text()))
+        self.assertFalse(used-keys,sorted(used-keys))
         cpp=(ROOT/'src/engine.cpp').read_text()
         setter=cpp.split('void Engine::setUiLanguage(',1)[1].split('void Engine::setAppearance',1)[0]
         self.assertEqual(set(re.findall(r'QStringLiteral\("([\w-]+)"\)',setter)),set(expected)|{'system'})

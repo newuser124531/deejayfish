@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -24,15 +25,15 @@ DeejayPage {
     SilicaFlickable {anchors.top:parent.top;anchors.topMargin:Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0;anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:mini.top;contentHeight:col.height+Theme.paddingLarge;clip:true
         MusicMenu {onRefreshRequested:page.load();onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
         Column {id:col;width:parent.width;spacing:Theme.paddingSmall
-            PageHeader {title:"Edit playlist"}
+            PageHeader {title:I18n.t(engine.uiLanguage,"Edit playlist")}
             BusyIndicator {anchors.horizontalCenter:parent.horizontalCenter;running:page.token>=0||page.editing;visible:running;size:BusyIndicatorSize.Medium}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;text:page.errorText||(!page.owned&&page.token<0?"Only your own playlists can be edited here.":"");visible:text.length>0;color:Theme.secondaryColor}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;text:engine.message;color:Theme.secondaryColor;visible:text.length>0}
-            TextField {id:nameField;width:parent.width;label:"Name";enabled:page.owned&&!page.editing}
-            TextArea {id:descriptionField;width:parent.width;label:"Description";enabled:page.owned&&!page.editing}
-            TextSwitch {id:privacy;text:"Private playlist";enabled:page.owned&&page.privateKnown&&!page.editing}
-            Button {anchors.horizontalCenter:parent.horizontalCenter;text:"Save changes";enabled:page.owned&&page.privateKnown&&!page.editing&&!engine.busy&&nameField.text.trim().length>0;onClicked:{page.editing=true;engine.updatePlaylistDetails(page.playlistId,nameField.text,descriptionField.text,privacy.checked)}}
-            SectionHeader {text:"Track order"}
+            TextField {id:nameField;width:parent.width;label:I18n.t(engine.uiLanguage,"Name");enabled:page.owned&&!page.editing}
+            TextArea {id:descriptionField;width:parent.width;label:I18n.t(engine.uiLanguage,"Description");enabled:page.owned&&!page.editing}
+            TextSwitch {id:privacy;text:I18n.t(engine.uiLanguage,"Private playlist");enabled:page.owned&&page.privateKnown&&!page.editing}
+            Button {anchors.horizontalCenter:parent.horizontalCenter;text:I18n.t(engine.uiLanguage,"Save changes");enabled:page.owned&&page.privateKnown&&!page.editing&&!engine.busy&&nameField.text.trim().length>0;onClicked:{page.editing=true;engine.updatePlaylistDetails(page.playlistId,nameField.text,descriptionField.text,privacy.checked)}}
+            SectionHeader {text:I18n.t(engine.uiLanguage,"Track order")}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:page.complete?"Move songs up or down. Moves involving ambiguous duplicate IDs are disabled. Each move is checked against Deezer after saving.":"Reordering is disabled if the complete playlist (up to 1,000 tracks) cannot be verified."}
             Repeater {model:page.tracks;Item {width:col.width;height:Theme.itemSizeMedium
                 Artwork {id:art;x:Theme.horizontalPageMargin;anchors.verticalCenter:parent.verticalCenter;width:Theme.itemSizeSmall;height:width;artworkUrl:modelData.artworkUrl||""}

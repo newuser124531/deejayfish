@@ -2,10 +2,15 @@
 Type=Application
 Name=DeejayFish
 Icon=harbour-deejayfish
-Exec=harbour-deejayfish
+Exec=harbour-deejayfish %U
+MimeType=x-scheme-handler/deezer;x-url-handler/deezer.com;x-url-handler/www.deezer.com;x-url-handler/link.deezer.com;x-url-handler/deezer.page.link;x-url-handler/dzr.page.link;
+X-Maemo-Service=org.opendeezer.sailfish.OpenDeezer
+X-Maemo-Object-Path=/
+X-Maemo-Method=org.opendeezer.sailfish.OpenDeezer.openUrl
 X-Nemo-Application-Type=silica-qt5
 
 [X-Sailjail]
 OrganizationName=org.opendeezer.sailfish
 ApplicationName=OpenDeezer
+ExecDBus=harbour-deejayfish
 Permissions=Audio;Internet;WebView

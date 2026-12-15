@@ -188,7 +188,7 @@ DeejayPage {
             }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; color: Theme.secondaryColor; visible: !engine.connected && engine.message.length>0; text: engine.message }
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: engine.connecting; visible: running; size: BusyIndicatorSize.Medium }
-            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !engine.connected && (!engine.linkedProfile||engine.savedSession); text: engine.savedSession?"Connect to Deezer":"Sign in to Deezer"; enabled: engine.configured&&!engine.connecting; onClicked: { if(engine.savedSession) engine.restoreSession(); else pageStack.push(Qt.resolvedUrl("LoginPage.qml")) } }
+            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !engine.connected && (!engine.linkedProfile||engine.savedSession); text: I18n.t(engine.uiLanguage,engine.savedSession?"Connect to Deezer":"Sign in to Deezer"); enabled: engine.configured&&!engine.connecting; onClicked: { if(engine.savedSession) engine.restoreSession(); else pageStack.push(Qt.resolvedUrl("LoginPage.qml")) } }
             BackgroundItem {
                 id: searchTile; x: Theme.horizontalPageMargin; width: parent.width-2*x; height: Math.max(Theme.itemSizeSmall,Theme.itemSizeMedium*0.86*engine.uiDensityScale); visible: engine.connected
                 Rectangle { anchors.fill: parent; radius: Theme.paddingMedium; color: Theme.highlightBackgroundColor; opacity: searchTile.highlighted?0.35:0.12; border.width: 0 }
@@ -197,16 +197,16 @@ DeejayPage {
                 onClicked: home.browse("search","Search","")
             }
             SectionHeader { text: I18n.t(engine.uiLanguage,"Your library"); visible: engine.localDataUnlocked }
-            SectionHeader { text: "Pinned to Home"; visible: engine.connected&&engine.pinned.length>0 }
+            SectionHeader { text: I18n.t(engine.uiLanguage,"Pinned to Home"); visible: engine.connected&&engine.pinned.length>0 }
             Grid {x:Theme.horizontalPageMargin;width:parent.width-2*x;columns:2;spacing:Theme.paddingSmall*engine.uiDensityScale;visible:engine.connected&&engine.pinned.length>0
-                Repeater {model:engine.connected?engine.pinned:[];LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);subtitle:modelData.kind==="radio"?"Live radio":modelData.artistLine||modelData.kind;glyph:modelData.kind==="radio"?"icon-m-media-radio":modelData.kind==="artist"?"icon-m-media-artists":modelData.kind==="playlist"?"icon-m-media-playlists":"icon-m-media-albums";onClicked:{if(modelData.kind==="radio")engine.playRadio(modelData);else pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:modelData.kind,titleText:Browse.title(modelData),argument:String(modelData.id),detailItem:modelData})}}}
+                Repeater {model:engine.connected?engine.pinned:[];LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);subtitle:modelData.kind==="radio"?I18n.t(engine.uiLanguage,"Live radio"):modelData.artistLine||modelData.kind;glyph:modelData.kind==="radio"?"icon-m-media-radio":modelData.kind==="artist"?"icon-m-media-artists":modelData.kind==="playlist"?"icon-m-media-playlists":"icon-m-media-albums";onClicked:{if(modelData.kind==="radio")engine.playRadio(modelData);else pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:modelData.kind,titleText:Browse.title(modelData),argument:String(modelData.id),detailItem:modelData})}}}
             }
-            ActionRow { visible:engine.connected&&engine.pinned.length>0; title:"Manage pinned items"; glyph:"icon-m-pin";onClicked:pageStack.push(Qt.resolvedUrl("PinsPage.qml"))}
+            ActionRow { visible:engine.connected&&engine.pinned.length>0; title:I18n.t(engine.uiLanguage,"Manage pinned items"); glyph:"icon-m-pin";onClicked:pageStack.push(Qt.resolvedUrl("PinsPage.qml"))}
 
             Grid {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x; columns: 2; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: engine.connected
                 Repeater { model: [
-                    {k:"favorites",t:"Songs in library",s:"",g:"icon-m-like"},
+                    {k:"favorites",t:"Songs",s:"",g:"icon-m-like"},
                     {k:"profileAlbums",t:"Albums",s:"",g:"icon-m-media-albums"},
                     {k:"profileArtists",t:"Artists",s:"",g:"icon-m-media-artists"},
                     {k:"playlists",t:"Playlists",s:"",g:"icon-m-media-playlists"}]

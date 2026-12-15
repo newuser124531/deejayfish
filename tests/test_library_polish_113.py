@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class LibraryPolishTests(unittest.TestCase):
     def test_library_labels_and_artist_shelf(self):
         home = (ROOT / 'qml/pages/HomePage.qml').read_text()
-        self.assertIn('k:"favorites",t:"Songs in library"', home)
+        self.assertIn('k:"favorites",t:"Songs"', home)
         downloads = next(line for line in home.splitlines() if 'LibraryTile {' in line and '"Downloads"' in line)
         self.assertNotIn('subtitle:', downloads)
         shelf = next(line for line in home.splitlines() if '"Saved artists"' in line)

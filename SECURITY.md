@@ -21,3 +21,7 @@ Repeat `tools/security-device.sh` while the app is running and Cast is off. The 
 Outstanding for the current source snapshot: a fresh ARM64 build, scan and device acceptance, SDK RPM `NOKEY` signing-key provenance, comprehensive native dependency and runtime network review, physical casting tests and radio redirect behaviour. Do not import untrusted keys or bypass checks. Host checks and scoped device tests are not security certification.
 
 See [compatibility](docs/COMPATIBILITY.md) and [dependencies](docs/DEPENDENCIES.md).
+
+## Native link handling
+
+Only the main application registers for explicit Deezer hosts and the Deezer scheme. Its existing Sailjail profile permits the named native browser receiver for explicit fallback. The obsolete generic browser launchers and profiles are removed. Supported media URLs are allowlisted, stripped of query/fragment data, and require confirmation. Short-link redirects use an isolated network manager, HTTPS, allowed hosts and media paths, finite redirect count and a timeout. Native bus activation, actual sandbox enforcement and browser fallback must be tested on the device. Link handling is not a network firewall.

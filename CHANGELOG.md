@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.6
+
+- Replace generic browser chooser registrations with a single Deezer-specific application entry and safely retire legacy routing records.
+- Simplify Link handling settings and extend all translated locales to a common 229-entry catalogue.
+- No engine or offline-access changes.
+
+Versions 1.1.4 and 1.1.5 were test builds; this release applies directly to the published 1.1.3 source.
+
+## 1.1.5
+
+- Add explicit native Deezer link confirmation, supported short-share redirects and an optional reversible HTTP/HTTPS chooser that preserves existing TubeFish routing.
+- Replace the phone-side Python setup utility with a shell implementation and reject unexpected Python runtime requirements during RPM inspection.
+- Simplify Privacy and local data to clear-local-history confirmation and the native incognito icon.
+- Expand locale coverage to 47 codes, adding core translations for 29 locales, including Euskara.
+- Rename the saved-song tile and collection to Songs. Preserve profile separation, encrypted downloads and offline authorisation.
+
+Version 1.1.4 was an unpublished test build superseded by this version.
+
 ## 1.1.3
 
 - Add saved artists to Home with the shared shelf selection and idle refresh scheduler.

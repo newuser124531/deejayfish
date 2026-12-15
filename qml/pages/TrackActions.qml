@@ -97,12 +97,12 @@ DeejayPage {
         }
         if(canDownload) {
             if(!saved||entityType==="playlist")result.push({a:"download",t:engine.downloading?"Add to download queue":"Download for offline listening",g:"icon-m-transfer",ok:engine.connected&&engine.premium});
-            if(anySaved)result.push({a:"removeDownload",t:"Remove download"+(music.length>1?"s":""),g:"icon-m-delete",ok:engine.ready&&!engine.downloading});
+            if(anySaved)result.push({a:"removeDownload",t:"Remove download",g:"icon-m-delete",ok:engine.ready&&!engine.downloading});
         }
         if(musical&&entityType!=="artist") {
             result.push({a:"playlist",t:"Add to playlist",g:"icon-m-media-playlists",ok:engine.canStageChanges&&readyTracks});
             if(playlistId.length>0&&(entityType==="track"||entityType==="selection"))result.push({a:"removePlaylist",t:"Remove from this playlist",g:"icon-m-delete",ok:engine.canStageChanges&&readyTracks&&!engine.busy});
-            result.push({a:"create",t:"Create playlist from selection",g:"icon-m-add",ok:engine.canStageChanges&&readyTracks&&!engine.busy});
+            result.push({a:"create",t:"Create playlist",g:"icon-m-add",ok:engine.canStageChanges&&readyTracks&&!engine.busy});
         }
         if(collection&&itemData.id){var pn=engine.pinned.length;result.push({a:"pin",t:engine.isPinned(entityType,String(itemData.id))?"Unpin from Home":"Pin to Home",g:"icon-m-add",ok:engine.connected})}
         if(entityType!=="selection"&&itemData.id)result.push({a:"share",t:"Share Deezer link",g:"icon-m-share",ok:true});
@@ -146,12 +146,12 @@ DeejayPage {
             }
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: page.collectionToken>=0||page.radioToken>=0||page.navigationToken>=0; visible: running; size: BusyIndicatorSize.Medium }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.errorText.length>0; wrapMode: Text.Wrap; text: page.errorText; color: Theme.highlightColor }
-            Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Retry collection"; visible: page.collection&&!page.music.length&&page.collectionToken<0&&page.errorText.length>0; onClicked: page.load() }
+            Button { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.t(engine.uiLanguage,"Retry collection"); visible: page.collection&&!page.music.length&&page.collectionToken<0&&page.errorText.length>0; onClicked: page.load() }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.notice.length>0; wrapMode: Text.Wrap; text: page.notice; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall }
-            SectionHeader { text: "Music and library" }
+            SectionHeader { text: I18n.t(engine.uiLanguage,"Music and library") }
             Repeater {
                 model: page.menuItems()
-                ActionRow { width: col.width; title:modelData.t; glyph:modelData.g; navigate:false; enabled:modelData.ok; onClicked:page.perform(modelData.a) }
+                ActionRow { width: col.width; title:I18n.t(engine.uiLanguage,modelData.t); glyph:modelData.g; navigate:false; enabled:modelData.ok; onClicked:page.perform(modelData.a) }
             }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.downloading; wrapMode: Text.Wrap; text: engine.downloadStatus; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall }
         }

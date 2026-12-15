@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 DeejayPage {
     SilicaFlickable {
@@ -9,7 +10,7 @@ DeejayPage {
         contentHeight:col.height+Theme.paddingLarge;clip:true
         MusicMenu {onRefreshRequested:engine.syncPendingChanges();onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
         Column {id:col;width:parent.width;spacing:Theme.paddingMedium
-            PageHeader {title:"Pending library changes"}
+            PageHeader {title:I18n.t(engine.uiLanguage,"Pending library changes")}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:"Changes made offline are saved for your account and sent when connected. If a request may already have reached Deezer, the queue stops. Verify the result on Deezer before discarding that entry."}
             Button {anchors.horizontalCenter:parent.horizontalCenter;text:"Synchronise now";enabled:engine.connected&&!engine.syncingChanges&&engine.pendingChanges.length>0;onClicked:engine.syncPendingChanges()}
             BusyIndicator {anchors.horizontalCenter:parent.horizontalCenter;running:engine.syncingChanges;visible:running;size:BusyIndicatorSize.Medium}

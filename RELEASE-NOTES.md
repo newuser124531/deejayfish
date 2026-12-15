@@ -1,10 +1,9 @@
-# DeejayFish 1.1.3
+# DeejayFish 1.1.6
 
-- Saved artists join the Home album and playlist shelves, with the same recent-playback, recent-addition and daily rotating selection.
-- Songs in library replaces the previous saved-song label; the Home Downloads tile is simpler.
-- Song titles and artist metadata share a consistent type hierarchy across collections, Search and Home history. Compact album layout and artwork shelf sizing are retained.
-- Updated documentation, interface conventions and regression coverage.
+- Register only the main DeejayFish launcher for supported Deezer hosts and the Deezer URL scheme; remove the two obsolete generic browser choosers.
+- During SSH deployment, restore browser defaults left by earlier test builds before upgrading. Validated legacy restore records are retired without altering unrelated browser choices.
+- Simplify Settings → Link handling to Open a Deezer link and Open copied link.
+- Expand every translated locale to the same 229-entry interface catalogue, including Euskara. Localise additional library, settings, playback, queue and link controls; advanced dialogs and engine/service messages still have English fallback.
+- Retain the 47-language selector, Songs collection label, and the single clear-local-history action under Privacy and local data.
 
-The ARM64 RPM targets Sailfish OS 5.2. Close the application before updating. The account, playback and encrypted offline access rules are unchanged. An active paid Deezer subscription is required for full music playback and offline listening.
-
-See the [installation guide](docs/INSTALLATION.md), [user guide](docs/USER-GUIDE.md) and [compatibility notes](docs/COMPATIBILITY.md).
+Close the app before updating. If either generic chooser was enabled in an earlier test build, use the migration in the source archive before installing the RPM. See [installation](docs/INSTALLATION.md), [language coverage](docs/LANGUAGES.md) and [compatibility](docs/COMPATIBILITY.md). Native link dispatch and live redirects require device testing. Existing accounts, library, encrypted downloads and offline authorisation rules are retained.

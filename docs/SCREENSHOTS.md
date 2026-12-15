@@ -1,6 +1,6 @@
 # Device screenshot checklist
 
-Capture DeejayFish 1.1.3 on the phone using a consistent ambience, Balanced spacing and Medium text and icons. Use a privacy-safe account display name and sample music; avoid credentials, private playlists, family names and notifications. Retain original PNG resolution; do not add decorative mock-up frames.
+Capture DeejayFish 1.1.6 on the phone using a consistent ambience, Balanced spacing and Medium text and icons. Use a privacy-safe account display name and sample music; avoid credentials, private playlists, family names and notifications. Retain original PNG resolution; do not add decorative mock-up frames.
 
 | Screen | Filename | Content |
 | --- | --- | --- |
@@ -19,4 +19,4 @@ Capture DeejayFish 1.1.3 on the phone using a consistent ambience, Balanced spac
 | Appearance | `appearance.png` | Preview and appearance choices |
 | Podcast | `podcasts.png` | Episode listing and icons |
 
-Save the captures in `docs/screenshots/1.1.3/`. Use Home, Now playing, Discover, Album, Search and Queue in the main README gallery; link the remaining screenshots from the user guide. The Home shelves capture may supplement the gallery. Review all images for sensitive information before committing. Do not label mock-ups or previous-release images as current screenshots.
+Save the captures in `docs/screenshots/1.1.6/`. Use Home, Now playing, Discover, Album, Search and Queue in the main README gallery; link the remaining screenshots from the user guide. The Home shelves capture may supplement the gallery. Review all images for sensitive information before committing. Do not label mock-ups or previous-release images as current screenshots.

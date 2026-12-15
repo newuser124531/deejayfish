@@ -23,3 +23,5 @@ The build checks the SHA-256 preimages of `internal/deezer/client.go` and `corel
 The build, RPM inspection and curation use the already installed ARM64 SDK image ID `sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008` with `--rm --pull=never --platform linux/arm64`. After the existing profile patch, the build validates `tools/album-identity-preimages.sha256` and applies `tools/album-identity.patch`, then installs the strict album catalogue extension and tests. The pinned Go compiler and module versions are unchanged; the audit still must pass on every actual build.
 
 The build applies `tools/no-file-export.patch` after the existing upstream patches, checks the exact post-patch preimage and rejects a generated core header containing decoded-file download or destination APIs. Dependency pins are unchanged.
+
+The normal-user migration of obsolete chooser defaults uses `/bin/sh`, standard system file utilities and `xdg-mime` from `xdg-utils` during deployment. The installed application has no phone-side Python dependency and no generic chooser launcher.

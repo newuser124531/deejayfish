@@ -17,7 +17,7 @@ DeejayPage {
         MusicMenu { onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
         Column {
             id: col; width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale
-            PageHeader { title: I18n.t(engine.uiLanguage,({appearance:"Appearance",playback:"Playback",downloads:"Downloads",profiles:"Accounts and profiles",privacy:"Privacy",links:"Link handling",about:"About and tools",casting:"Casting"})[page.section] || "Settings") }
+            PageHeader { title: I18n.t(engine.uiLanguage,({appearance:"Appearance",playback:"Playback",downloads:"Downloads",profiles:"Accounts and profiles",privacy:"Privacy and local data",links:"Link handling",about:"About and tools",casting:"Casting"})[page.section] || "Settings") }
             Loader { width: parent.width; active: page.section === ""; visible: active; sourceComponent: Component { Column { width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale/2
                 ActionRow { title: I18n.t(engine.uiLanguage,"Accounts and profiles"); subtitle: engine.connected?String(engine.account.name||""):""; glyph: "icon-m-people"; onClicked: page.openSection("profiles") }
                 SectionHeading { text: I18n.t(engine.uiLanguage,"Experience") }
@@ -25,7 +25,7 @@ DeejayPage {
                 ActionRow { title: I18n.t(engine.uiLanguage,"Playback"); glyph: "icon-m-play"; onClicked: page.openSection("playback") }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Downloads"); glyph: "icon-m-transfer"; onClicked: page.openSection("downloads") }
                 SectionHeading { text: I18n.t(engine.uiLanguage,"Services and privacy") }
-                ActionRow { title: I18n.t(engine.uiLanguage,"Privacy"); glyph: "icon-m-lock"; onClicked: page.openSection("privacy") }
+                ActionRow { title: I18n.t(engine.uiLanguage,"Privacy and local data"); glyph: "icon-m-incognito"; onClicked: page.openSection("privacy") }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Link handling"); glyph: "icon-m-link"; onClicked: page.openSection("links") }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Casting"); subtitle: I18n.t(engine.uiLanguage,"Experimental"); glyph: "icon-m-service-devices"; onClicked: pageStack.push(Qt.resolvedUrl("CastPage.qml")) }
                 ActionRow { title: I18n.t(engine.uiLanguage,"About and tools"); glyph: "icon-m-about"; onClicked: page.openSection("about") }
@@ -35,7 +35,7 @@ DeejayPage {
             Rectangle { x: Theme.horizontalPageMargin; width: parent.width-2*x; height: preview.height+2*Theme.paddingMedium; radius: Theme.paddingMedium; color: Theme.rgba(Theme.primaryColor,0.07)
                 Column { id: preview; x: Theme.paddingMedium; y: Theme.paddingMedium; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale
                     Label { width: parent.width; text: I18n.t(engine.uiLanguage,"Preview"); color: Theme.highlightColor; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale }
-                    LibraryTile { width: parent.width; title: I18n.t(engine.uiLanguage,"Songs in library"); subtitle: I18n.t(engine.uiLanguage,"Your library"); glyph: "icon-m-like"; enabled: false }
+                    LibraryTile { width: parent.width; title: I18n.t(engine.uiLanguage,"Songs"); subtitle: I18n.t(engine.uiLanguage,"Your library"); glyph: "icon-m-like"; enabled: false }
                 }
             }
             ComboBox { label: I18n.t(engine.uiLanguage,"Background"); currentIndex: engine.uiPlainBackground; menu: ContextMenu {
@@ -82,7 +82,7 @@ DeejayPage {
                 }
             }
             TextSwitch { text: I18n.t(engine.uiLanguage,"Gapless playback"); checked: engine.gapless; automaticCheck: false; onClicked: engine.setGapless(!engine.gapless) }
-            ActionRow { title: I18n.t(engine.uiLanguage,"Sleep timer"); subtitle: engine.sleepSeconds>0?engine.timeLabel(engine.sleepSeconds*1000)+" remaining":"Off"; glyph: "icon-m-timer";onClicked:pageStack.push(Qt.resolvedUrl("SleepPage.qml"))}
+            ActionRow { title: I18n.t(engine.uiLanguage,"Sleep timer"); subtitle: engine.sleepSeconds>0?engine.timeLabel(engine.sleepSeconds*1000):I18n.t(engine.uiLanguage,"Off"); glyph: "icon-m-timer";onClicked:pageStack.push(Qt.resolvedUrl("SleepPage.qml"))}
             SectionHeader { text: I18n.t(engine.uiLanguage,"Buffering") }
             ComboBox { label: I18n.t(engine.uiLanguage,"Preload tracks"); currentIndex: engine.bufferMode; menu: ContextMenu { MenuItem { text: I18n.t(engine.uiLanguage,"Off"); onClicked: engine.setBufferMode(0) } MenuItem { text: I18n.t(engine.uiLanguage,"Next track"); onClicked: engine.setBufferMode(1) } MenuItem { text: I18n.t(engine.uiLanguage,"Next three tracks"); onClicked: engine.setBufferMode(2) } MenuItem { text: I18n.t(engine.uiLanguage,"Up to 15 minutes"); onClicked: engine.setBufferMode(3) } } }
             TextSwitch { text: I18n.t(engine.uiLanguage,"Buffer only on Wi-Fi"); checked: engine.bufferWifiOnly; automaticCheck: false; onClicked: engine.setBufferWifiOnly(!engine.bufferWifiOnly) }
@@ -92,14 +92,14 @@ DeejayPage {
             
             
 
-            ActionRow { title: I18n.t(engine.uiLanguage,"Download queue"); subtitle: engine.downloadQueue.length+" remaining"; glyph: "icon-m-transfer"; visible: engine.localDataUnlocked; onClicked: pageStack.push(Qt.resolvedUrl("DownloadQueuePage.qml")) }
+            ActionRow { title: I18n.t(engine.uiLanguage,"Download queue"); subtitle: String(engine.downloadQueue.length); glyph: "icon-m-transfer"; visible: engine.localDataUnlocked; onClicked: pageStack.push(Qt.resolvedUrl("DownloadQueuePage.qml")) }
             ComboBox { label: I18n.t(engine.uiLanguage,"Download quality"); currentIndex: engine.downloadQuality+1; menu: ContextMenu { MenuItem { text: I18n.t(engine.uiLanguage,"Same as streaming"); onClicked: engine.setDownloadQuality(-1) } MenuItem { text: I18n.t(engine.uiLanguage,"Standard"); onClicked: engine.setDownloadQuality(0) } MenuItem { text: I18n.t(engine.uiLanguage,"High quality"); onClicked: engine.setDownloadQuality(1) } MenuItem { text: I18n.t(engine.uiLanguage,"Lossless FLAC"); onClicked: engine.setDownloadQuality(2) } } }
             TextSwitch { text: I18n.t(engine.uiLanguage,"Download over Wi-Fi only"); checked: engine.wifiOnly; automaticCheck: false; onClicked: engine.setWifiOnly(!engine.wifiOnly) }
             TextSwitch { text: I18n.t(engine.uiLanguage,"Update downloaded playlists"); checked: engine.autoUpdatePlaylists; automaticCheck: false; onClicked: engine.setAutoUpdatePlaylists(!engine.autoUpdatePlaylists) }
             ActionRow { title: I18n.t(engine.uiLanguage,"Check playlists now"); glyph: "icon-m-refresh"; navigate: false; enabled: engine.connected&&engine.autoUpdatePlaylists&&!engine.downloading; onClicked: engine.updateDownloadedPlaylists() }
 
-            TextField { id: budget; width: parent.width; label: "Cache capacity (MiB, 256–32768)"; text: String(engine.cacheMB); inputMethodHints: Qt.ImhDigitsOnly }
-            ActionRow { title: "Set cache capacity"; glyph: "icon-m-accept"; navigate: false; onClicked: { var n=Number(budget.text); if(n>=256 && n<=32768) engine.setCacheMB(n) } }
+            TextField { id: budget; width: parent.width; label: I18n.t(engine.uiLanguage,"Cache capacity")+" (MiB, 256–32768)"; text: String(engine.cacheMB); inputMethodHints: Qt.ImhDigitsOnly }
+            ActionRow { title: I18n.t(engine.uiLanguage,"Set cache capacity"); glyph: "icon-m-accept"; navigate: false; onClicked: { var n=Number(budget.text); if(n>=256 && n<=32768) engine.setCacheMB(n) } }
             ActionRow { title: I18n.t(engine.uiLanguage,"Manage storage"); glyph: "icon-m-storage";visible:engine.localDataUnlocked;onClicked:pageStack.push(Qt.resolvedUrl("StoragePage.qml")) }
 
             ActionRow { title: I18n.t(engine.uiLanguage,"Clear offline cache"); glyph: "icon-m-delete"; destructive: true; visible: engine.localDataUnlocked; onClicked: pageStack.push(Qt.resolvedUrl("ConfirmPage.qml"),{action:"clear"}) }
@@ -107,18 +107,17 @@ DeejayPage {
             Loader { width: parent.width; active: page.section === "profiles"; visible: active; sourceComponent: Component { Column { width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale/2
             ActionRow { visible: engine.connected||engine.linkedProfile; title: I18n.t(engine.uiLanguage,"Switch profile"); glyph: "icon-m-people"; onClicked: pageStack.push(Qt.resolvedUrl("FamilyProfilesPage.qml")) }
             ActionRow { title: I18n.t(engine.uiLanguage,"Sign out"); glyph: "icon-m-redirect"; destructive: true; visible: engine.savedSession||engine.connected; onClicked: pageStack.push(Qt.resolvedUrl("ConfirmPage.qml"),{action:"logout"}) }
-            ActionRow { title: engine.savedSession?"Connect to Deezer":I18n.t(engine.uiLanguage,"Sign in"); visible: !engine.connected&&!engine.linkedProfile; enabled: engine.configured&&!engine.connecting; glyph: "icon-m-person"; onClicked: {if(engine.savedSession)engine.restoreSession();else pageStack.push(Qt.resolvedUrl("LoginPage.qml"))} }
+            ActionRow { title: I18n.t(engine.uiLanguage,engine.savedSession?"Connect to Deezer":"Sign in"); visible: !engine.connected&&!engine.linkedProfile; enabled: engine.configured&&!engine.connecting; glyph: "icon-m-person"; onClicked: {if(engine.savedSession)engine.restoreSession();else pageStack.push(Qt.resolvedUrl("LoginPage.qml"))} }
             } } }
             Loader { width: parent.width; active: page.section === "privacy"; visible: active; sourceComponent: Component { Column { width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale/2
-                TextSwitch { text: I18n.t(engine.uiLanguage,"Save local listening history"); checked: engine.historyEnabled; automaticCheck: false; enabled: engine.localDataUnlocked; onClicked: engine.setHistoryEnabled(!engine.historyEnabled) }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Clear local history"); destructive: true; glyph: "icon-m-delete"; enabled: engine.localDataUnlocked&&engine.recent.length>0; onClicked: pageStack.push(Qt.resolvedUrl("ConfirmPage.qml"),{action:"clearHistory"}) }
-                Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: I18n.t(engine.uiLanguage,"These controls affect this device only, not Deezer's listening history."); color: Theme.secondaryColor; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale }
             } } }
             Loader { width: parent.width; active: page.section === "links"; visible: active; sourceComponent: Component { Column { width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale/2
                 ActionRow { title: I18n.t(engine.uiLanguage,"Open a Deezer link"); glyph: "icon-m-link"; onClicked: pageStack.push(Qt.resolvedUrl("LinkPage.qml")) }
+                ActionRow { title: I18n.t(engine.uiLanguage,"Open copied link"); glyph: "icon-m-link"; onClicked: pageStack.push(Qt.resolvedUrl("LinkPage.qml"),{initialUrl:Clipboard.text}) }
             } } }
             Loader { width: parent.width; active: page.section === "about"; visible: active; sourceComponent: Component { Column { width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale/2
-                Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: "DeejayFish 1.1.2"; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
+                Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: "DeejayFish 1.1.6"; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Local audio test"); glyph: "icon-m-play"; onClicked: pageStack.push(Qt.resolvedUrl("DiagnosticPage.qml")) }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Pending library changes"); subtitle: String(engine.pendingChanges.length); glyph: "icon-m-transfer"; visible: engine.localDataUnlocked; onClicked: pageStack.push(Qt.resolvedUrl("PendingChangesPage.qml")) }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Project repository"); glyph: "icon-m-link"; onClicked: Qt.openUrlExternally("https://github.com/newuser124531/deejayfish") }

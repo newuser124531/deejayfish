@@ -59,7 +59,7 @@ int main() {
         self.assertIn('QGuiApplication::clipboard()->setText("https://www.deezer.com/"+kind+"/"+id)',share)
         for term in ('QFile', 'cacheKey', 'file://', 'SFPlayCached', 'QDesktopServices'):
             self.assertNotIn(term,share)
-        self.assertIn('label: "Share link"', (ROOT/'qml/pages/NowPlayingPage.qml').read_text())
+        self.assertIn('label: I18n.t(engine.uiLanguage,"Share link")', (ROOT/'qml/pages/NowPlayingPage.qml').read_text())
         download=(ROOT/'engine-extension/download_control.go').read_text()
         self.assertIn('io.Copy(io.Discard, mc.TeeReader(key, exact))',download)
         offline=(ROOT/'engine-extension/offline_start.go').read_text()

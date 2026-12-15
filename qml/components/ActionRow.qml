@@ -7,6 +7,7 @@ BackgroundItem {
     property string title: ""
     property string subtitle: ""
     property string glyph: ""
+    property url customIcon: ""
     property bool navigate: true
     property bool active: false
     property bool destructive: false
@@ -26,8 +27,8 @@ BackgroundItem {
     Image {
         id: actionIcon; x: action.inset; anchors.verticalCenter: parent.verticalCenter
         width: visible ? Theme.iconSizeMedium*engine.uiIconScale : 0; height: width
-        visible: action.glyph.length > 0
-        source: visible ? "image://theme/" + action.glyph + "?" + action.ink : ""
+        visible: action.glyph.length > 0 || String(action.customIcon).length > 0
+        source: String(action.customIcon).length > 0 ? action.customIcon : (visible ? "image://theme/" + action.glyph + "?" + action.ink : "")
         fillMode: Image.PreserveAspectFit
     }
     Column {

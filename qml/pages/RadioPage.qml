@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -27,8 +28,8 @@ DeejayPage {
     } }
     MiniPlayer { id: mini; anchors.bottom: parent.bottom; width: parent.width; visible: !!engine.current.id&&!search.activeFocus; onOpenPlayer: pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml")) }
     Column { id: radioTop; anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; width: parent.width
-        PageHeader { title: "Live radios" }
-        SearchField { id: search; width: parent.width; text: page.initialQuery; placeholderText: "Find a radio station"; autoScrollEnabled: false; canHide: false
+        PageHeader { title: I18n.t(engine.uiLanguage,"Live radios") }
+        SearchField { id: search; width: parent.width; text: page.initialQuery; placeholderText: I18n.t(engine.uiLanguage,"Find a radio station"); autoScrollEnabled: false; canHide: false
             onTextChanged: {
                 var editing=activeFocus;
                 page.queryText=text;
