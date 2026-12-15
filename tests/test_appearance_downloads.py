@@ -11,16 +11,15 @@ ROOT = Path(__file__).resolve().parents[1]
 class AppearanceDownloadsTests(unittest.TestCase):
     def test_initial_downloads_header_only_once(self):
         page = (ROOT / 'qml/pages/BrowsePage.qml').read_text()
-        self.assertIn('property bool downloadsTopPending: kind==="offline"', page)
-        self.assertIn('if(downloadsTopPending) downloadsTopTimer.restart()', page)
-        self.assertIn('if(page.status!==PageStatus.Active||!page.downloadsTopPending)return', page)
-        self.assertIn('list.forceLayout();list.positionViewAtBeginning()', page)
-        self.assertIn('if(list.headerItem)list.contentY=Math.min(list.contentY,list.headerItem.y)', page)
-        self.assertIn('page.downloadsTopPending=false', page)
-        self.assertEqual(page.count('downloadsTopPending=false'), 1)
+        self.assertNotIn('downloadsTopTimer', page)
+        self.assertNotIn('downloadsTopPending', page)
+        self.assertNotIn('list.forceLayout()', page)
+        self.assertLess(page.index('id: offlineTabs;'), page.index('id: resultsScope;'))
+        self.assertIn('visible: page.searchMode||page.kind==="offline"', page)
+        self.assertIn('anchors.top: topPanel.bottom', page)
         self.assertIn('onOfflineChanged: if(page.offlineBrowse) page.refreshOfflineView()', page)
         self.assertIn('property string category: "all"', page)
-        self.assertNotIn('downloadsTopPending=true', page)
+        self.assertIn('if(JSON.stringify(rows)!==JSON.stringify(updated))rows=updated', page)
 
     def test_appearance_preferences_are_bounded_and_device_wide(self):
         source = (ROOT / 'src/engine.cpp').read_text()
@@ -44,13 +43,15 @@ class AppearanceDownloadsTests(unittest.TestCase):
     def test_numbered_album_rows_conserve_title_space(self):
         page = (ROOT / 'qml/pages/BrowsePage.qml').read_text()
         block = page[page.index('id: albumNumber;'):page.index('id: art; visible:')]
-        self.assertIn('horizontalAlignment: Text.AlignRight', block)
+        self.assertIn('horizontalAlignment: Text.AlignHCenter', block)
         self.assertIn('numberMeasure.implicitWidth', block)
         self.assertNotIn('width: Math.max(Theme.itemSizeSmall,implicitWidth)', block)
-        self.assertIn('itemDelegate.numberedTrack?Theme.paddingSmall/2:Theme.paddingMedium', page)
+        self.assertIn('itemDelegate.numberedTrack?Theme.paddingSmall:Theme.paddingMedium', page)
         self.assertIn('itemDelegate.numberedTrack?0:Theme.paddingSmall', page)
         self.assertIn('id: durationLabel;', page)
         self.assertIn('width: implicitWidth; color: Theme.secondaryColor;', page)
+        self.assertIn('trackWords.y+trackTitle.baselineOffset-baselineOffset', block)
+        self.assertIn('0.72:uiDensity_==2?1.42:1.0', (ROOT/'src/engine.h').read_text())
         for file in ('ActionRow', 'MiniPlayer', 'LibraryTile'):
             source = (ROOT / f'qml/components/{file}.qml').read_text()
             self.assertIn('Math.max(Theme.itemSizeSmall', source)

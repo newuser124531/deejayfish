@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -89,9 +90,9 @@ DeejayPage {
             }
             Rectangle { x: Theme.horizontalPageMargin; width: parent.width-2*x; height: 1; color: Theme.secondaryColor; opacity: 0.25 }
             Row { x: Theme.horizontalPageMargin; width: parent.width-2*x
-                MusicAction { width: parent.width/4; label: "Playlist"; glyph: "icon-m-media-playlists"; enabled: page.music&&engine.canStageChanges; onClicked: pageStack.push(Qt.resolvedUrl("PlaylistPicker.qml"),{selection:[engine.current]}) }
-                MusicAction { width: parent.width/4; label: "Lyrics"; glyph: "icon-m-mic"; enabled: page.canLyrics; onClicked: page.lyrics() }
-                MusicAction { width: parent.width/4; label: "Queue"; glyph: "icon-m-media"; enabled: page.hasTrack&&!engine.liveRadio; onClicked: pageStack.push(Qt.resolvedUrl("QueuePage.qml")) }
+                MusicAction { width: parent.width/4; label: I18n.t(engine.uiLanguage,"Playlist"); glyph: "icon-m-media-playlists"; enabled: page.music&&engine.canStageChanges; onClicked: pageStack.push(Qt.resolvedUrl("PlaylistPicker.qml"),{selection:[engine.current]}) }
+                MusicAction { width: parent.width/4; label: I18n.t(engine.uiLanguage,"Lyrics"); glyph: "icon-m-mic"; enabled: page.canLyrics; onClicked: page.lyrics() }
+                MusicAction { width: parent.width/4; label: I18n.t(engine.uiLanguage,"Queue"); glyph: "icon-m-media"; enabled: page.hasTrack&&!engine.liveRadio; onClicked: pageStack.push(Qt.resolvedUrl("QueuePage.qml")) }
                 MusicAction { width: parent.width/4; label: "Share link"; glyph: "icon-m-share"; enabled: page.hasTrack; onClicked: engine.shareLink(engine.liveRadio?"radio":page.music?"track":"episode",String(engine.liveRadio?engine.current.stationId:engine.current.id)) }
             }
             ActionRow { title: engine.casting?"Cast controls":"Casting"; glyph: "icon-m-service-devices"; visible: engine.castEnabled; onClicked: pageStack.push(Qt.resolvedUrl("CastPage.qml")) }

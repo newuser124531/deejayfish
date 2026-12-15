@@ -13,7 +13,7 @@ BackgroundItem {
     property real inset: Theme.horizontalPageMargin
     readonly property color ink: highlighted || active ? Theme.highlightColor : destructive ? Theme.errorColor : Theme.primaryColor
     width: parent ? parent.width : 0
-    height: visible ? Math.max(Theme.itemSizeSmall, Theme.itemSizeSmall*engine.uiDensityScale, words.height+2*Theme.paddingSmall*engine.uiDensityScale, actionIcon.visible ? actionIcon.height+2*Theme.paddingSmall : 0) : 0
+    height: visible ? Math.max(Theme.itemSizeSmall*0.85, Theme.itemSizeSmall*engine.uiDensityScale, words.height+2*Theme.paddingSmall*engine.uiDensityScale, actionIcon.visible ? actionIcon.height+2*Theme.paddingSmall*engine.uiDensityScale : 0) : 0
     Accessible.name: title + (subtitle.length ? ", " + subtitle : "")
     Accessible.role: Accessible.Button
     Rectangle {

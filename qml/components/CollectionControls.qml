@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "./Locale.js" as I18n
 // Native selector with explicit choices; page owns all ordering and layout state.
 Row {
     id: controls
@@ -16,12 +17,12 @@ Row {
         id: sort
         width: Math.max(0,controls.width-(controls.layoutAvailable ? 2*Theme.itemSizeSmall+2*controls.spacing : 0))
         anchors.verticalCenter: parent.verticalCenter
-        label: "Sort"
+        label: I18n.t(engine.uiLanguage,"Sort")
         menu: ContextMenu {
-            MenuItem { text: controls.playlistOrder ? "Playlist order" : "Recently added"; onClicked: controls.sortRequested(0) }
-            MenuItem { text: controls.playlistOrder ? "Reverse order" : "Oldest added"; onClicked: controls.sortRequested(1) }
-            MenuItem { text: "Name A–Z"; onClicked: controls.sortRequested(2) }
-            MenuItem { text: "Name Z–A"; onClicked: controls.sortRequested(3) }
+            MenuItem { text: I18n.t(engine.uiLanguage,controls.playlistOrder ? "Playlist order" : "Recently added"); onClicked: controls.sortRequested(0) }
+            MenuItem { text: I18n.t(engine.uiLanguage,controls.playlistOrder ? "Reverse order" : "Oldest added"); onClicked: controls.sortRequested(1) }
+            MenuItem { text: I18n.t(engine.uiLanguage,"Name A–Z"); onClicked: controls.sortRequested(2) }
+            MenuItem { text: I18n.t(engine.uiLanguage,"Name Z–A"); onClicked: controls.sortRequested(3) }
         }
     }
     // Keep both views synchronised when the other view changes the shared order.

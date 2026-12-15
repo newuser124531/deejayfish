@@ -32,7 +32,7 @@ class ReliabilityTests(unittest.TestCase):
  def test_pulley_order_and_no_audio_test(self):
   s=(ROOT/'qml/components/MusicMenu.qml').read_text()
   names=['Refresh','Queue','Now Playing','Home','Actions']
-  self.assertEqual(sorted(names,key=lambda v:s.index('text: "'+v+'"')),names)
+  self.assertEqual(sorted(names,key=lambda v:s.index('text: I18n.t(engine.uiLanguage,"'+v+'")')),names)
   for f in (ROOT/'qml').rglob('*.qml'):
    self.assertNotIn('Audio test',f.read_text())
  def test_all_new_invokables_declared(self):

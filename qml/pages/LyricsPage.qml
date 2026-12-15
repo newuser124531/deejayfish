@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -25,7 +26,7 @@ DeejayPage {
     SilicaListView {
         id: list; anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: mini.top; clip: true; model: page.lines
         MusicMenu { onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
-        header: Column { width: list.width; PageHeader { title: "Lyrics" }
+        header: Column { width: list.width; PageHeader { title: I18n.t(engine.uiLanguage,"Lyrics") }
         Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: page.errorText || (page.lines.length?"":page.plain || "Lyrics unavailable") } }
         delegate: Label { x: Theme.horizontalPageMargin; width: list.width-2*x; height: implicitHeight+Theme.paddingMedium; wrapMode: Text.Wrap; text: modelData.text || ""; textFormat: Text.PlainText; color: index===page.activeLine?Theme.highlightColor:Theme.secondaryColor; font.pixelSize: index===page.activeLine?Theme.fontSizeLarge:Theme.fontSizeMedium }
         footer: Label {x:Theme.horizontalPageMargin;width:list.width-2*x;wrapMode:Text.Wrap;textFormat:Text.PlainText;text:page.copyrightText;color:Theme.secondaryColor;font.pixelSize:Theme.fontSizeExtraSmall}

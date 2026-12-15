@@ -6,6 +6,7 @@
 - Download failures are retained for manual retry; interrupted tracks restart. Album numbering depends on cached original sequences. Queue edits preserve the current occurrence; shuffle must be off. Native queue/index updates are not atomic.
 - Casting is experimental and needs online verification; physical receiver compatibility is unverified. Online casting of saved tracks uses a fresh stream, not a decrypted local file export. Radio URL redirects and Wi-Fi guards have limitations.
 - Theme variants, icon names, sizing, cutouts, and keyboard focus require real Silica testing. Plain mode applies to ordinary pages; system dialogs and the login WebView retain their platform appearance.
+- Primary interface localisation covers navigation, common actions and appearance settings. Some advanced dialogs, dynamic counts and service errors remain in English; native system controls follow the system locale. Translations and glyph availability need native-speaker and device review.
 - No complete native SBOM, security certification or trademark clearance. Host checks and scoped device audits do not establish complete runtime or network isolation. SDK package-signing key warnings and native dependency review remain outstanding.
 
 See [Security](../SECURITY.md) and [Dependencies](DEPENDENCIES.md) for verification scope and outstanding limitations.

@@ -102,6 +102,8 @@ Engine::Engine(QObject *parent):QObject(parent) {
     cacheMB_=qBound(256,settings.value("cacheMB",16384).toInt(),32768);
     albumGrid_=settings.value("albumGrid",false).toBool();purpleAccent_=settings.value("purpleAccent",true).toBool();
     QSettings appearance(rootDir_+"/settings.ini",QSettings::IniFormat);
+    uiLanguage_=appearance.value("uiLanguage","system").toString();
+    if(!QStringList({QStringLiteral("en"),QStringLiteral("pt"),QStringLiteral("ca"),QStringLiteral("es"),QStringLiteral("fr"),QStringLiteral("de"),QStringLiteral("it"),QStringLiteral("nl"),QStringLiteral("fi"),QStringLiteral("sv"),QStringLiteral("pl"),QStringLiteral("uk"),QStringLiteral("tr"),QStringLiteral("hi"),QStringLiteral("id"),QStringLiteral("ja"),QStringLiteral("ko"),QStringLiteral("zh-Hans"),QStringLiteral("system")}).contains(uiLanguage_))uiLanguage_="system";
     uiTextSize_=qBound(0,appearance.value("uiTextSize",1).toInt(),2);
     uiDensity_=qBound(0,appearance.value("uiDensity",1).toInt(),2);
     uiIconSize_=qBound(0,appearance.value("uiIconSize",1).toInt(),2);
@@ -857,6 +859,14 @@ void Engine::openLoginWebsite(){QDesktopServices::openUrl(QUrl("https://account.
 void Engine::raiseWindow(){if(raiseHandler_)raiseHandler_();}
 
 void Engine::setAlbumGrid(bool v){if(!configured_||albumGrid_==v)return;albumGrid_=v;QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("albumGrid",v);emit settingsChanged();}
+void Engine::setUiLanguage(const QString &code){
+    const QStringList supported={QStringLiteral("en"),QStringLiteral("pt"),QStringLiteral("ca"),QStringLiteral("es"),QStringLiteral("fr"),QStringLiteral("de"),QStringLiteral("it"),QStringLiteral("nl"),QStringLiteral("fi"),QStringLiteral("sv"),QStringLiteral("pl"),QStringLiteral("uk"),QStringLiteral("tr"),QStringLiteral("hi"),QStringLiteral("id"),QStringLiteral("ja"),QStringLiteral("ko"),QStringLiteral("zh-Hans"),QStringLiteral("system")};
+    if(!configured_||code==uiLanguage_||!supported.contains(code))return;
+    QSettings prefs(rootDir_+"/settings.ini",QSettings::IniFormat);
+    prefs.setValue("uiLanguage",code);prefs.sync();
+    if(prefs.status()!=QSettings::NoError){setMessage("Could not save language preference");return;}
+    uiLanguage_=code;emit settingsChanged();
+}
 void Engine::setAppearance(const QString &key,int value){
     if(!configured_||value<0||value>2)return;
     if(key=="uiPlainBackground"&&value>1)return;
@@ -870,7 +880,7 @@ void Engine::setAppearance(const QString &key,int value){
 void Engine::setPurpleAccent(bool v){if(!configured_||purpleAccent_==v)return;purpleAccent_=v;QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("purpleAccent",v);emit settingsChanged();}
 void Engine::recordRecent(){
     if(!localDataUnlocked_)return;auto id=idOf(current_);if(!validID(id)||current_.value("isEpisode").toBool())return;
-    if(!recent_.isEmpty()&&idOf(recent_.first().toMap())==id)return;
+    if(!recent_.isEmpty()&&idOf(recent_.first().toMap())==id&&recent_.first().toMap().value("homePlaylistId")==current_.value("homePlaylistId"))return;
     for(int i=recent_.size()-1;i>=0;--i)if(idOf(recent_[i].toMap())==id)recent_.removeAt(i);
     recent_.prepend(current_);while(recent_.size()>50)recent_.removeLast();
     if(!writeList(dir_+"/recent.json",recent_))setMessage("Could not save recent history");emit recentChanged();

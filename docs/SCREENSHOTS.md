@@ -1,6 +1,6 @@
 # Screenshot checklist
 
-Capture real DeejayFish 1.0.0 screens with the same ambience, density, text and icon sizes. Use a privacy-safe profile name; do not include sign-in screens, tokens, personal family names or sensitive notifications. PNGs should retain their native resolution.
+Capture real DeejayFish 1.1.0 screens with the same ambience, density, text and icon sizes. Use a privacy-safe profile name; do not include sign-in screens, tokens, personal family names or sensitive notifications. PNGs should retain their native resolution.
 
 | Capture | Filename | Show |
 | --- | --- | --- |
@@ -17,4 +17,4 @@ Capture real DeejayFish 1.0.0 screens with the same ambience, density, text and 
 | Appearance | `appearance.png` | Live preview and selectors |
 | Podcasts | `podcasts.png` | Supported podcast view |
 
-All slots are pending. Place the captures in `docs/screenshots/1.0.0/`. The first six form the README gallery; the rest illustrate the user guide. Use current device captures only.
+All slots are pending. Place the captures in `docs/screenshots/1.1.0/`. The first six form the README gallery; the rest illustrate the user guide. Use current device captures only.

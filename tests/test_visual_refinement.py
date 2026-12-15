@@ -14,9 +14,9 @@ class VisualRefinementTests(unittest.TestCase):
         page = (ROOT/'qml/pages/BrowsePage.qml').read_text()
         self.assertEqual(re.findall(r'onClicked: controls\.sortRequested\((\d)\)', controls), ['0','1','2','3'])
         self.assertIn('Binding { target: sort; property: "currentIndex"; value: controls.sortMode }', controls)
-        self.assertEqual(page.count('sortMode: page.sortMode;'), 2)
+        self.assertEqual(page.count('sortMode: page.sortMode;'), 3)
         self.assertEqual(page.count('onLayoutRequested: engine.setAlbumGrid(grid)'), 2)
-        self.assertEqual(page.count('onSortRequested: page.chooseSort(mode)'), 2)
+        self.assertEqual(page.count('onSortRequested: page.chooseSort(mode)'), 3)
         self.assertIn('visible: page.filterable&&!page.albumSequence', page)
         self.assertIn('if(filterable&&!albumSequence)', page)
         self.assertNotIn('sortMode=(sortMode+1)%4', page)
@@ -45,7 +45,7 @@ datesToken=-1;datesLoaded=true;chooseSort(1);assert.strictEqual(requests,1);
     def test_preferences_and_confirmation_routes(self):
         settings = (ROOT/'qml/pages/SettingsPage.qml').read_text()
         for index, label in enumerate(('Standard','High quality','Lossless FLAC')):
-            self.assertIn(f'MenuItem {{ text: "{label}"; onClicked: if(engine.quality!=={index})engine.setQuality({index}) }}',settings)
+            self.assertIn(f'MenuItem {{ text: I18n.t(engine.uiLanguage,"{label}"); onClicked: if(engine.quality!=={index})engine.setQuality({index}) }}',settings)
         self.assertNotIn('onCurrentIndexChanged: if(currentIndex>=0 && currentIndex!==engine.quality)',settings)
         self.assertIn('if(n>=256 && n<=32768) engine.setCacheMB(n)',settings)
         for action in ('clear','logout'):

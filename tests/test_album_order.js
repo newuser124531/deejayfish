@@ -40,10 +40,10 @@ assert.deepStrictEqual(plain(context.visibleTrackOrder(playlist,filtered).indice
 const qml=fs.readFileSync(path.join(root,'qml/pages/BrowsePage.qml'),'utf8');
 function extract(name){const start=qml.indexOf('function '+name+'(');assert(start>=0);let end=qml.indexOf('{',start),depth=1;for(++end;depth&&end<qml.length;end++){if(qml[end]==='{')depth++;if(qml[end]==='}')depth--;}return qml.slice(start,end)}
 let played=[];
-Object.assign(context,{Browse:context,tracks:playlist,rows:sorted,filterable:true,kind:'playlist',category:'all',searchMode:false,selectionMode:false,offlineBrowse:false,engine:{ready:true,playList(ts,i){played.push([ids(ts),i]);},playOffline(ts,i){played.push([ids(ts),i]);}},pageStack:{push(){}},Qt:{resolvedUrl:x=>x}});
-['playbackOrder','playAll','openItem'].forEach(name=>vm.runInContext(extract(name),context));
+Object.assign(context,{Browse:context,tracks:playlist,rows:sorted,filterable:true,kind:'playlist',argument:'123',category:'all',searchMode:false,selectionMode:false,offlineBrowse:false,engine:{ready:true,playList(ts,i){played.push([ids(ts),i]);},playOffline(ts,i){played.push([ids(ts),i]);}},pageStack:{push(){}},Qt:{resolvedUrl:x=>x}});
+['playbackOrder','homePlaybackTracks','playAll','openItem'].forEach(name=>vm.runInContext(extract(name),context));
 context.playAll();context.openItem(sorted[2]);
 assert.deepStrictEqual(played,[[['8','7','7'],0],[['8','7','7'],2]]);
-context.tracks=context.offlineTracks(tracks,'album:42',catalog);context.rows=context.rows && plain([{type:'track',item:context.tracks[0],trackIndex:0},{type:'track',item:context.tracks[1],trackIndex:1},{type:'track',item:context.tracks[2],trackIndex:2}]);context.kind='offlineCollection';context.offlineBrowse=true;
+context.tracks=context.offlineTracks(tracks,'album:42',catalog);context.rows=context.rows && plain([{type:'track',item:context.tracks[0],trackIndex:0},{type:'track',item:context.tracks[1],trackIndex:1},{type:'track',item:context.tracks[2],trackIndex:2}]);context.kind='offlineCollection';context.argument='album:42';context.offlineBrowse=true;
 context.openItem(context.rows[1]);assert.deepStrictEqual(played[2],[['3','5','8'],1]);
 console.log('Album sequence, local grouping, saved counts, displayed queue order and duplicate-occurrence fixtures passed.');

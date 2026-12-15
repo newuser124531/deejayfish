@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 DeejayPage {
     SilicaFlickable {
@@ -13,7 +14,7 @@ DeejayPage {
             Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Import Mac sign-in"; enabled: !engine.connecting&&!engine.savedSession; onClicked: engine.importMacSession() }
             Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Open Deezer login"; onClicked: engine.openLoginWebsite() }
             TextField { id: session; width: parent.width; label: "Session token (ARL)"; placeholderText: label; echoMode: TextInput.Password; inputMethodHints: Qt.ImhHiddenText | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData }
-            Button { anchors.horizontalCenter: parent.horizontalCenter; enabled: !engine.connecting && session.text.length > 0; text: "Sign in"; onClicked: { engine.login(session.text); session.text="" } }
+            Button { anchors.horizontalCenter: parent.horizontalCenter; enabled: !engine.connecting && session.text.length > 0; text: I18n.t(engine.uiLanguage,"Sign in"); onClicked: { engine.login(session.text); session.text="" } }
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: engine.connecting; visible: running }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: engine.message }
         }

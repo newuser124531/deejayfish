@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 DeejayPage {
     id: page
@@ -35,22 +36,22 @@ DeejayPage {
     SilicaFlickable {
         anchors.fill: parent; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0
         contentHeight: content.height+Theme.paddingLarge
-        PullDownMenu { MenuItem { text: "Refresh"; enabled: engine.connected&&page.token<0; onClicked: page.refresh() } }
+        PullDownMenu { MenuItem { text: I18n.t(engine.uiLanguage,"Refresh"); enabled: engine.connected&&page.token<0; onClicked: page.refresh() } }
         Column { id: content; width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale
-            PageHeader { title: "Profiles" }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; color: Theme.secondaryColor; text: "Switch profiles without signing in again. Playback stops."; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
+            PageHeader { title: I18n.t(engine.uiLanguage,"Profiles") }
+
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: page.token>=0; visible: running; size: BusyIndicatorSize.Medium }
             Repeater { model: page.profiles
                 ActionRow {
-                    title: modelData.name; subtitle: modelData.current?"Current profile":modelData.primary?"Main profile":""
+                    title: modelData.name; subtitle: I18n.t(engine.uiLanguage,modelData.current?"Current profile":modelData.primary?"Main profile":"")
                     glyph: modelData.current?"icon-m-accept":"icon-m-person"; active: !!modelData.current; navigate: !modelData.current
                     enabled: !!modelData.current || (engine.connected&&page.token<0&&(modelData.primary===true||modelData.linkedLogin===true))
                     onClicked: if(!modelData.current)page.selectProfile(modelData.primary?"main":String(modelData.id))
                 }
             }
-            ActionRow { glyph: "icon-m-person"; visible: engine.linkedProfile&&!page.profiles.some(function(p){return p.primary===true}); enabled: page.token<0&&!engine.connecting; title: "Return to main profile"; onClicked: page.selectProfile("main") }
-            SectionHeader { text: "Account"; visible: engine.savedSession||engine.connected }
-            ActionRow { title: "Sign out"; glyph: "icon-m-redirect"; destructive: true; visible: engine.savedSession||engine.connected; enabled: page.token<0&&!page.switching&&!engine.connecting; onClicked: {page.signOutRequested=true;engine.dismissMessage();page.notice="";pageStack.push(Qt.resolvedUrl("ConfirmPage.qml"),{action:"logout"})} }
+            ActionRow { glyph: "icon-m-person"; visible: engine.linkedProfile&&!page.profiles.some(function(p){return p.primary===true}); enabled: page.token<0&&!engine.connecting; title: I18n.t(engine.uiLanguage,"Return to main profile"); onClicked: page.selectProfile("main") }
+            SectionHeader { text: I18n.t(engine.uiLanguage,"Account"); visible: engine.savedSession||engine.connected }
+            ActionRow { title: I18n.t(engine.uiLanguage,"Sign out"); glyph: "icon-m-redirect"; destructive: true; visible: engine.savedSession||engine.connected; enabled: page.token<0&&!page.switching&&!engine.connecting; onClicked: {page.signOutRequested=true;engine.dismissMessage();page.notice="";pageStack.push(Qt.resolvedUrl("ConfirmPage.qml"),{action:"logout"})} }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.notice.length>0; wrapMode: Text.Wrap; text: page.notice; color: Theme.highlightColor }
         }
         VerticalScrollDecorator {}

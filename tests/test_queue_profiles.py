@@ -33,7 +33,7 @@ int main(){
         self.assertNotIn('openMenu()',overflow)
         self.assertIn('onPressAndHold: {held=true;row.closeSwipe();row.openMenu()}',q)
         for action in ('Move to play next','Move up','Move down','Remove from queue','Play','Song actions'):
-            self.assertIn('text: "'+action+'"',q)
+            self.assertTrue('text: "'+action+'"' in q or 'text: I18n.t(engine.uiLanguage,"'+action+'")' in q, action)
     def test_family_discovery_and_selection_boundaries(self):
         g=(ROOT/'engine-extension/family_profiles.go').read_text()
         for s in ('sfCanProbeProfile(rows, id)','isLoggableAs','cookiejar.New(nil)','http.ErrUseLastResponse','sfProbeProfileIdentity','"profileVerified": true, "gateway": status'):

@@ -1,7 +1,7 @@
-# DeejayFish 1.0.0
+# DeejayFish 1.1.0
 
-Native music streaming for Sailfish OS, with a refined music interface, grouped settings, appearance preview, personal library, linked profiles and encrypted offline listening.
+A redesigned library and album presentation, scrollable saved-album and playlist shelves, stable Downloads navigation, stronger appearance density controls and simpler settings. The main interface is available in 18 languages; advanced messages still fall back to English.
 
-Install the ARM64 RPM on Sailfish OS 5.2. Close the application before updating. See [installation](docs/INSTALLATION.md) and [compatibility](docs/COMPATIBILITY.md).
+Close DeejayFish before installing the ARM64 RPM on Sailfish OS 5.2. Existing profiles, offline music and settings remain in place. Full music playback and offline listening require an active paid Deezer subscription. Independent, unofficial client; no media supplied or exportable through the app.
 
-Independent, unofficial Deezer client for private use. Full playback and offline listening require an active paid subscription. No music is distributed or exportable through the application. Not affiliated with, endorsed by or authorised by Deezer.
+See [installation](docs/INSTALLATION.md), [user guide](docs/USER-GUIDE.md) and [compatibility](docs/COMPATIBILITY.md).

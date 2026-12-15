@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 DeejayPage {
     id: page
@@ -19,7 +20,7 @@ DeejayPage {
         model: page.items
         header: Column {
             width: list.width; spacing: Theme.paddingMedium*engine.uiDensityScale
-            PageHeader { title: "Download queue" }
+            PageHeader { title: I18n.t(engine.uiLanguage,"Download queue") }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.items.length+" remaining"+(engine.downloadEstimate.length?" · "+engine.downloadEstimate:""); color: Theme.secondaryColor; wrapMode: Text.Wrap }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: engine.downloadStatus; visible: page.items.length>0 && engine.downloadStatus.length>0; color: Theme.highlightColor; wrapMode: Text.Wrap }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.notice; visible: page.notice.length>0; color: Theme.highlightColor; wrapMode: Text.Wrap }

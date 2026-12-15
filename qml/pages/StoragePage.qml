@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -14,9 +15,9 @@ DeejayPage {
             PageHeader {title:"Download storage"}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:engine.storageSummary}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:"Audio bytes retained per collection. A track in more than one collection is counted in each; the totals are not additive. Artwork and database overhead are excluded."}
-            SectionHeader {text:"Albums"}
+            SectionHeader {text:I18n.t(engine.uiLanguage,"Albums")}
             Repeater {model:collections.albums;LibraryTile {x:Theme.horizontalPageMargin;width:col.width-2*x;title:Browse.title(modelData);subtitle:engine.collectionStorage(modelData.trackIds)+" · "+modelData.trackCount+" songs";glyph:"icon-m-media-albums";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"offlineCollection",titleText:Browse.title(modelData),argument:String(modelData.id),detailItem:modelData})}}
-            SectionHeader {text:"Playlists"}
+            SectionHeader {text:I18n.t(engine.uiLanguage,"Playlists")}
             Repeater {model:collections.playlists;LibraryTile {x:Theme.horizontalPageMargin;width:col.width-2*x;title:Browse.title(modelData);subtitle:engine.collectionStorage(modelData.trackIds)+" · "+modelData.trackCount+" songs";glyph:"icon-m-media-playlists";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"offlineCollection",titleText:Browse.title(modelData),argument:String(modelData.id),detailItem:modelData})}}
         }
         VerticalScrollDecorator {}

@@ -8,7 +8,7 @@ BackgroundItem {
     property string glyph: "icon-m-music"
     property bool featured: false
     property color accent: engine.purpleAccent ? "#c5a0ff" : Theme.highlightColor
-    height: Math.max(Theme.itemSizeSmall,(Theme.itemSizeSmall+Theme.paddingMedium)*engine.uiDensityScale,tileWords.implicitHeight+2*Theme.paddingSmall,badge.height+2*Theme.paddingSmall)
+    height: Math.max(Theme.itemSizeSmall*0.85,(Theme.itemSizeSmall+Theme.paddingMedium)*engine.uiDensityScale,tileWords.implicitHeight+2*Theme.paddingSmall*engine.uiDensityScale,badge.height+2*Theme.paddingSmall*engine.uiDensityScale)
     Rectangle { anchors.fill: parent; radius: Theme.paddingMedium; color: tile.featured&&engine.purpleAccent?"#7842b4":Theme.highlightBackgroundColor; opacity: tile.featured&&engine.purpleAccent?0.88:tile.featured?0.20:tile.highlighted?0.22:0.09 }
     Rectangle { id: badge; x: Theme.paddingMedium; anchors.verticalCenter: parent.verticalCenter; width: Theme.itemSizeSmall*0.72; height: width; radius: Theme.paddingSmall; color: tile.featured&&engine.purpleAccent?"#d3b5ff":tile.accent; opacity: tile.featured&&engine.purpleAccent?0.85:0.10 }
     Image { anchors.centerIn: badge; width: Math.min(Theme.iconSizeMedium*engine.uiIconScale,badge.width-Theme.paddingSmall); height: width; fillMode: Image.PreserveAspectFit; source: "image://theme/"+tile.glyph+"?"+(tile.featured&&engine.purpleAccent?"#302047":tile.featured?Theme.primaryColor:tile.accent) }

@@ -223,3 +223,22 @@ function sortCollectionRows(input,mode,dates,offline,playlist) {
 function releaseDate(v){if(!v)return "";var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})(?:T|$)/);if(!m)return String(v);var months=["January","February","March","April","May","June","July","August","September","October","November","December"];var n=Number(m[2]);return n>=1&&n<=12?Number(m[3])+" "+months[n-1]+" "+m[1]:String(v);}
 function totalRuntime(tracks){var ms=0;for(var i=0;i<tracks.length;i++){var d=Number(tracks[i].durationMs);if(!isFinite(d)||d<=0)return 0;ms+=d;}return ms;}
 function runtimeLabel(ms){var seconds=Math.floor(ms/1000),h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,s=seconds%60;return (h?h+" h ":"")+m+" min "+s+" sec";}
+
+// Shelf selection is local, stable for the day, and never fetches collection details.
+function homeShelf(items,recent,type,seed) {
+    var library=valid(items), byId={}, used={}, out=[], pool=[], i;
+    for(i=0;i<library.length;i++)byId["@"+String(library[i].id)]=library[i];
+    function add(item){if(!item||used["@"+String(item.id)]||out.length>=12)return false;used["@"+String(item.id)]=true;out.push(item);return true;}
+    for(i=0;i<recent.length&&out.length<4;i++){var id=type==="album"?albumID(recent[i]):String(recent[i].homePlaylistId||"");add(byId["@"+id]);}
+    var latest=library.map(function(item,index){var d=item.addedAt||0;d=typeof d==="string"?Date.parse(d):Number(d);return {item:item,index:index,date:isFinite(d)?d:0};});
+    latest.sort(function(a,b){return b.date-a.date||a.index-b.index;});
+    var added=0;for(i=0;i<latest.length&&added<4;i++)if(add(latest[i].item))added++;
+    for(i=0;i<library.length;i++)if(!used["@"+String(library[i].id)])pool.push(library[i]);
+    var state=(Number(seed)||1)>>>0;for(i=pool.length-1;i>0;i--){state=(state*1664525+1013904223)>>>0;var j=state%(i+1),v=pool[i];pool[i]=pool[j];pool[j]=v;}
+    for(i=0;i<pool.length&&out.length<12;i++)add(pool[i]);
+    return out;
+}
+function playlistPlaybackTracks(tracks,id){
+    if(!/^[1-9][0-9]*$/.test(String(id)))return tracks;
+    return tracks.map(function(track){var copy={},keys=Object.keys(track);for(var i=0;i<keys.length;i++)copy[keys[i]]=track[keys[i]];copy.homePlaylistId=String(id);return copy;});
+}

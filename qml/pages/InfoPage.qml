@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -33,7 +34,7 @@ DeejayPage {
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.info.name||page.titleText; textFormat: Text.PlainText; font.pixelSize: Theme.fontSizeExtraLarge; wrapMode: Text.Wrap }
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: page.token>=0; visible: running; size: BusyIndicatorSize.Medium }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.errorText; visible: text.length>0; wrapMode: Text.Wrap; color: Theme.highlightColor }
-            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: page.errorText.length>0; text: "Retry"; onClicked: page.load() }
+            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: page.errorText.length>0; text: I18n.t(engine.uiLanguage,"Retry"); onClicked: page.load() }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.info.fans!==undefined&&page.info.fans!==null?page.info.fans+" fans on Deezer":""; visible: page.entityKind==="artist"&&text.length>0; color: Theme.secondaryColor }
             SectionHeader { text: "Biography"; visible: page.entityKind==="artist"&&!page.errorText&&page.token<0 }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.entityKind==="artist"&&!page.errorText&&page.token<0; text: engine.plainBiography(page.info.biography||"No biography supplied by Deezer."); textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeMedium }
@@ -46,7 +47,7 @@ DeejayPage {
             }
             BusyIndicator { anchors.horizontalCenter:parent.horizontalCenter;running:page.extraToken>=0;visible:running;size:BusyIndicatorSize.Medium }
             Label { x:Theme.horizontalPageMargin;width:parent.width-2*x;visible:page.entityKind==="album"&&page.extraLoaded&&!!page.extraError;text:"Additional information unavailable from Deezer.";color:Theme.secondaryColor;wrapMode:Text.Wrap }
-            ActionRow { width: parent.width; title: "Back"; navigate: false; onClicked: pageStack.pop() }
+            ActionRow { width: parent.width; title: I18n.t(engine.uiLanguage,"Back"); navigate: false; onClicked: pageStack.pop() }
         }
         VerticalScrollDecorator {}
     }

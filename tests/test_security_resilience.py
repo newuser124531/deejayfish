@@ -22,7 +22,7 @@ class SecurityResilience(unittest.TestCase):
    base=pathlib.Path(d); rpm=base/'test.rpm';rpm.touch();fake=base/'docker'
    fake.write_text('''#!/bin/sh
 case "$*" in
- *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayfish 1.0.0 aarch64 AGPL-3.0-only AND MIT';;
+ *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayfish 1.1.0 aarch64 AGPL-3.0-only AND MIT';;
  *"%{RELEASE}"*) echo 1.1;;
  *-qpl*) echo '/usr/bin/harbour-deejayfish'; if [ "$HAS_RECEIPT" = 1 ]; then echo '/usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt'; fi;;
  *) echo fixture;;

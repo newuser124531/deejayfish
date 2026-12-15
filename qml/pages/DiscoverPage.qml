@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -30,13 +31,13 @@ DeejayPage {
         anchors.top:parent.top; anchors.topMargin:Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:mini.top;clip:true;contentHeight:content.height+Theme.paddingLarge
         MusicMenu {onRefreshRequested:page.load();onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
         Column {id:content;width:parent.width;spacing:Theme.paddingMedium
-            PageHeader {title:"Discover"}
-            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Flow";subtitle:"Your personal continuous mix";glyph:"icon-m-play";featured:true;onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"flow",titleText:"Flow"})}
+            PageHeader {title:I18n.t(engine.uiLanguage,"Discover")}
+            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Flow";glyph:"icon-m-play";featured:true;onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"flow",titleText:"Flow"})}
             BusyIndicator {anchors.horizontalCenter:parent.horizontalCenter;running:page.configsToken>=0||page.madeToken>=0||page.recToken>=0;visible:running;size:BusyIndicatorSize.Medium}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:!!page.configsError;text:"Mood and genre mixes unavailable. Refresh to retry."}
             SectionHeader {text:"Play how you feel";visible:page.moods.length>0}
             Flow {x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall
-                Repeater {model:page.moods;LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);subtitle:"Mood mix";glyph:"icon-m-play";onClicked:page.open("flowConfig",modelData)}}
+                Repeater {model:page.moods;LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);glyph:"icon-m-play";onClicked:page.open("flowConfig",modelData)}}
             }
             SectionHeader {text:"Made for you";visible:page.mixes.length>0}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:!!page.madeError;text:"Personal mixes unavailable. Your normal recommendations are still available below."}
@@ -51,9 +52,9 @@ DeejayPage {
             }
             SectionHeader {text:"Explore by genre";visible:page.genres.length>0}
             Flow {x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall
-                Repeater {model:page.genres;LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);subtitle:"Genre mix";glyph:"icon-m-music";onClicked:page.open("flowConfig",modelData)}}
+                Repeater {model:page.genres;LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);glyph:"icon-m-music";onClicked:page.open("flowConfig",modelData)}}
             }
-            Repeater { model: [{title:"Recommended albums",kind:"album",items:page.recommendations},{title:"Artists for you",kind:"artist",items:page.recArtists},{title:"Recommended playlists",kind:"playlist",items:page.recPlaylists}]
+            Repeater { model: [{title:"Recommended albums",kind:"album",items:page.recommendations},{title:"Artists for you",kind:"artist",items:page.recArtists},{title:I18n.t(engine.uiLanguage,"Recommended playlists"),kind:"playlist",items:page.recPlaylists}]
                 delegate: Column {id:shelf; width:content.width;spacing:Theme.paddingSmall;property var group:modelData;visible:group.items.length>0
                     SectionHeader {text:shelf.group.title}
                     SilicaFlickable {x:Theme.horizontalPageMargin;width:parent.width-2*x;height:width*0.49+Theme.itemSizeMedium;contentWidth:shelfRow.width;contentHeight:height;flickableDirection:Flickable.HorizontalFlick;clip:true
@@ -69,11 +70,11 @@ DeejayPage {
             }
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:!!page.recError;text:"Recommendations unavailable; refresh to retry."}
             SectionHeader {text:"Editorial"}
-            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Albums of the week";subtitle:"Selections by Deezer editors";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"editorialSelection",argument:"0",titleText:"Albums of the week"})}
-            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"New releases";subtitle:"Browse by editorial category";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("EditorialPage.qml"))}
+            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Albums of the week";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"editorialSelection",argument:"0",titleText:"Albums of the week"})}
+            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:I18n.t(engine.uiLanguage,"New releases");glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("EditorialPage.qml"))}
             SectionHeader {text:"More music"}
-            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Recommended music";subtitle:"New releases, artists and playlists";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"discover",titleText:"Recommendations"})}
-            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Charts";subtitle:"Popular music";glyph:"icon-m-levels";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"charts",titleText:"Charts"})}
+            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Recommended music";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"discover",titleText:"Recommendations"})}
+            LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:I18n.t(engine.uiLanguage,"Charts");glyph:"icon-m-levels";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"charts",titleText:"Charts"})}
         }
         VerticalScrollDecorator {}
     }

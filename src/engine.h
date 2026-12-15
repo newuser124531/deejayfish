@@ -76,6 +76,7 @@ class Engine : public QObject {
     Q_PROPERTY(int libraryRevision READ libraryRevision NOTIFY libraryStateChanged)
     Q_PROPERTY(bool albumGrid READ albumGrid NOTIFY settingsChanged)
     Q_PROPERTY(bool purpleAccent READ purpleAccent NOTIFY settingsChanged)
+    Q_PROPERTY(QString uiLanguage READ uiLanguage NOTIFY settingsChanged)
     Q_PROPERTY(int uiTextSize READ uiTextSize NOTIFY settingsChanged)
     Q_PROPERTY(int uiDensity READ uiDensity NOTIFY settingsChanged)
     Q_PROPERTY(int uiIconSize READ uiIconSize NOTIFY settingsChanged)
@@ -178,12 +179,14 @@ public:
     int libraryRevision() const { return libraryRevision_; }
     bool albumGrid() const { return albumGrid_; }
     bool purpleAccent() const { return purpleAccent_; }
+    QString uiLanguage() const { return uiLanguage_; }
+    Q_INVOKABLE void setUiLanguage(const QString &code);
     int uiTextSize() const { return uiTextSize_; }
     int uiDensity() const { return uiDensity_; }
     int uiPlainBackground() const { return uiPlainBackground_; }
     int uiIconSize() const { return uiIconSize_; }
     qreal uiTextScale() const { return uiTextSize_==0?0.90:uiTextSize_==2?1.15:1.0; }
-    qreal uiDensityScale() const { return uiDensity_==0?0.85:uiDensity_==2?1.18:1.0; }
+    qreal uiDensityScale() const { return uiDensity_==0?0.72:uiDensity_==2?1.42:1.0; }
     qreal uiIconScale() const { return uiIconSize_==0?0.85:uiIconSize_==2?1.15:1.0; }
     Q_INVOKABLE void setAppearance(const QString &key,int value);
     QVariantList favoriteRadios() const { return localDataUnlocked_?radios_:QVariantList{}; }
@@ -323,6 +326,7 @@ private:
     QSet<QString> knownFavourites_, loadingFavourites_, artworkResolved_;
     int libraryRevision_=0;
     bool albumGrid_=false, purpleAccent_=true, removingDownloads_=false;
+    QString uiLanguage_="system";
     int uiTextSize_=1, uiDensity_=1, uiIconSize_=1, uiPlainBackground_=0;
     QTimer timer_, playlistTimer_, sleepTimer_, downloadTimer_, castTimer_, changeTimer_, bufferTimer_;
     int bufferMode_=2; // 0 off, 1 next, 2 three, 3 up to 15 min / six tracks

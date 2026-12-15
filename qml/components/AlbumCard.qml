@@ -13,13 +13,13 @@ Item {
     Artwork { id: art; width: parent.width; height: width; artworkUrl: album.artworkUrl || album.cover || ""; placeholderIcon: "icon-m-media-albums"
         MouseArea { anchors.fill: parent; onClicked: card.openAlbum(); onPressAndHold: card.openActions() }
     }
-    BackgroundItem { anchors.top: art.bottom; anchors.left: parent.left; anchors.right: more.left; height: card.metadataHeight; onClicked: card.openAlbum()
+    BackgroundItem { anchors.top: art.bottom; anchors.left: parent.left; anchors.right: parent.right; height: card.metadataHeight; onClicked: card.openAlbum()
         Column { id: albumWords; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.paddingSmall*engine.uiDensityScale/2
-            Label { width: parent.width; text: Browse.title(album); textFormat: Text.PlainText; color: Theme.primaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
+            Label { width: parent.width; text: Browse.title(album); textFormat: Text.PlainText; color: Theme.primaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight }
             BackgroundItem { width: parent.width; height: byArtist.implicitHeight; enabled: engine.connected; onClicked: card.openArtist()
                 Label { id: byArtist; width: parent.width; text: Browse.subtitle(album,"album")+(parent.enabled?"  ›":""); color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; truncationMode: TruncationMode.Fade }
             }
         }
     }
-    OverflowButton { id: more; anchors.right: parent.right; anchors.top: art.bottom; onClicked: card.openActions() }
+    Rectangle { anchors.right: art.right; anchors.top: art.top; anchors.margins: Theme.paddingSmall/2; width: Theme.itemSizeSmall; height: width; radius: width/2; color: "#99000000"; OverflowButton { id: more; anchors.centerIn: parent; onClicked: card.openActions() } }
 }

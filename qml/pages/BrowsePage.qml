@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -22,12 +23,10 @@ DeejayPage {
     readonly property var albumPositions: albumSequence ? Browse.albumTrackPositions(tracks,kind==="offlineCollection"&&argument.indexOf("album:")===0?engine.offlineAlbumCatalogs[argument.slice(6)]:[],kind==="album") : []
     property bool detail: kind==="artist" || kind==="album" || kind==="playlist" || kind==="episodes"
     property bool filterable: kind==="profileArtists" || kind==="profileAlbums" || kind==="playlists" || kind==="localArtists" || kind==="favoritePodcasts" || kind==="favorites" || kind==="playlist" || offlineBrowse
-    property bool loading: false
+    property bool loading: !searchMode
+    property bool receivedInitialResult: false
     property bool initialised: false
     property bool firstFocus: true
-    property bool downloadsTopPending: kind==="offline"
-    property bool artistTopPending: kind==="artist"
-    property bool artistInitialLoaded: false
     property int requestToken: -1
     property int artistToken: -1
     property string artistNameHint: ""
@@ -64,7 +63,7 @@ DeejayPage {
     function selectAll() {var copy={},ordered=playbackOrder().tracks;for(var i=0;i<ordered.length;i++)copy[String(ordered[i].id)]=ordered[i];selectedIds=copy;selectedCount=Object.keys(copy).length}
     function stopSelecting(){selectionMode=false;selectedIds={};selectedCount=0}
     function showCollectionActions(){actionFor(page.kind==="episodes"?"podcast":page.kind,page.detailItem.id?page.detailItem:{id:argument,name:titleText},page.kind==="episodes"?[]:playbackOrder().tracks)}
-    function shuffleAll(){var ordered=playbackOrder().tracks;if(ordered.length){engine.shufflePlay(ordered,offlineBrowse);pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"))}}
+    function shuffleAll(){var ordered=playbackOrder().tracks;if(ordered.length){engine.shufflePlay(homePlaybackTracks(ordered),offlineBrowse);pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"))}}
     function toggleCollectionFavorite(){if(collectionFavorite<0)engine.refreshFavorites(favoriteKind);else engine.setFavorite(favoriteKind,argument,collectionFavorite===0)}
     function toggleCollectionDownload(){if(collectionSaved)page.actionFor("selection",{name:titleText},tracks);else engine.saveOffline(Browse.downloadSelection(tracks,kind,detailItem.id?detailItem:{id:argument,name:titleText}))}
     function openActions() { if(searchMode&&loading)return; pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"),{collectionKind:kind,collectionId:argument,collectionTitle:titleText,selection:selectionMode?selectedTracks():playbackOrder().tracks,entity:detailItem.id?detailItem:{id:argument,name:titleText},offlineSource:offlineBrowse}) }
@@ -75,8 +74,9 @@ DeejayPage {
     property string dateKind: kind==="profileAlbums"?"albums":kind==="profileArtists"?"artists":kind==="favorites"?"tracks":kind==="playlists"?"playlists":""
     function chooseSort(mode) { if(mode<0||mode>3||mode===sortMode)return; stopSelecting(); sortMode=mode; if(dateKind && sortMode<2 && !datesLoaded && datesToken<0)datesToken=engine.request("favoriteDates",dateKind); rebuild() }
     function rebuild() {
-        rows=kind==="offline" ? Browse.offlineRows(tracks,category,localFilter) : kind==="search" ? Browse.searchRows(groups,category,completedQuery) : Browse.rows(groups,category,grouped,(kind==="artist"||kind==="discover")?6:0,localFilter)
-        if(filterable&&!albumSequence)rows=Browse.sortCollectionRows(rows,sortMode,addedDates,offlineBrowse,kind==="playlist")
+        var updated=kind==="offline" ? Browse.offlineRows(tracks,category,localFilter) : kind==="search" ? Browse.searchRows(groups,category,completedQuery) : Browse.rows(groups,category,grouped,(kind==="artist"||kind==="discover")?6:0,localFilter)
+        if(filterable&&!albumSequence)updated=Browse.sortCollectionRows(updated,sortMode,addedDates,offlineBrowse,kind==="playlist")
+        if(JSON.stringify(rows)!==JSON.stringify(updated))rows=updated
     }
     function openArtist(item,type) {
         if(!engine.connected)return;
@@ -87,7 +87,7 @@ DeejayPage {
     }
     function showInfo(){pageStack.push(Qt.resolvedUrl("InfoPage.qml"),{entityKind:kind,entityId:argument,titleText:titleText,artworkUrl:detailItem.artworkUrl||"",runtimeMs:kind==="album"?Browse.totalRuntime(tracks):0})}
     function apply(r) {
-        loading=false; errorText=r.error || ""
+        loading=false; receivedInitialResult=true; errorText=r.error || ""
         groups=errorText?[]:Browse.groups(kind,r)
         tracks=groups.length?groups[0].items:[]
         if(kind==="album"&&groups.length){
@@ -98,9 +98,8 @@ DeejayPage {
         }
         if(kind==="artist" && r.artist && r.artist.id) detailItem=r.artist
         if(page.detail)engine.refreshFavorites(page.favoriteKind)
-        if(dateKind && !datesLoaded && datesToken<0 && engine.connected && !errorText)datesToken=engine.request("favoriteDates",dateKind)
+        // Use the service library order on entry; resolve extra dates only on an explicit date-sort change.
         rebuild()
-        if(kind==="artist" && artistTopPending && !errorText){artistInitialLoaded=true;artistTopTimer.restart()}
     }
     function clearResults() {
         stopSelecting();
@@ -150,7 +149,7 @@ DeejayPage {
         apply(result)
         if(libraryDirty && (!searchMode||(kind==="podcasts"&&search.text.trim().length<2)) && status===PageStatus.Active){libraryDirty=false;load()}
     }
-    function chooseCategory(type) { stopSelecting(); category=type; rebuild(); if(!gridMode)list.positionViewAtBeginning() }
+    function chooseCategory(type) { if(category===type)return; stopSelecting(); category=type; rebuild(); if(!gridMode)list.positionViewAtBeginning() }
     function refreshOfflineView(){
         // A legacy name-only group may acquire its real album ID during a
         // metadata lookup. Follow its first original occurrence, not the name.
@@ -160,11 +159,12 @@ DeejayPage {
         }
         apply({items:kind==="offlineCollection"?Browse.offlineTracks(engine.offline,argument,engine.offlineAlbumCatalogs):engine.offline});
     }
+    function homePlaybackTracks(items) {return kind==="playlist"?Browse.playlistPlaybackTracks(items,argument):kind==="offlineCollection"&&argument.indexOf("playlist:")===0?Browse.playlistPlaybackTracks(items,argument.slice(9)):items}
     function playAll() {
         var ordered=playbackOrder().tracks;
         if(!ordered.length || !engine.ready) return
-        if(offlineBrowse) engine.playOffline(ordered,0)
-        else engine.playList(ordered,0,kind==="flow")
+        if(offlineBrowse) engine.playOffline(homePlaybackTracks(ordered),0)
+        else engine.playList(homePlaybackTracks(ordered),0,kind==="flow")
         pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"))
     }
     function openItem(row) {
@@ -177,30 +177,18 @@ DeejayPage {
             if(!engine.ready) return
             var order=playbackOrder(),index=order.indices.indexOf(row.trackIndex);
             if(index<0)return;
-            if(offlineBrowse) engine.playOffline(order.tracks,index)
-            else engine.playList(order.tracks,index,kind==="flow")
+            if(offlineBrowse) engine.playOffline(homePlaybackTracks(order.tracks),index)
+            else engine.playList(homePlaybackTracks(order.tracks),index,kind==="flow")
             // Keep the list in place; the mini-player opens the full player.
         } else if(row.type==="episode") { engine.playEpisode(x) }
         else if(row.type==="offlineAlbum"||row.type==="offlineArtist"||row.type==="offlinePlaylist")pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"offlineCollection",titleText:Browse.title(x),argument:String(x.id),detailItem:x})
         else pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:row.type==="podcast"?"episodes":row.type,titleText:Browse.title(x),argument:String(x.id),detailItem:x})
     }
     function showPlayer() { pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml")) }
-    Component.onCompleted: { initialised=true; if(downloadsTopPending&&status===PageStatus.Active)downloadsTopTimer.restart(); if(!searchMode || kind==="podcasts" || search.text.trim().length>=2) load();if(kind==="podcasts"&&search.text.trim().length>=2)engine.refreshFavorites("podcast") }
+    Component.onCompleted: { initialised=true; if(!searchMode || kind==="podcasts" || search.text.trim().length>=2) load();if(kind==="podcasts"&&search.text.trim().length>=2)engine.refreshFavorites("podcast") }
     onStatusChanged: if(status===PageStatus.Active) {
-        if(downloadsTopPending) downloadsTopTimer.restart()
-        if(kind==="artist" && artistTopPending && artistInitialLoaded && !loading && !errorText)artistTopTimer.restart()
         if(firstFocus && kind==="search") { firstFocus=false; search.forceActiveFocus() }
         if(libraryDirty && (!searchMode||(kind==="podcasts"&&search.text.trim().length<2)) && requestToken<0){libraryDirty=false;load()}
-    }
-    Timer { id: artistTopTimer; interval: 1; repeat: false; onTriggered: { if(page.status===PageStatus.Active && !page.loading && !page.errorText && page.artistTopPending && page.artistInitialLoaded){list.forceLayout();list.positionViewAtBeginning();page.artistTopPending=false} } }
-    Timer {
-        id: downloadsTopTimer; interval: 1; repeat: false
-        onTriggered: {
-            if(page.status!==PageStatus.Active||!page.downloadsTopPending)return
-            list.forceLayout();list.positionViewAtBeginning()
-            if(list.headerItem)list.contentY=Math.min(list.contentY,list.headerItem.y)
-            page.downloadsTopPending=false
-        }
     }
     Timer { id: searchTimer; interval: 450; repeat: false; onTriggered: page.submitSearch() }
     Timer { id: noticeTimer; interval: 7000; repeat: false; onTriggered: page.notice="" }
@@ -226,10 +214,10 @@ DeejayPage {
         onMessageChanged: if(page.status===PageStatus.Active && engine.message.length>0) {page.notice=engine.message;noticeTimer.restart()}
     }
     Column {
-        id: topPanel; anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; width: parent.width; visible: page.searchMode; height: visible?implicitHeight:0; spacing: page.kind==="search"?Theme.paddingSmall/2:Theme.paddingSmall
-        PageHeader { title: page.titleText }
+        id: topPanel; anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; width: parent.width; visible: page.searchMode||page.kind==="offline"; height: visible?implicitHeight:0; spacing: page.kind==="search"?Theme.paddingSmall/2:Theme.paddingSmall
+        PageHeader { title: I18n.t(engine.uiLanguage,page.titleText) }
         SearchField {
-            id: search; width: parent.width; placeholderText: page.kind==="podcasts"?"Search podcasts":"Search music"; text: page.searchMode?page.argument:""
+            id: search; visible: page.searchMode; width: parent.width; placeholderText: I18n.t(engine.uiLanguage,page.kind==="podcasts"?"Search podcasts":"Search music"); text: page.searchMode?page.argument:""
             autoScrollEnabled: false; canHide: false
             onTextChanged: {
                 var editing=activeFocus;
@@ -245,7 +233,7 @@ DeejayPage {
             contentWidth: tabRow.width+2*Theme.horizontalPageMargin; contentHeight: height; clip: true
             flickableDirection: Flickable.HorizontalFlick; interactive: contentWidth>width
             property real minimumTabWidth: Math.max(Theme.itemSizeSmall, widestTab.implicitWidth+2*Theme.paddingSmall)
-            Label { id: widestTab; visible: false; text: "Playlists"; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; font.weight: Font.Medium }
+            Label { id: widestTab; visible: false; text: ["All","Songs","Artists","Albums","Playlists"].map(function(k){return I18n.t(engine.uiLanguage,k)}).sort(function(a,b){return b.length-a.length})[0]; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; font.weight: Font.Medium }
             Row {
                 id: tabRow; x: Theme.horizontalPageMargin; height: tabs.height; spacing: Theme.paddingSmall*engine.uiDensityScale/2
                 width: Math.max(tabs.width-2*Theme.horizontalPageMargin,5*tabs.minimumTabWidth+4*spacing)
@@ -254,10 +242,10 @@ DeejayPage {
                     BackgroundItem {
                         id: searchTab; width: (tabRow.width-4*tabRow.spacing)/5; height: tabRow.height
                         property bool selected: page.category===modelData.k
-                        Accessible.name: modelData.t
+                        Accessible.name: I18n.t(engine.uiLanguage,modelData.t)
                         Accessible.role: Accessible.Button
                         Label {
-                            id: tabLabel; anchors.centerIn: parent; text: modelData.t
+                            id: tabLabel; anchors.centerIn: parent; text: I18n.t(engine.uiLanguage,modelData.t)
                             color: searchTab.selected||searchTab.highlighted?Theme.highlightColor:Theme.primaryColor
                             font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; font.weight: searchTab.selected?Font.Medium:Font.Normal
                         }
@@ -272,11 +260,29 @@ DeejayPage {
             }
         }
         ActionRow {
-            visible: page.kind==="search"; title: "Live radio"; glyph: "icon-m-media-radio"
+            visible: page.kind==="search"; title: I18n.t(engine.uiLanguage,"Live radio"); glyph: "icon-m-media-radio"
             onClicked: {search.focus=false;pageStack.push(Qt.resolvedUrl("RadioPage.qml"),{initialQuery:search.text})}
         }
+        Column { width: parent.width; visible: page.kind==="offline"; spacing: Theme.paddingSmall/2
+            CollectionControls { x: Theme.horizontalPageMargin; width: parent.width-2*x; sortMode: page.sortMode; onSortRequested: page.chooseSort(mode) }
+            Flickable { width: parent.width; height: visible?Theme.itemSizeSmall:0; visible: page.kind==="offline"; contentWidth: offlineTabs.width+2*Theme.horizontalPageMargin; contentHeight: height; clip: true; flickableDirection: Flickable.HorizontalFlick
+                Row { id: offlineTabs; x: Theme.horizontalPageMargin; spacing: Theme.paddingSmall*engine.uiDensityScale/2; height: parent.height
+                    Repeater { model: [{k:"all",t:"All"},{k:"offlineAlbum",t:"Albums"},{k:"offlineArtist",t:"Artists"},{k:"track",t:"Songs"},{k:"offlinePlaylist",t:"Playlists"}]
+                        BackgroundItem { width: offlineTabLabel.implicitWidth+2*Theme.paddingMedium; height: offlineTabs.height; onClicked: page.chooseCategory(modelData.k)
+                            Label { id: offlineTabLabel; anchors.centerIn: parent; text: I18n.t(engine.uiLanguage,modelData.t); font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: page.category===modelData.k?Theme.highlightColor:Theme.primaryColor }
+                            Rectangle { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; width: offlineTabLabel.width; height: Math.max(2,Theme.pixelRatio); radius: height/2; color: Theme.highlightColor; visible: page.category===modelData.k }
+                        }
+                    }
+                }
+            }
+
+            SearchField { id: offlineFilter; width: parent.width; placeholderText: I18n.t(engine.uiLanguage,"Filter downloads"); text: page.localFilter; autoScrollEnabled: false; canHide: false
+                onTextChanged: { if(page.kind==="offline" && page.localFilter!==text){page.localFilter=text;page.rebuild()} }
+                EnterKey.onClicked: focus=false
+            }
+        }
     }
-    MiniPlayer { id: mini; anchors.bottom: parent.bottom; width: parent.width; visible: !!engine.current.id && !search.activeFocus; onOpenPlayer: page.showPlayer() }
+    MiniPlayer { id: mini; anchors.bottom: parent.bottom; width: parent.width; visible: !!engine.current.id && !search.activeFocus && !offlineFilter.activeFocus; onOpenPlayer: page.showPlayer() }
     Label {
         id: feedback; anchors.bottom: mini.top; x: Theme.horizontalPageMargin; width: parent.width-2*x
         height: visible?implicitHeight+Theme.paddingMedium:0; visible: page.notice.length>0; text: page.notice; wrapMode: Text.Wrap; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; verticalAlignment: Text.AlignVCenter
@@ -289,10 +295,10 @@ DeejayPage {
     // Albums use a real two-column native grid, with the same action component.
     SilicaGridView {
         id: albumGridView; clip: true; visible: page.gridMode; anchors.fill: parent
-        model: page.gridMode?page.rows:[]; cellWidth: width/(page.width>page.height?3:2); cellHeight: cellWidth-2*Theme.paddingMedium+Math.max(Theme.itemSizeMedium*engine.uiDensityScale,(Theme.fontSizeSmall+Theme.fontSizeExtraSmall)*engine.uiTextScale+2*Theme.paddingMedium)+Theme.paddingMedium
+        model: page.gridMode?page.rows:[]; cellWidth: width/(page.width>page.height?3:2); cellHeight: cellWidth-2*Theme.paddingMedium+Math.max(Theme.itemSizeMedium*engine.uiDensityScale,(4*Theme.fontSizeSmall+Theme.fontSizeExtraSmall)*engine.uiTextScale+2*Theme.paddingMedium)+Theme.paddingMedium
         header: Column {
             width: albumGridView.width; spacing: Theme.paddingSmall*engine.uiDensityScale
-            PageHeader { title: page.titleText; description: page.rows.length+" albums" }
+            PageHeader { title: I18n.t(engine.uiLanguage,page.titleText) }
             CollectionControls {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x
                 sortMode: page.sortMode; layoutAvailable: true; gridMode: page.gridMode
@@ -301,7 +307,7 @@ DeejayPage {
             }
             SearchField {
                 width: parent.width
-                placeholderText: "Filter albums"
+                placeholderText: I18n.t(engine.uiLanguage,"Filter albums")
                 text: page.localFilter
                 onTextChanged: {
                     if (albumGridView.visible && page.localFilter!==text) {
@@ -313,10 +319,9 @@ DeejayPage {
                 }
                 EnterKey.onClicked: { focus = false }
             }
-            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: page.loading; visible: running; size: BusyIndicatorSize.Medium }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.errorText.length>0||(!page.loading&&!page.rows.length); text: page.errorText || "No matching albums"; color: Theme.secondaryColor }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.sortMode<2&&!page.datesComplete; text: "Using library order where added dates are unavailable"; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; wrapMode: Text.Wrap }
-            Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Retry"; visible: page.errorText.length>0&&!page.loading; onClicked: page.load() }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.errorText.length>0||(page.receivedInitialResult&&!page.loading&&!page.rows.length); text: page.errorText || "No matching albums"; color: Theme.secondaryColor }
+
+            Button { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.t(engine.uiLanguage,"Retry"); visible: page.errorText.length>0&&!page.loading; onClicked: page.load() }
         }
         MusicMenu { canRefresh: page.requestToken<0; onRefreshRequested: page.load(); onActionsRequested: page.openActions() }
         delegate: Item { width: albumGridView.cellWidth; height: albumGridView.cellHeight
@@ -330,49 +335,40 @@ DeejayPage {
         header: Column {
             width: list.width; spacing: Theme.paddingSmall*engine.uiDensityScale
             SectionHeader { visible: page.kind==="podcasts"; text: search.text.trim().length>=2?"Search results":"Favourite podcasts" }
-            PageHeader { visible: !page.searchMode; title: page.detail ? (page.kind==="episodes"?"Podcast":page.kind==="artist"?"Artist":page.kind==="album"?"Album":"Playlist") : page.titleText }
+            PageHeader { visible: !page.searchMode&&page.kind!=="offline"; title: I18n.t(engine.uiLanguage,page.detail ? (page.kind==="episodes"?"Podcast":page.kind==="artist"?"Artist":page.kind==="album"?"Album":"Playlist") : page.kind==="offlineCollection"?"Downloads":page.titleText) }
             CollectionControls {
-                x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.filterable&&!page.albumSequence
+                x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.filterable&&!page.albumSequence&&page.kind!=="offline"
                 sortMode: page.sortMode; playlistOrder: page.kind==="playlist"
                 layoutAvailable: page.kind==="profileAlbums"; gridMode: page.gridMode
                 onSortRequested: page.chooseSort(mode)
                 onLayoutRequested: engine.setAlbumGrid(grid)
             }
-            Column {
-                width: parent.width; visible: page.detail||page.kind==="offlineCollection"; spacing: Theme.paddingSmall*engine.uiDensityScale
-                Artwork { anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width-2*Theme.horizontalPageMargin,Theme.itemSizeLarge*2.65); height: width; artworkUrl: page.detailItem.artworkUrl || ""; networkAllowed: engine.connected&&!page.offlineBrowse; placeholderIcon: page.kind==="artist"?"icon-m-media-artists":page.kind==="episodes"?"icon-m-mic":"icon-m-media-albums" }
-                Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: page.titleText; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeLarge*engine.uiTextScale }
-                BackgroundItem { x: Theme.horizontalPageMargin; width: parent.width-2*x; height: visible?detailSubtitle.implicitHeight+Theme.paddingSmall:0; visible: detailSubtitle.text.length>0 && detailSubtitle.text!==page.titleText; enabled: page.kind==="album"&&engine.connected; onClicked: page.openArtist(page.detailItem.id?page.detailItem:{id:page.argument},"album")
-                    Label { id: detailSubtitle; width: parent.width; text: (page.detailItem.id?Browse.subtitle(page.detailItem,page.kind==="episodes"?"podcast":page.kind):"")+(parent.enabled?"  ›":""); horizontalAlignment: Text.AlignHCenter; color: Theme.secondaryColor; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
-                }
-                BackgroundItem { anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width-2*Theme.horizontalPageMargin,infoLink.implicitWidth+2*Theme.paddingMedium); height: visible?Theme.itemSizeSmall:0; visible: page.kind==="album"||page.kind==="artist"; enabled: engine.connected; onClicked: page.showInfo()
-                    Label { id: infoLink; anchors.centerIn: parent; text: page.kind==="artist"?"About the artist  ›":"Album information  ›"; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: parent.highlighted?Theme.highlightColor:Theme.secondaryColor }
+            Row {
+                x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.detail||page.kind==="offlineCollection"; spacing: Theme.paddingMedium
+                Artwork { id: detailArt; width: Math.min(parent.width*0.34,Theme.itemSizeLarge*1.65); height: width; artworkUrl: page.detailItem.artworkUrl||""; networkAllowed: engine.connected&&!page.offlineBrowse; placeholderIcon: page.kind==="artist"?"icon-m-media-artists":page.kind==="episodes"?"icon-m-mic":"icon-m-media-albums" }
+                Column { width: parent.width-detailArt.width-parent.spacing; spacing: Theme.paddingSmall*engine.uiDensityScale/2
+                    Label { width: parent.width; text: page.titleText; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeLarge*engine.uiTextScale }
+                    BackgroundItem { width: parent.width; height: visible?detailSubtitle.implicitHeight+Theme.paddingSmall:0; visible: detailSubtitle.text.length>0 && detailSubtitle.text!==page.titleText; enabled: page.kind==="album"&&engine.connected; onClicked: page.openArtist(page.detailItem.id?page.detailItem:{id:page.argument},"album")
+                        Label { id: detailSubtitle; width: parent.width; text: page.detailItem.id?Browse.subtitle(page.detailItem,page.kind==="episodes"?"podcast":page.kind)+(parent.enabled?"  ›":""):""; color: Theme.secondaryColor; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
+                    }
+                    BackgroundItem { width: parent.width; height: visible?infoLink.implicitHeight+Theme.paddingSmall:0; visible: page.kind==="album"||page.kind==="artist"; enabled: engine.connected; onClicked: page.showInfo()
+                        Label { id: infoLink; width: parent.width; text: I18n.t(engine.uiLanguage,page.kind==="artist"?"About  ›":"Album information  ›"); font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; color: parent.highlighted?Theme.highlightColor:Theme.secondaryColor; wrapMode: Text.Wrap }
+                    }
                 }
             }
             Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: Theme.paddingMedium*engine.uiDensityScale; visible: page.kind==="episodes" && !!page.argument
                 IconButton { enabled: engine.canStageChanges&&!engine.busy; icon.source: "image://theme/"+(page.collectionFavorite===1?"icon-m-like":"icon-m-outline-like"); onClicked: page.toggleCollectionFavorite() }
                 OverflowButton { prominent: true; onClicked: page.showCollectionActions() }
             }
-            Flickable { width: parent.width; height: visible?Theme.itemSizeSmall:0; visible: page.kind==="offline"; contentWidth: offlineTabs.width+2*Theme.horizontalPageMargin; contentHeight: height; clip: true; flickableDirection: Flickable.HorizontalFlick
-                Row { id: offlineTabs; x: Theme.horizontalPageMargin; spacing: Theme.paddingSmall*engine.uiDensityScale/2; height: parent.height
-                    Repeater { model: [{k:"all",t:"All"},{k:"offlineAlbum",t:"Albums"},{k:"offlineArtist",t:"Artists"},{k:"track",t:"Songs"},{k:"offlinePlaylist",t:"Playlists"}]
-                        BackgroundItem { width: offlineTabLabel.implicitWidth+2*Theme.paddingMedium; height: offlineTabs.height; onClicked: page.chooseCategory(modelData.k)
-                            Label { id: offlineTabLabel; anchors.centerIn: parent; text: modelData.t; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: page.category===modelData.k?Theme.highlightColor:Theme.primaryColor }
-                            Rectangle { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; width: offlineTabLabel.width; height: Math.max(2,Theme.pixelRatio); radius: height/2; color: Theme.highlightColor; visible: page.category===modelData.k }
-                        }
-                    }
-                }
-            }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.filterable&&!page.albumSequence && page.sortMode<2 && (!!page.dateKind && !page.datesComplete); text: "Using library order where added dates are unavailable"; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; wrapMode: Text.Wrap }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.kind==="offline"; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; text: engine.ready&&engine.premium ? engine.offline.length+" saved tracks"+(engine.connected?" · Retained downloads":" · Offline playback available") : "Online verification required for offline playback." }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.kind==="offline"&&(!engine.ready||!engine.premium); color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; text: "Online verification required for offline playback." }
             Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !page.searchMode && page.grouped && page.category!=="all"; text: "Show all sections"; onClicked: page.chooseCategory("all") }
             SearchField {
                 width: parent.width
-                visible: page.filterable
+                visible: page.filterable&&page.kind!=="offline"
                 text: page.localFilter
-                placeholderText: "Filter this collection"
+                placeholderText: I18n.t(engine.uiLanguage,"Filter this collection")
                 onTextChanged: {
-                    if (list.visible && page.localFilter!==text) {
+                    if (list.visible && page.kind!=="offline" && page.localFilter!==text) {
                         var editing=activeFocus;
                         page.localFilter = text
                         page.rebuild()
@@ -382,38 +378,37 @@ DeejayPage {
                 EnterKey.onClicked: { focus = false }
             }
             Row { x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: page.selectionMode
-                Button { width: (parent.width-2*parent.spacing)/3; text: "Select all"; onClicked: page.selectAll() }
+                Button { width: (parent.width-2*parent.spacing)/3; text: I18n.t(engine.uiLanguage,"Select all"); onClicked: page.selectAll() }
                 Button { width: (parent.width-2*parent.spacing)/3; text: "Actions ("+page.selectedCount+")"; enabled: page.selectedCount>0; onClicked: page.actionFor("selection",{name:page.selectedCount+" songs"},page.selectedTracks()) }
-                Button { width: (parent.width-2*parent.spacing)/3; text: "Cancel"; onClicked: page.stopSelecting() }
+                Button { width: (parent.width-2*parent.spacing)/3; text: I18n.t(engine.uiLanguage,"Cancel"); onClicked: page.stopSelecting() }
             }
-            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: page.loading; visible: running; size: BusyIndicatorSize.Medium }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: page.errorText.length>0; text: page.errorText; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
-            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: page.errorText.length>0 && !page.loading; text: "Retry"; onClicked: page.load() }
+            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: page.errorText.length>0 && !page.loading; text: I18n.t(engine.uiLanguage,"Retry"); onClicked: page.load() }
             Column {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale
-                visible: page.kind!=="offline" && (page.tracks.length>0 || (page.detail&&page.kind!=="episodes"&&!!page.detailItem.id&&!page.errorText)) && !page.loading && !page.selectionMode && (!page.searchMode || page.category==="track") && (!page.grouped || page.category==="all" || page.category==="track")
+                visible: page.kind!=="offline" && (page.tracks.length>0 || (page.detail&&page.kind!=="episodes"&&!page.errorText) || page.kind==="favorites" || page.kind==="offlineCollection") && !page.selectionMode && (!page.searchMode || page.category==="track") && (!page.grouped || page.category==="all" || page.category==="track")
                 Row { id: collectionControls; width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale/2
                     property bool hasFavourite: page.detail&&page.kind!=="episodes"
                     property real controlWidth: Math.min(Theme.itemSizeSmall,width*0.15)
                     property real playWidth: Math.max(1,(width-(1+(hasFavourite?1:0))*(controlWidth+spacing)-spacing)/2)
-                    MusicAction { width: collectionControls.playWidth; compact: true; label: "Play"; glyph: "icon-m-play"; emphasis: true; enabled: page.playbackOrder().tracks.length>0&&engine.ready&&engine.premium; onClicked: page.playAll() }
-                    MusicAction { width: collectionControls.playWidth; compact: true; label: "Shuffle"; glyph: "icon-m-shuffle"; enabled: page.playbackOrder().tracks.length>0&&engine.ready&&engine.premium; onClicked: page.shuffleAll() }
+                    MusicAction { width: collectionControls.playWidth; compact: true; label: I18n.t(engine.uiLanguage,"Play"); glyph: "icon-m-play"; emphasis: true; enabled: !page.loading&&page.playbackOrder().tracks.length>0&&engine.ready&&engine.premium; onClicked: page.playAll() }
+                    MusicAction { width: collectionControls.playWidth; compact: true; label: I18n.t(engine.uiLanguage,"Shuffle"); glyph: "icon-m-shuffle"; enabled: !page.loading&&page.playbackOrder().tracks.length>0&&engine.ready&&engine.premium; onClicked: page.shuffleAll() }
                     IconButton { width: collectionControls.controlWidth; height: Theme.itemSizeSmall+Theme.paddingSmall; visible: collectionControls.hasFavourite; enabled: engine.canStageChanges&&!engine.busy; icon.source: "image://theme/"+(page.collectionFavorite===1?"icon-m-like":"icon-m-outline-like")+(page.collectionFavorite===1?"?"+(engine.purpleAccent?"#c5a0ff":Theme.highlightColor):""); onClicked: page.toggleCollectionFavorite() }
                     OverflowButton { width: collectionControls.controlWidth; height: Theme.itemSizeSmall+Theme.paddingSmall; onClicked: {if(page.detail)page.showCollectionActions();else page.actionFor("selection",{name:page.titleText},page.playbackOrder().tracks)} }
                 }
             }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.downloading && (page.kind==="offline"||page.offlineBrowse); text: engine.downloadStatus; color: Theme.highlightColor; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
-            ActionRow { visible: page.kind==="offline"||engine.downloading; title: "Download queue"; subtitle: engine.downloadQueue.length+" remaining"; glyph: "icon-m-transfer"; onClicked: pageStack.push(Qt.resolvedUrl("DownloadQueuePage.qml")) }
+            ActionRow { visible: (page.kind==="offline"&&engine.downloadQueue.length>0)||engine.downloading; title: I18n.t(engine.uiLanguage,"Download queue"); subtitle: engine.downloadQueue.length+" remaining"; glyph: "icon-m-transfer"; onClicked: pageStack.push(Qt.resolvedUrl("DownloadQueuePage.qml")) }
             Item {
                 width: parent.width; visible: page.kind==="search" && !page.loading && !page.errorText && page.rows.length===0
                 height: visible?searchHint.implicitHeight+2*Theme.paddingMedium:0
                 Column {
                     id: searchHint; x: Theme.horizontalPageMargin; y: Theme.paddingMedium; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale/2
-                    Label { width: parent.width; text: search.text.trim().length<2?"Search music":"No results"; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: Theme.primaryColor; wrapMode: Text.Wrap }
-                    Label { width: parent.width; text: search.text.trim().length<2?"Enter two or more characters.":"Try another search."; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; color: Theme.secondaryColor; wrapMode: Text.Wrap }
+                    Label { width: parent.width; text: I18n.t(engine.uiLanguage,search.text.trim().length<2?"Search music":"No results"); font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: Theme.primaryColor; wrapMode: Text.Wrap }
+                    Label { width: parent.width; visible: false; text: ""; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; color: Theme.secondaryColor; wrapMode: Text.Wrap }
                 }
             }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.kind!=="search" && !page.loading && !page.errorText && page.rows.length===0; text: page.kind==="podcasts"?(search.text.trim().length<2?"No favourite podcasts yet.":"No matching podcasts.") : (page.localFilter?"No matching items.":"Nothing in this collection yet."); color: Theme.secondaryColor; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.kind!=="search" && page.receivedInitialResult && !page.loading && !page.errorText && page.rows.length===0; text: I18n.t(engine.uiLanguage,page.kind==="podcasts"?(search.text.trim().length<2?"No favourite podcasts yet.":"No matching podcasts.") : (page.localFilter?"No matching items.":"Nothing in this collection yet.")); color: Theme.secondaryColor; wrapMode: Text.Wrap; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
         }
         delegate: ListItem {
             id: itemDelegate; property var entry: modelData; property bool isSection: entry.type==="section"
@@ -422,13 +417,13 @@ DeejayPage {
             enabled: !page.searchMode || !page.loading
             property bool podcastRow: page.kind==="podcasts"&&entry.type==="podcast"
             property int podcastFavourite: {var rev=engine.libraryRevision;return podcastRow?engine.favoriteState("podcast",String(entry.item.id)):-1}
-            contentHeight: isSection?Math.max(Theme.itemSizeSmall,Theme.itemSizeSmall*engine.uiDensityScale,Theme.fontSizeLarge*engine.uiTextScale+2*Theme.paddingSmall):entry.best?Math.max(Theme.itemSizeLarge+Theme.paddingMedium,trackWords.implicitHeight+2*Theme.paddingSmall):Math.max(Theme.itemSizeSmall,(Theme.itemSizeMedium+Theme.paddingSmall)*engine.uiDensityScale,trackWords.implicitHeight+2*Theme.paddingSmall,numberedTrack?0:art.height+Theme.paddingSmall)
+            contentHeight: isSection?Math.max(Theme.itemSizeSmall*0.85,Theme.itemSizeSmall*engine.uiDensityScale,Theme.fontSizeLarge*engine.uiTextScale+2*Theme.paddingSmall):entry.best?Math.max(Theme.itemSizeLarge+Theme.paddingMedium,trackWords.implicitHeight+2*Theme.paddingSmall):Math.max(Theme.itemSizeSmall*0.85,(numberedTrack?Theme.itemSizeSmall*1.18:Theme.itemSizeMedium)*engine.uiDensityScale,trackWords.implicitHeight+2*Theme.paddingSmall*engine.uiDensityScale,numberedTrack?0:art.height+Theme.paddingSmall*engine.uiDensityScale)
             onClicked: page.openItem(entry)
             menu: isSection?null:actionMenu
             Component {
                 id: actionMenu
                 ContextMenu {
-                    MenuItem { text: "More actions"; onClicked: page.actionFor(itemDelegate.entry.type,itemDelegate.entry.item) }
+                    MenuItem { text: I18n.t(engine.uiLanguage,"More actions"); onClicked: page.actionFor(itemDelegate.entry.type,itemDelegate.entry.item) }
                     MenuItem { visible: itemDelegate.entry.type==="track"; text: "Select song"; onClicked: {page.selectionMode=true;page.toggleSelection(itemDelegate.entry.item)} }
                     MenuItem { visible: itemDelegate.entry.type==="artist" && page.kind==="localArtists"; text: "Remove local artist"; onClicked: engine.favoriteArtist(itemDelegate.entry.item,false) }
                 }
@@ -436,18 +431,19 @@ DeejayPage {
             Rectangle { anchors.fill: parent; visible: !itemDelegate.isSection && (!!entry.best || (page.selectionMode&&!!page.selectedIds[String(entry.item.id)])); color: engine.purpleAccent?"#c5a0ff":Theme.highlightBackgroundColor; opacity: !!entry.best?0.09:0.18; radius: Theme.paddingMedium }
             Item {
                 anchors.fill: parent; visible: itemDelegate.isSection
-                Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: itemDelegate.isSection?entry.label:""; font.pixelSize: Theme.fontSizeLarge*engine.uiTextScale; color: Theme.highlightColor }
+                Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: itemDelegate.isSection?I18n.t(engine.uiLanguage,entry.label):""; font.pixelSize: Theme.fontSizeLarge*engine.uiTextScale; color: Theme.highlightColor }
                 Label { anchors.right: parent.right; anchors.rightMargin: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: itemDelegate.isSection&&entry.count>0?(entry.more?"See all  ›":entry.count+" results"):""; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
             }
+            Rectangle { visible: itemDelegate.numberedTrack&&String(entry.item.id)===String(engine.current.id); x: 0; y: Theme.paddingSmall; width: Math.max(2,Theme.pixelRatio*2); height: Math.max(0,parent.height-2*y); color: Theme.highlightColor; radius: width/2 }
             Label {
                 id: albumNumber; visible: itemDelegate.numberedTrack
-                x: Theme.paddingSmall; width: Math.max(implicitWidth,numberMeasure.implicitWidth)
-                anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight
+                x: Theme.horizontalPageMargin/2; width: Math.max(numberMeasure.implicitWidth,Theme.fontSizeSmall*engine.uiTextScale*1.5)
+                y: trackWords.y+trackTitle.baselineOffset-baselineOffset; horizontalAlignment: Text.AlignHCenter
                 text: itemDelegate.numberedTrack?(itemDelegate.albumPosition>0?String(itemDelegate.albumPosition):"—"):""
                 font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale
                 color: itemDelegate.highlighted || (itemDelegate.numberedTrack&&String(entry.item.id)===String(engine.current.id))?Theme.highlightColor:Theme.secondaryColor
             }
-            Label { id: numberMeasure; visible: false; text: "88"; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
+            Label { id: numberMeasure; visible: false; text: page.albumPositions.some(function(n){return n>=1000})?"8888":"888"; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
             Artwork {
                 id: art; visible: !itemDelegate.isSection && !itemDelegate.numberedTrack; x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; width: entry.best?Theme.itemSizeLarge:Math.min(Theme.itemSizeMedium-Theme.paddingSmall,(Theme.itemSizeMedium-Theme.paddingSmall)*engine.uiDensityScale); height: width
                 artworkUrl: itemDelegate.isSection||itemDelegate.numberedTrack?"":(entry.item.artworkUrl || entry.item.picture || entry.item.cover || (page.kind==="album"?page.detailItem.artworkUrl:"") || "")
@@ -455,13 +451,13 @@ DeejayPage {
                 placeholderIcon: entry.type==="artist"||entry.type==="offlineArtist"?"icon-m-media-artists":entry.type==="playlist"||entry.type==="offlinePlaylist"?"icon-m-media-playlists":entry.type==="podcast"||entry.type==="episode"?"icon-m-mic":"icon-m-music"
             }
             Column {
-                id: trackWords; visible: !itemDelegate.isSection; anchors.left: itemDelegate.numberedTrack?albumNumber.right:art.right; anchors.leftMargin: itemDelegate.numberedTrack?Theme.paddingSmall/2:Theme.paddingMedium; anchors.right: durationLabel.left; anchors.rightMargin: itemDelegate.numberedTrack?Math.max(2,Theme.paddingSmall/2):Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.paddingSmall*engine.uiDensityScale/2
-                Label { width: parent.width; text: itemDelegate.isSection?"":Browse.title(entry.item); textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; color: itemDelegate.highlighted || (!itemDelegate.isSection && entry.type==="track" && String(entry.item.id)===String(engine.current.id))?Theme.highlightColor:Theme.primaryColor; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
-                BackgroundItem { width: parent.width; height: artistSubtitle.implicitHeight; enabled: !itemDelegate.isSection&&engine.connected&&!page.selectionMode&&(entry.type==="album"||entry.type==="track"); onClicked: page.openArtist(entry.item,entry.type)
-                    Label { id: artistSubtitle; width: parent.width; text: itemDelegate.isSection?"":((entry.type==="track"&&engine.offline.length>=0&&engine.isSaved(String(entry.item.id)))?"✓ ":"")+Browse.subtitle(entry.item,entry.type)+(parent.enabled?"  ›":""); truncationMode: TruncationMode.Fade; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
+                id: trackWords; visible: !itemDelegate.isSection; anchors.left: itemDelegate.numberedTrack?albumNumber.right:art.right; anchors.leftMargin: itemDelegate.numberedTrack?Theme.paddingSmall:Theme.paddingMedium; anchors.right: durationLabel.left; anchors.rightMargin: itemDelegate.numberedTrack?Math.max(2,Theme.paddingSmall/2):Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.paddingSmall*engine.uiDensityScale/2
+                Label { id: trackTitle; width: parent.width; text: itemDelegate.isSection?"":Browse.title(entry.item); textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; color: itemDelegate.highlighted || (!itemDelegate.isSection && entry.type==="track" && String(entry.item.id)===String(engine.current.id))?Theme.highlightColor:Theme.primaryColor; font.pixelSize: (itemDelegate.numberedTrack?Theme.fontSizeSmall:Theme.fontSizeMedium)*engine.uiTextScale }
+                BackgroundItem { width: parent.width; height: visible?artistSubtitle.implicitHeight:0; visible: !itemDelegate.numberedTrack||(!page.detailItem.id||Browse.subtitle(entry.item,"track")!==Browse.subtitle(page.detailItem,"album")); enabled: !itemDelegate.isSection&&engine.connected&&!page.selectionMode&&(entry.type==="album"||entry.type==="track"); onClicked: page.openArtist(entry.item,entry.type)
+                    Label { id: artistSubtitle; width: parent.width; text: itemDelegate.isSection?"":((!itemDelegate.numberedTrack&&entry.type==="track"&&engine.offline.length>=0&&engine.isSaved(String(entry.item.id)))?"✓ ":"")+Browse.subtitle(entry.item,entry.type)+(parent.enabled?"  ›":""); truncationMode: TruncationMode.Fade; color: Theme.secondaryColor; font.pixelSize: (itemDelegate.numberedTrack?Theme.fontSizeExtraSmall:Theme.fontSizeSmall)*engine.uiTextScale }
                 }
             }
-            Label { id: durationLabel; visible: !itemDelegate.isSection; anchors.right: overflow.left; anchors.rightMargin: itemDelegate.numberedTrack?Theme.paddingSmall/2:Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; text: itemDelegate.isSection?"":(entry.type==="track"||entry.type==="episode") && entry.item.durationMs ? engine.timeLabel(entry.item.durationMs):""; width: implicitWidth; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale }
+            Label { id: durationLabel; visible: !itemDelegate.isSection; anchors.right: overflow.left; anchors.rightMargin: itemDelegate.numberedTrack?Theme.paddingSmall/2:Theme.paddingSmall; y: itemDelegate.numberedTrack?trackWords.y+trackTitle.baselineOffset-baselineOffset:(parent.height-height)/2; text: itemDelegate.isSection?"":(entry.type==="track"||entry.type==="episode") && entry.item.durationMs ? ((itemDelegate.numberedTrack&&!page.offlineBrowse&&engine.offline.length>=0&&engine.isSaved(String(entry.item.id)))?"✓ ":"")+engine.timeLabel(entry.item.durationMs):""; width: implicitWidth; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale }
             IconButton { anchors.right: parent.right; anchors.rightMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; width: overflow.width; height: overflow.height; visible: itemDelegate.podcastRow
                 enabled: engine.canStageChanges&&!engine.busy&&itemDelegate.podcastFavourite>=0
                 icon.source: "image://theme/"+(itemDelegate.podcastFavourite===1?"icon-m-like":"icon-m-outline-like")
@@ -471,5 +467,6 @@ DeejayPage {
         }
         VerticalScrollDecorator {}
     }
+    BusyIndicator { anchors.centerIn: parent; running: page.loading && page.rows.length===0; visible: running; size: BusyIndicatorSize.Medium }
     }
 }

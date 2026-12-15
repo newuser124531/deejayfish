@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -11,11 +12,11 @@ DeejayPage {
     Connections { target: engine; onResponse: if (token===page.requestToken) {page.requestToken=-1;page.loading=false;page.playlists=Browse.valid(result.playlists || result.items || []);page.errorText=result.error || ""} }
     SilicaListView { id: list; anchors.fill: parent; model: page.playlists
         header: Column { width: list.width; spacing: Theme.paddingSmall
-            PageHeader { title: "Add to playlist"; description: page.songs.length+" song"+(page.songs.length===1?"":"s") }
+            PageHeader { title: I18n.t(engine.uiLanguage,"Add to playlist"); description: page.songs.length+" song"+(page.songs.length===1?"":"s") }
             LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; title: "Create new playlist"; subtitle: "Private playlist"; glyph: "icon-m-add"; enabled: page.songs.length>0&&!engine.busy; onClicked: pageStack.push(Qt.resolvedUrl("PlaylistEdit.qml"),{action:"create",selection:page.songs}) }
             BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: page.loading; visible: running; size: BusyIndicatorSize.Medium }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: page.errorText; visible: text.length>0; color: Theme.highlightColor }
-            Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Retry"; visible: page.errorText.length>0&&!page.loading; onClicked: page.load() }
+            Button { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.t(engine.uiLanguage,"Retry"); visible: page.errorText.length>0&&!page.loading; onClicked: page.load() }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: engine.message; visible: engine.message.length>0; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
         }
         delegate: BackgroundItem { height: Theme.itemSizeMedium+Theme.paddingSmall; width: list.width; enabled: page.songs.length>0&&!engine.busy

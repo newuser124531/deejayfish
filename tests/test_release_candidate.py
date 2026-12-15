@@ -1,4 +1,4 @@
-"""1.0.0 source contracts and release curation fixtures; no Docker or device access."""
+"""1.1.0 source contracts and release curation fixtures; no Docker or device access."""
 import configparser
 import hashlib
 import importlib.util

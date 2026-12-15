@@ -15,7 +15,7 @@ class BrowsePageSyntaxTests(unittest.TestCase):
         for view in ('albumGridView', 'list'):
             with self.subTest(view=view):
                 pattern = (r'onTextChanged:\s*\{\s*if\s*\(' + view +
-                           r'\.visible && page\.localFilter!==text\)\s*\{\s*var editing=activeFocus;\s*page\.localFilter\s*=\s*text\s*'
+                           r'\.visible && (?:page\.kind!=="offline" && )?page\.localFilter!==text\)\s*\{\s*var editing=activeFocus;\s*page\.localFilter\s*=\s*text\s*'
                            r'page\.rebuild\(\)\s*if\(editing&&!activeFocus&&page\.status===PageStatus\.Active\)forceActiveFocus\(\);\s*\}\s*\}\s*EnterKey\.onClicked:\s*\{')
                 self.assertRegex(source, pattern)
 

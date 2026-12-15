@@ -15,9 +15,10 @@ class FinalPolishTests(unittest.TestCase):
         self.assertIn('engine.clearQueue()', (ROOT/'qml/pages/ConfirmPage.qml').read_text())
     def test_artist_top_only_on_first_successful_load(self):
         b=(ROOT/'qml/pages/BrowsePage.qml').read_text()
-        self.assertIn('artistInitialLoaded=true;artistTopTimer.restart()',b)
-        self.assertIn('page.artistTopPending && page.artistInitialLoaded',b)
-        self.assertIn('list.forceLayout();list.positionViewAtBeginning();page.artistTopPending=false',b)
+        self.assertNotIn('artistTopTimer',b)
+        self.assertNotIn('artistTopPending',b)
+        self.assertIn('receivedInitialResult=true',b)
+        self.assertIn('page.receivedInitialResult && !page.loading',b)
         self.assertNotIn('label: "More"',b)
         self.assertIn('IconButton { width: collectionControls.controlWidth',b)
         self.assertIn('OverflowButton { width: collectionControls.controlWidth',b)

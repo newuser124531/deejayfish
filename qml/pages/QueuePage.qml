@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 DeejayPage {
     id: page
@@ -55,14 +56,14 @@ DeejayPage {
         id: queueView; anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: mini.top; model: engine.queue; clip: true; interactive: !page.dragging
         MusicMenu { queuePage: true; onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"),{collectionKind:"queue"}) }
         header: Column { width: queueView.width; spacing: Theme.paddingSmall*engine.uiDensityScale
-            PageHeader { title: "Queue" }
+            PageHeader { title: I18n.t(engine.uiLanguage,"Queue") }
             ListItem {
                 id: queueHeader; width: parent.width; contentHeight: Theme.itemSizeSmall
                 Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: engine.queue.length+" tracks"; color: Theme.secondaryColor }
                 OverflowButton { anchors.right: parent.right; anchors.rightMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; prominent: true; onClicked: queueHeader.openMenu() }
                 menu: ContextMenu {
-                    MenuItem { text: "Clear queue"; enabled: page.editable&&engine.queue.length>0; onClicked: page.clearQueue() }
-                    MenuItem { text: "Stop playback"; enabled: !!engine.current.id; onClicked: engine.stop() }
+                    MenuItem { text: I18n.t(engine.uiLanguage,"Clear queue"); enabled: page.editable&&engine.queue.length>0; onClicked: page.clearQueue() }
+                    MenuItem { text: I18n.t(engine.uiLanguage,"Stop playback"); enabled: !!engine.current.id; onClicked: engine.stop() }
                     MenuItem { text: "Other actions"; onClicked: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
                 }
             }
@@ -71,7 +72,7 @@ DeejayPage {
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.notice.length>0; text: page.notice; wrapMode: Text.Wrap; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
         }
         delegate: ListItem {
-            id: row; width: queueView.width; contentHeight: Math.max(Theme.itemSizeSmall,(Theme.itemSizeMedium+Theme.paddingSmall)*engine.uiDensityScale,queueWords.implicitHeight+2*Theme.paddingSmall,Theme.itemSizeSmall+Theme.paddingSmall)
+            id: row; width: queueView.width; contentHeight: Math.max(Theme.itemSizeSmall*0.85,(Theme.itemSizeMedium+Theme.paddingSmall)*engine.uiDensityScale,queueWords.implicitHeight+2*Theme.paddingSmall*engine.uiDensityScale,art.height+Theme.paddingSmall*engine.uiDensityScale)
             property bool isCurrent: index===engine.queueIndex
             property bool removable: page.editable&&!isCurrent
             property bool movable: page.editable&&!engine.shuffle&&!isCurrent
@@ -86,7 +87,7 @@ DeejayPage {
                 MenuItem { text: "Move up"; enabled: row.movable&&index>0; onClicked: engine.moveQueueItem(index,index-1,modelData) }
                 MenuItem { text: "Move down"; enabled: row.movable&&index<engine.queue.length-1; onClicked: engine.moveQueueItem(index,index+1,modelData) }
                 MenuItem { text: "Remove from queue"; enabled: row.removable; onClicked: row.removeTrack() }
-                MenuItem { text: "Play"; enabled: !engine.castBusy; onClicked: engine.playIndex(index) }
+                MenuItem { text: I18n.t(engine.uiLanguage,"Play"); enabled: !engine.castBusy; onClicked: engine.playIndex(index) }
                 MenuItem { text: "Song actions"; visible: !modelData.isLiveRadio; onClicked: row.songActions() }
             }
             Item {
@@ -103,7 +104,7 @@ DeejayPage {
                 Item {
                     id: slide; width: parent.width; height: parent.height; opacity: page.dragging&&index===page.dragSource?0.30:1
                     // A leftward swipe reveals, rather than immediately deleting. Vertical flicks remain list scrolling.
-                    Artwork { id: art; x: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; width: Theme.itemSizeSmall; height: width; artworkUrl: modelData.artworkUrl || ""; networkAllowed: engine.connected }
+                    Artwork { id: art; x: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; width: Math.min(Theme.itemSizeSmall*1.15,Theme.itemSizeSmall*engine.uiDensityScale); height: width; artworkUrl: modelData.artworkUrl || ""; networkAllowed: engine.connected }
                     Label { id: trackDuration; anchors.right: parent.right; anchors.rightMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; text: Number(modelData.durationMs)>0?engine.timeLabel(Number(modelData.durationMs)):""; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale; color: Theme.secondaryColor }
                     Column { id: queueWords; anchors.left: art.right; anchors.leftMargin: Theme.paddingSmall; anchors.right: trackDuration.left; anchors.rightMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter
                         Label { width: parent.width; truncationMode: TruncationMode.Fade; text: modelData.name || "Track"; color: row.isCurrent?Theme.highlightColor:Theme.primaryColor; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }

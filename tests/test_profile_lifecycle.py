@@ -51,12 +51,12 @@ class ProfileLifecycleTests(unittest.TestCase):
         self.assertIn('!home.initialLoginShown&&home.status===PageStatus.Active&&engine.configured&&!engine.savedSession&&!engine.connected&&!engine.connecting&&!engine.linkedProfile', home)
         self.assertIn('home.initialLoginShown=true;pageStack.push(Qt.resolvedUrl("LoginPage.qml"))', home)
         profiles = (ROOT/'qml/pages/FamilyProfilesPage.qml').read_text()
-        self.assertIn('title: "Sign out"; glyph: "icon-m-redirect"; destructive: true; visible: engine.savedSession||engine.connected', profiles)
+        self.assertIn('title: I18n.t(engine.uiLanguage,"Sign out"); glyph: "icon-m-redirect"; destructive: true; visible: engine.savedSession||engine.connected', profiles)
         self.assertIn('{action:"logout"}', profiles)
         self.assertIn('Switching profile…', profiles)
         self.assertNotIn('Reopen DeejayFish', profiles)
         settings = (ROOT/'qml/pages/SettingsPage.qml').read_text()
-        self.assertIn('title: "Sign out"; glyph: "icon-m-redirect"; destructive: true; visible: engine.savedSession||engine.connected', settings)
+        self.assertIn('title: I18n.t(engine.uiLanguage,"Sign out"); glyph: "icon-m-redirect"; destructive: true; visible: engine.savedSession||engine.connected', settings)
         self.assertIn('all profiles', (ROOT/'qml/pages/ConfirmPage.qml').read_text())
 
     @unittest.skipUnless(Path('/proc/self/fd').is_dir() and shutil.which('g++'),

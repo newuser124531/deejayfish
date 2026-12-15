@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
@@ -38,9 +39,10 @@ DeejayPage {
     function play(shuffled) {
         if(entityType==="episode") {engine.playEpisode(itemData);pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"));return}
         if(!readyTracks)return
-        if(shuffled)engine.shufflePlay(music,offlineSource)
-        else if(offlineSource)engine.playOffline(music,0)
-        else engine.playList(music,0,false)
+        var playable=entityType==="playlist"?Browse.playlistPlaybackTracks(music,String(itemData.id)):music;
+        if(shuffled)engine.shufflePlay(playable,offlineSource)
+        else if(offlineSource)engine.playOffline(playable,0)
+        else engine.playList(playable,0,false)
         pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"))
     }
     function startMix() {
@@ -133,7 +135,7 @@ DeejayPage {
         MusicMenu { onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
         Column {
             id: col; width: parent.width; spacing: Theme.paddingSmall
-            PageHeader { title: "Actions" }
+            PageHeader { title: I18n.t(engine.uiLanguage,"Actions") }
             Row {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingMedium
                 Artwork { id: cover; width: Theme.itemSizeLarge*1.2; height: width; artworkUrl: page.itemData.artworkUrl || ""; placeholderIcon: page.entityType==="artist"?"icon-m-media-artists":page.entityType==="album"?"icon-m-media-albums":"icon-m-music" }

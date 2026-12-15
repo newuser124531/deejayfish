@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components/Locale.js" as I18n
 import Sailfish.WebView 1.0
 WebViewPage {
     id: page
@@ -39,7 +40,7 @@ WebViewPage {
         PageHeader { title: "Deezer sign-in" }
         Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; font.pixelSize: Theme.fontSizeExtraSmall; wrapMode: Text.Wrap; text: page.notice }
         Button { anchors.horizontalCenter: parent.horizontalCenter; text: page.waiting||page.verifying ? "Checking session" : "Finish sign-in"; visible: !page.blocked; enabled: page.bridgeReady && !page.waiting && !page.verifying && !engine.savedSession && !engine.connecting && !view.loading && page.captureOrigin(view.url); onClicked: page.startCapture() }
-        Button { anchors.horizontalCenter: parent.horizontalCenter; visible: page.blocked; text: "Retry"; onClicked: { page.blocked=false; page.notice="Sign in with your Deezer email and password."; view.load("https://account.deezer.com/en/login/") } }
+        Button { anchors.horizontalCenter: parent.horizontalCenter; visible: page.blocked; text: I18n.t(engine.uiLanguage,"Retry"); onClicked: { page.blocked=false; page.notice="Sign in with your Deezer email and password."; view.load("https://account.deezer.com/en/login/") } }
     }
     WebView {
         id: view; anchors.top: controls.bottom; anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
