@@ -23,4 +23,4 @@ Settings → Appearance → Languages selects a device-wide preference or follow
 | ko | 한국어 |
 | zh-Hans | 普通话（简体） |
 
-The catalogue translates 137 core interface strings, including new settings navigation and local privacy controls. The picker orders native language names alphabetically. Advanced dialogs, counts and service errors use the English source when not translated. Track, album and artist names are not translated. Translations require native-speaker and on-device review. Arabic and other right-to-left locales should be added after dedicated mirrored-layout testing.
+The catalogue translates 138 core interface strings, including new settings navigation and local privacy controls. The picker orders native language names alphabetically. Advanced dialogs, counts and service errors use the English source when not translated. Track, album and artist names are not translated. Translations require native-speaker and on-device review. Arabic and other right-to-left locales should be added after dedicated mirrored-layout testing.

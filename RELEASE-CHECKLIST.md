@@ -1,4 +1,4 @@
-# Release acceptance — 1.1.2
+# Release acceptance — 1.1.3
 
 - [ ] Exact source archive and checksums verified.
 - [ ] Host regression suite passed; record skips and limitations.
@@ -7,7 +7,7 @@
 - [ ] Playback, queues, offline access, automatic profile switching and sign-out smoke-tested.
 - [ ] Light/dark ambience, plain background, compact/comfortable spacing, small/large text, keyboard and album layouts checked on phone.
 - [ ] Open all saved collections from Home; check initial scroll position, cached and cold load, filtering and return position.
-- [ ] Verify consistent shelf spacing, album numbers, podcast icons, language ordering, privacy history controls and canonical links.
+- [ ] Verify all three saved shelves, consistent track typography, shelf spacing, album numbers, podcast icons, language ordering, privacy history controls and canonical links.
 - [ ] Compare idle and active-browsing device metrics; record measured latency rather than assuming improvement.
 - [ ] Screenshot gallery updated from real device captures.
 - [ ] Scoped device security audit repeated; record unresolved findings.

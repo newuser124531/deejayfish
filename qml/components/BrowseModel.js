@@ -225,17 +225,55 @@ function totalRuntime(tracks){var ms=0;for(var i=0;i<tracks.length;i++){var d=Nu
 function runtimeLabel(ms){var seconds=Math.floor(ms/1000),h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,s=seconds%60;return (h?h+" h ":"")+m+" min "+s+" sec";}
 
 // Shelf selection is local, stable for the day, and never fetches collection details.
-function homeShelf(items,recent,type,seed) {
-    var library=valid(items), byId={}, used={}, out=[], pool=[], i;
-    for(i=0;i<library.length;i++)byId["@"+String(library[i].id)]=library[i];
-    function add(item){if(!item||used["@"+String(item.id)]||out.length>=12)return false;used["@"+String(item.id)]=true;out.push(item);return true;}
-    for(i=0;i<recent.length&&out.length<4;i++){var id=type==="album"?albumID(recent[i]):String(recent[i].homePlaylistId||"");add(byId["@"+id]);}
-    var latest=library.map(function(item,index){var d=item.addedAt||0;d=typeof d==="string"?Date.parse(d):Number(d);return {item:item,index:index,date:isFinite(d)?d:0};});
-    latest.sort(function(a,b){return b.date-a.date||a.index-b.index;});
-    var added=0;for(i=0;i<latest.length&&added<4;i++)if(add(latest[i].item))added++;
-    for(i=0;i<library.length;i++)if(!used["@"+String(library[i].id)])pool.push(library[i]);
-    var state=(Number(seed)||1)>>>0;for(i=pool.length-1;i>0;i--){state=(state*1664525+1013904223)>>>0;var j=state%(i+1),v=pool[i];pool[i]=pool[j];pool[j]=v;}
-    for(i=0;i<pool.length&&out.length<12;i++)add(pool[i]);
+// Select a bounded, stable Home shelf from the verified profile library only.
+// Recent playback gets four slots, recent additions four, and the daily seeded
+// shuffle fills the remainder. Missing addition dates retain service order.
+function homeShelf(items, recent, type, seed) {
+    var library = valid(items), byId = {}, used = {}, out = [], pool = [], i;
+    for (i = 0; i < library.length; i++)
+        byId["@" + String(library[i].id)] = library[i];
+
+    function add(item) {
+        if (!item || used["@" + String(item.id)] || out.length >= 12) return false;
+        used["@" + String(item.id)] = true;
+        out.push(item);
+        return true;
+    }
+
+    for (i = 0; i < recent.length && out.length < 4; i++) {
+        var track = recent[i];
+        var id = type === "album" ? albumID(track) :
+                 type === "artist" ? artistID(track) : String(track.homePlaylistId || "");
+        add(byId["@" + id]);
+        // Include credited collaborators when a track contains their identifiers.
+        if (type === "artist" && track.artists) {
+            for (var k = 0; k < track.artists.length && out.length < 4; k++)
+                if (track.artists[k] && track.artists[k].id)
+                    add(byId["@" + String(track.artists[k].id)]);
+        }
+    }
+
+    var latest = library.map(function(item, index) {
+        var date = item.addedAt || 0;
+        date = typeof date === "string" ? Date.parse(date) : Number(date);
+        return {item: item, index: index, date: isFinite(date) ? date : 0};
+    });
+    latest.sort(function(a, b) { return b.date - a.date || a.index - b.index; });
+    var added = 0;
+    for (i = 0; i < latest.length && added < 4; i++)
+        if (add(latest[i].item)) added++;
+
+    for (i = 0; i < library.length; i++)
+        if (!used["@" + String(library[i].id)]) pool.push(library[i]);
+    // Local deterministic PRNG: no reshuffle on page navigation or redraw.
+    var state = (Number(seed) || 1) >>> 0;
+    for (i = pool.length - 1; i > 0; i--) {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        var j = state % (i + 1), value = pool[i];
+        pool[i] = pool[j];
+        pool[j] = value;
+    }
+    for (i = 0; i < pool.length && out.length < 12; i++) add(pool[i]);
     return out;
 }
 function playlistPlaybackTracks(tracks,id){

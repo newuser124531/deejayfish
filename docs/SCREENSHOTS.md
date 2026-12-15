@@ -1,20 +1,22 @@
-# Screenshot checklist
+# Device screenshot checklist
 
-Capture real DeejayFish 1.1.2 screens with the same ambience, density, text and icon sizes. Use a privacy-safe profile name; do not include sign-in screens, tokens, personal family names or sensitive notifications. PNGs should retain their native resolution.
+Capture DeejayFish 1.1.3 on the phone using a consistent ambience, Balanced spacing and Medium text and icons. Use a privacy-safe account display name and sample music; avoid credentials, private playlists, family names and notifications. Retain original PNG resolution; do not add decorative mock-up frames.
 
-| Capture | Filename | Show |
+| Screen | Filename | Content |
 | --- | --- | --- |
-| Home | `home.png` | Library, search, compact header |
-| Now playing | `now-playing.png` | Album art and transport |
-| Discover | `discover.png` | Recommendations |
+| Home, upper section | `home.png` | Search, library, downloads, podcasts and radio |
+| Home, middle section | `home-shelves.png` | Saved albums, playlists and artists |
+| Now playing | `now-playing.png` | Artwork and transport controls |
+| Discover | `discover.png` | Recommendations and section spacing |
 | Album | `album.png` | Numbered tracks and durations |
-| Search | `search.png` | Tabs and real results |
-| Queue | `queue.png` | Current track and drag handles |
-| Downloads | `downloads.png` | Top of saved library |
-| Artist | `artist.png` | Artist and releases |
+| Search | `search.png` | Tabs and results |
+| Playlist | `playlist.png` | Song and artist typography |
+| Artist | `artist.png` | Artist header, songs and releases |
+| Queue | `queue.png` | Current track and reorder handles |
+| Downloads | `downloads.png` | Category controls and saved library |
 | Album grid | `albums.png` | Artwork and titles |
-| Settings | `settings.png` | Grouped sections |
-| Appearance | `appearance.png` | Live preview and selectors |
-| Podcasts | `podcasts.png` | Supported podcast view |
+| Settings | `settings.png` | Grouped navigation |
+| Appearance | `appearance.png` | Preview and appearance choices |
+| Podcast | `podcasts.png` | Episode listing and icons |
 
-All slots are pending. Place the captures in `docs/screenshots/1.1.2/`. The first six form the README gallery; the rest illustrate the user guide. Use current device captures only.
+Save the captures in `docs/screenshots/1.1.3/`. Use Home, Now playing, Discover, Album, Search and Queue in the main README gallery; link the remaining screenshots from the user guide. The Home shelves capture may supplement the gallery. Review all images for sensitive information before committing. Do not label mock-ups or previous-release images as current screenshots.

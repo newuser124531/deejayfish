@@ -35,7 +35,7 @@ DeejayPage {
             Rectangle { x: Theme.horizontalPageMargin; width: parent.width-2*x; height: preview.height+2*Theme.paddingMedium; radius: Theme.paddingMedium; color: Theme.rgba(Theme.primaryColor,0.07)
                 Column { id: preview; x: Theme.paddingMedium; y: Theme.paddingMedium; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale
                     Label { width: parent.width; text: I18n.t(engine.uiLanguage,"Preview"); color: Theme.highlightColor; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale }
-                    LibraryTile { width: parent.width; title: I18n.t(engine.uiLanguage,"Favourite songs"); subtitle: I18n.t(engine.uiLanguage,"Your library"); glyph: "icon-m-like"; enabled: false }
+                    LibraryTile { width: parent.width; title: I18n.t(engine.uiLanguage,"Songs in library"); subtitle: I18n.t(engine.uiLanguage,"Your library"); glyph: "icon-m-like"; enabled: false }
                 }
             }
             ComboBox { label: I18n.t(engine.uiLanguage,"Background"); currentIndex: engine.uiPlainBackground; menu: ContextMenu {

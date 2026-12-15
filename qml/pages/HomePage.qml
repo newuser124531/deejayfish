@@ -7,78 +7,172 @@ import "../components/BrowseModel.js" as Browse
 DeejayPage {
     id: home
     objectName: "musicHome"
+    // Account-owned snapshots are held separately from the bounded presentation models.
     property var albums: []
-    property int albumToken: -1
-    property int playlistToken: -1
     property var playlists: []
+    property var artists: []
     property var albumShelf: []
     property var playlistShelf: []
-    property bool shelfDirty: true
-    function refreshShelves() {
-        var day=Math.floor(Date.now()/86400000);
-        var a=Browse.homeShelf(albums,engine.recent,"album",day),p=Browse.homeShelf(playlists,engine.recent,"playlist",day+31);
-        if(JSON.stringify(albumShelf)!==JSON.stringify(a))albumShelf=a;
-        if(JSON.stringify(playlistShelf)!==JSON.stringify(p))playlistShelf=p;
-        shelfDirty=false;
-    }
-    function openSaved(type,item) {pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:type,titleText:Browse.title(item),argument:String(item.id),detailItem:item})}
-    property string albumError: ""
+    property var artistShelf: []
+    property int albumToken: -1
+    property int playlistToken: -1
+    property int artistToken: -1
     property bool albumDirty: true
     property bool playlistDirty: true
+    property bool artistDirty: true
+    property bool shelfDirty: true
     property bool forceShelfRefresh: false
     property bool wasConnected: false
     property bool wasConnecting: false
     property bool initialLoginShown: false
-    function browse(k,t,a) { pageStack.push(Qt.resolvedUrl("BrowsePage.qml"), {kind:k,titleText:t,argument:a || ""}) }
-    function showPlayer() { pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml")) }
+
+    function refreshShelves() {
+        if (!engine.connected) return;
+        var day = Math.floor(Date.now() / 86400000);
+        var a = Browse.homeShelf(albums, engine.recent, "album", day);
+        var p = Browse.homeShelf(playlists, engine.recent, "playlist", day + 31);
+        var r = Browse.homeShelf(artists, engine.recent, "artist", day + 62);
+        // Compare only the 12-card outputs, not the entire library. Preserve
+        // ListView delegates and scroll position when the shelf is unchanged.
+        if (JSON.stringify(albumShelf) !== JSON.stringify(a)) albumShelf = a;
+        if (JSON.stringify(playlistShelf) !== JSON.stringify(p)) playlistShelf = p;
+        if (JSON.stringify(artistShelf) !== JSON.stringify(r)) artistShelf = r;
+        shelfDirty = false;
+    }
+    function browse(k, t, a) {
+        pageStack.push(Qt.resolvedUrl("BrowsePage.qml"), {kind:k, titleText:t, argument:a || ""});
+    }
+    function openSaved(type, item) {
+        pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),
+                       {kind:type, titleText:Browse.title(item), argument:String(item.id), detailItem:item});
+    }
+    function showPlayer() { pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml")); }
+    function actions(type, item) {
+        pageStack.push(Qt.resolvedUrl("TrackActions.qml"), {entityType:type, entity:item});
+    }
     function loadShelvesFromCache() {
-        var a=engine.cachedLibrary("profileAlbums"),p=engine.cachedLibrary("playlists");
-        if(a.cached)albums=Browse.valid(a.items);
-        if(p.cached)playlists=Browse.valid(p.items);
+        var a = engine.cachedLibrary("profileAlbums");
+        var p = engine.cachedLibrary("playlists");
+        var r = engine.cachedLibrary("profileArtists");
+        if (a.cached) albums = Browse.valid(a.items);
+        if (p.cached) playlists = Browse.valid(p.items);
+        if (r.cached) artists = Browse.valid(r.items);
         refreshShelves();
     }
-    function refreshAlbums(force) {
-        if(force){albumDirty=true;playlistDirty=true;forceShelfRefresh=true;}
-        if(engine.connected&&status===PageStatus.Active&&(albumDirty||playlistDirty))shelfTimer.restart();
+    function resetShelves() {
+        albums = []; playlists = []; artists = [];
+        albumShelf = []; playlistShelf = []; artistShelf = [];
+        albumToken = -1; playlistToken = -1; artistToken = -1;
+        albumDirty = true; playlistDirty = true; artistDirty = true;
+        shelfDirty = true;
+        forceShelfRefresh = false;
+        shelfTimer.stop();
+    }
+    function refreshLibraryShelves(force) {
+        if (force) {
+            albumDirty = true; playlistDirty = true; artistDirty = true;
+            forceShelfRefresh = true;
+        }
+        if (engine.connected && status === PageStatus.Active && (albumDirty || playlistDirty || artistDirty))
+            shelfTimer.restart();
     }
     function fetchNextShelf() {
-        if(!engine.connected||status!==PageStatus.Active||engine.busy||albumToken>=0||playlistToken>=0)return;
-        if(homeScroll.moving||homeScroll.dragging){shelfTimer.restart();return;}
-        if(albumDirty){albumDirty=false;albumToken=engine.requestLibrary("profileAlbums",forceShelfRefresh);}
-        else if(playlistDirty){playlistDirty=false;playlistToken=engine.requestLibrary("playlists",forceShelfRefresh);}
-        else forceShelfRefresh=false;
+        // Never enqueue several background library requests ahead of browsing.
+        if (!engine.connected || status !== PageStatus.Active || engine.busy ||
+                albumToken >= 0 || playlistToken >= 0 || artistToken >= 0) return;
+        if (homeScroll.moving || homeScroll.dragging) { shelfTimer.restart(); return; }
+        if (albumDirty) {
+            albumDirty = false;
+            albumToken = engine.requestLibrary("profileAlbums", forceShelfRefresh);
+        } else if (playlistDirty) {
+            playlistDirty = false;
+            playlistToken = engine.requestLibrary("playlists", forceShelfRefresh);
+        } else if (artistDirty) {
+            artistDirty = false;
+            artistToken = engine.requestLibrary("profileArtists", forceShelfRefresh);
+        } else {
+            forceShelfRefresh = false;
+        }
+    }
+    function receiveShelf(token, result) {
+        // Failed refreshes leave the previous snapshot intact. Replies after a
+        // disconnect cannot match a live token and must not repopulate Home.
+        if (token === albumToken && albumToken >= 0) {
+            albumToken = -1;
+            if (!result.error && engine.connected) albums = Browse.valid(result.items || result.albums || []);
+        } else if (token === playlistToken && playlistToken >= 0) {
+            playlistToken = -1;
+            if (!result.error && engine.connected) playlists = Browse.valid(result.items || result.playlists || []);
+        } else if (token === artistToken && artistToken >= 0) {
+            artistToken = -1;
+            if (!result.error && engine.connected) artists = Browse.valid(result.items || result.artists || []);
+        } else return;
+        if (!engine.connected) return;
+        shelfDirty = true;
+        if (status === PageStatus.Active) refreshShelves();
+        if (albumToken < 0 && playlistToken < 0 && artistToken < 0) {
+            if (!albumDirty && !playlistDirty && !artistDirty) forceShelfRefresh = false;
+            else refreshLibraryShelves();
+        }
     }
     Timer { id: shelfTimer; interval: 1600; repeat: false; onTriggered: home.fetchNextShelf() }
-    function actions(type,item) { pageStack.push(Qt.resolvedUrl("TrackActions.qml"),{entityType:type,entity:item}) }
-    Component.onCompleted: {wasConnected=engine.connected;if(engine.connected)loadShelvesFromCache();refreshAlbums();startup.start()}
-    Timer { id: startup; interval: 300; onTriggered: {
-        if(engine.savedSession&&!engine.connected){if(engine.ready&&!engine.networkAvailable()){home.browse("offline","Downloads","");}else engine.restoreSession()}
-        else if(!home.initialLoginShown&&home.status===PageStatus.Active&&engine.configured&&!engine.savedSession&&!engine.connected&&!engine.connecting&&!engine.linkedProfile){
-            home.initialLoginShown=true;pageStack.push(Qt.resolvedUrl("LoginPage.qml"))
+    Component.onCompleted: {
+        wasConnected = engine.connected;
+        if (engine.connected) loadShelvesFromCache();
+        refreshLibraryShelves();
+        startup.start();
+    }
+    Timer {
+        id: startup; interval: 300
+        onTriggered: {
+            if (engine.savedSession && !engine.connected) {
+                if (engine.ready && !engine.networkAvailable()) home.browse("offline", "Downloads", "");
+                else engine.restoreSession();
+            } else if (!home.initialLoginShown && home.status === PageStatus.Active && engine.configured &&
+                       !engine.savedSession && !engine.connected && !engine.connecting && !engine.linkedProfile) {
+                home.initialLoginShown = true;
+                pageStack.push(Qt.resolvedUrl("LoginPage.qml"));
+            }
         }
-    } }
-    onStatusChanged: if(status===PageStatus.Active){
-        if(engine.connected&&(albumDirty||playlistDirty))refreshAlbums();if(shelfDirty)refreshShelves()
-        if(!home.initialLoginShown&&!engine.savedSession&&!engine.connected&&!engine.linkedProfile&&engine.configured)startup.restart()
-    } else shelfTimer.stop()
-    Connections { target: engine
-        onAccountChanged: {var failed=home.wasConnecting&&!engine.connecting&&!engine.connected;home.wasConnecting=engine.connecting;if(failed&&engine.ready&&home.status===PageStatus.Active&&!engine.current.id)home.browse("offline","Downloads", "");if(engine.connected&&!home.wasConnected){home.wasConnected=true;home.albumDirty=true;home.playlistDirty=true;home.loadShelvesFromCache();home.refreshAlbums()}else if(!engine.connected){home.wasConnected=false;home.albums=[];home.playlists=[];home.albumShelf=[];home.playlistShelf=[];home.albumToken=-1;home.playlistToken=-1;home.albumDirty=true;home.playlistDirty=true;home.forceShelfRefresh=false;shelfTimer.stop()}}
-        onLibraryChanged: home.refreshAlbums(true)
-        onBusyChanged: if(!engine.busy)home.refreshAlbums()
-        onRecentChanged: home.shelfDirty=true
-        onResponse: {
-            if(token===home.albumToken){home.albumToken=-1;home.albumError=result.error||"";if(!home.albumError&&engine.connected)home.albums=Browse.valid(result.items||result.albums||[]);}
-            else if(token===home.playlistToken){home.playlistToken=-1;if(!result.error&&engine.connected)home.playlists=Browse.valid(result.items||result.playlists||[]);}
-            else return;
-            home.refreshShelves();if(home.albumToken<0&&home.playlistToken<0){if(!home.albumDirty&&!home.playlistDirty)home.forceShelfRefresh=false;else home.refreshAlbums();}
+    }
+    onStatusChanged: {
+        if (status === PageStatus.Active) {
+            if (engine.connected) {
+                refreshLibraryShelves();
+                if (shelfDirty) refreshShelves();
+            }
+            if (!initialLoginShown && !engine.savedSession && !engine.connected && !engine.linkedProfile && engine.configured)
+                startup.restart();
+        } else shelfTimer.stop();
+    }
+    Connections {
+        target: engine
+        onAccountChanged: {
+            var failed = home.wasConnecting && !engine.connecting && !engine.connected;
+            home.wasConnecting = engine.connecting;
+            if (failed && engine.ready && home.status === PageStatus.Active && !engine.current.id)
+                home.browse("offline", "Downloads", "");
+            if (engine.connected && !home.wasConnected) {
+                home.wasConnected = true;
+                home.resetShelves();
+                home.loadShelvesFromCache();
+                home.refreshLibraryShelves();
+            } else if (!engine.connected) {
+                home.wasConnected = false;
+                home.resetShelves();
+            }
         }
+        onLibraryChanged: home.refreshLibraryShelves(true)
+        onBusyChanged: if (!engine.busy) home.refreshLibraryShelves()
+        onRecentChanged: home.shelfDirty = true
+        onResponse: home.receiveShelf(token, result)
     }
     MiniPlayer { id: mini; anchors.bottom: parent.bottom; width: parent.width; onOpenPlayer: home.showPlayer() }
     SilicaFlickable {
         id: homeScroll
         anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(0, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall/2) : 0; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: mini.top
         contentHeight: content.height+Theme.paddingMedium; clip: true
-        MusicMenu { homePage: true; canRefresh: engine.connected || engine.savedSession; onRefreshRequested: {if(engine.connected)home.refreshAlbums(true);else engine.restoreSession()} onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
+        MusicMenu { homePage: true; canRefresh: engine.connected || engine.savedSession; onRefreshRequested: {if(engine.connected)home.refreshLibraryShelves(true);else engine.restoreSession()} onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
         Column {
             id: content; width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale*0.65
             PageHeader {
@@ -112,14 +206,14 @@ DeejayPage {
             Grid {
                 x: Theme.horizontalPageMargin; width: parent.width-2*x; columns: 2; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: engine.connected
                 Repeater { model: [
-                    {k:"favorites",t:"Favourite songs",s:"",g:"icon-m-like"},
+                    {k:"favorites",t:"Songs in library",s:"",g:"icon-m-like"},
                     {k:"profileAlbums",t:"Albums",s:"",g:"icon-m-media-albums"},
                     {k:"profileArtists",t:"Artists",s:"",g:"icon-m-media-artists"},
                     {k:"playlists",t:"Playlists",s:"",g:"icon-m-media-playlists"}]
                     LibraryTile { width: (parent.width-parent.spacing)/2; title: I18n.t(engine.uiLanguage,modelData.t); subtitle: modelData.s; glyph: modelData.g; onClicked: home.browse(modelData.k,modelData.t,"") }
                 }
             }
-            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.localDataUnlocked; title: I18n.t(engine.uiLanguage,"Downloads"); subtitle: engine.offlineCount+" saved tracks"; glyph: "icon-m-storage"; onClicked: home.browse("offline","Downloads","") }
+            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.localDataUnlocked; title: I18n.t(engine.uiLanguage,"Downloads"); glyph: "icon-m-storage"; onClicked: home.browse("offline","Downloads","") }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.downloading; text: engine.downloadStatus; wrapMode: Text.Wrap; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
             ActionRow { visible: engine.localDataUnlocked&&engine.downloadQueue.length>0; title: I18n.t(engine.uiLanguage,"Download queue"); subtitle: engine.downloadQueue.length+" remaining"; glyph: "icon-m-transfer"; onClicked: pageStack.push(Qt.resolvedUrl("DownloadQueuePage.qml")) }
             Row { x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: engine.connected
@@ -128,6 +222,7 @@ DeejayPage {
             }
             HomeShelf { topGap: Theme.paddingMedium*engine.uiDensityScale; heading: I18n.t(engine.uiLanguage,"Saved albums"); type: "album"; items: engine.connected?home.albumShelf:[]; onOpenItem: home.openSaved("album",item); onOpenActions: home.actions("album",item); onOpenAll: home.browse("profileAlbums","Albums","") }
             HomeShelf { topGap: Theme.paddingSmall/3; heading: I18n.t(engine.uiLanguage,"Saved playlists"); type: "playlist"; items: engine.connected?home.playlistShelf:[]; onOpenItem: home.openSaved("playlist",item); onOpenActions: home.actions("playlist",item); onOpenAll: home.browse("playlists","Playlists","") }
+            HomeShelf { topGap: Theme.paddingSmall/3; heading: I18n.t(engine.uiLanguage,"Saved artists"); type: "artist"; showSubtitle: false; titleLines: 2; items: engine.connected?home.artistShelf:[]; onOpenItem: home.openSaved("artist",item); onOpenActions: home.actions("artist",item); onOpenAll: home.browse("profileArtists","Artists","") }
             SectionHeading { text: I18n.t(engine.uiLanguage,"Discover"); visible: engine.connected }
             LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.connected; title: "Flow"; glyph: "icon-m-play"; featured: true; onClicked: home.browse("flow","Flow","") }
             Row { x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: engine.connected
@@ -143,8 +238,8 @@ DeejayPage {
                     Artwork { id: recentArt; x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; width: Math.min(Theme.itemSizeSmall*1.15,Theme.itemSizeSmall*engine.uiDensityScale); height: width; artworkUrl: modelData.artworkUrl || "" }
                     OverflowButton { id: recentMore; anchors.right: parent.right; anchors.rightMargin: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; onClicked: home.actions("track",modelData) }
                     Column { id: recentWords; anchors.left: recentArt.right; anchors.leftMargin: Theme.paddingMedium; anchors.right: recentMore.left; anchors.verticalCenter: parent.verticalCenter
-                        Label { width: parent.width; text: Browse.title(modelData); truncationMode: TruncationMode.Fade; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
-                        Label { width: parent.width; text: Browse.subtitle(modelData,"track"); color: Theme.secondaryColor; truncationMode: TruncationMode.Fade; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale }
+                        Label { width: parent.width; text: Browse.title(modelData); textFormat: Text.PlainText; truncationMode: TruncationMode.Fade; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
+                        Label { width: parent.width; text: Browse.subtitle(modelData,"track"); textFormat: Text.PlainText; color: Theme.secondaryColor; truncationMode: TruncationMode.Fade; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
                     }
                 }
             }

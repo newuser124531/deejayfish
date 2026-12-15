@@ -14,8 +14,16 @@ ctx.load(true);assert.deepStrictEqual(calls.at(-1),['request','favorites',true])
 ctx.load(true);ctx.receive(ctx.requestToken,{tracks:[{id:'3',name:'C'}],libraryVersion:2});assert.strictEqual(ctx.rows.length,1);assert.strictEqual(ctx.rows[0].id,'3');assert.strictEqual(rebuilds,2);
 // Cold load and successful empty collection must be distinct from a missing cache.
 snapshot={};ctx.receivedInitialResult=false;ctx.libraryFingerprint='';ctx.rows=[];ctx.load();assert.strictEqual(ctx.loading,true);ctx.receive(ctx.requestToken,{tracks:[]});assert.strictEqual(ctx.loading,false);assert.strictEqual(ctx.libraryFingerprint,'[]');
-const requests=[];let timer=0;
-const h=vm.createContext({engine:{connected:true,busy:true,requestLibrary(k,force){requests.push([k,force]);return requests.length;}},homeScroll:{moving:false,dragging:false},status:1,PageStatus:{Active:1},albumDirty:true,playlistDirty:true,forceShelfRefresh:false,albumToken:-1,playlistToken:-1,shelfTimer:{restart(){timer++;}}});
-for(const name of ['refreshAlbums','fetchNextShelf'])vm.runInContext(extract(home,name),h);
-h.fetchNextShelf();assert.strictEqual(requests.length,0);h.engine.busy=false;h.homeScroll.moving=true;h.fetchNextShelf();assert.strictEqual(requests.length,0);h.homeScroll.moving=false;h.fetchNextShelf();assert.deepStrictEqual(requests,[['profileAlbums',false]]);h.fetchNextShelf();assert.strictEqual(requests.length,1);h.albumToken=-1;h.status=2;h.fetchNextShelf();assert.strictEqual(requests.length,1);h.status=1;h.fetchNextShelf();assert.deepStrictEqual(requests,[['profileAlbums',false],['playlists',false]]);h.playlistToken=-1;h.refreshAlbums(true);assert(h.albumDirty&&h.playlistDirty&&h.forceShelfRefresh);assert.strictEqual(timer,2);
-console.log('Cached collection, refresh failure, deduplication and idle shelf scheduling fixtures passed.');
+const requests=[];let timer=0,stops=0,refreshes=0;
+const h=vm.createContext({engine:{connected:true,busy:true,requestLibrary(k,force){requests.push([k,force]);return requests.length;}},Browse:model,homeScroll:{moving:false,dragging:false},status:1,PageStatus:{Active:1},albumDirty:true,playlistDirty:true,artistDirty:true,shelfDirty:false,forceShelfRefresh:false,albumToken:-1,playlistToken:-1,artistToken:-1,albums:[],playlists:[],artists:[],albumShelf:[],playlistShelf:[],artistShelf:[],refreshShelves(){refreshes++;},shelfTimer:{restart(){timer++;},stop(){stops++;}}});
+for(const name of ['refreshLibraryShelves','fetchNextShelf','receiveShelf','resetShelves'])vm.runInContext(extract(home,name),h);
+h.fetchNextShelf();assert.strictEqual(requests.length,0);h.engine.busy=false;h.homeScroll.moving=true;h.fetchNextShelf();assert.strictEqual(requests.length,0);h.homeScroll.moving=false;
+h.fetchNextShelf();assert.deepStrictEqual(requests,[['profileAlbums',false]]);h.fetchNextShelf();assert.strictEqual(requests.length,1);
+h.status=2;h.receiveShelf(1,{items:[{id:'1'}]});assert.strictEqual(refreshes,0);h.fetchNextShelf();assert.strictEqual(requests.length,1);
+h.status=1;h.fetchNextShelf();assert.deepStrictEqual(requests,[['profileAlbums',false],['playlists',false]]);
+h.receiveShelf(2,{items:[{id:'2'}]});h.fetchNextShelf();assert.deepStrictEqual(requests,[['profileAlbums',false],['playlists',false],['profileArtists',false]]);
+h.fetchNextShelf();assert.strictEqual(requests.length,3);h.receiveShelf(3,{items:[{id:'3'}]});assert.strictEqual(h.artists[0].id,'3');
+h.refreshLibraryShelves(true);assert(h.albumDirty&&h.playlistDirty&&h.artistDirty&&h.forceShelfRefresh);
+h.artistToken=12;h.receiveShelf(12,{error:'offline'});assert.strictEqual(h.artists[0].id,'3');
+h.artistToken=13;h.engine.connected=false;h.resetShelves();h.receiveShelf(13,{items:[{id:'4'}]});assert.strictEqual(h.artists.length,0);assert.strictEqual(h.artistShelf.length,0);assert.strictEqual(stops,1);assert(timer>=2);
+console.log('Cached collection, refresh failure, deduplication and three-shelf idle scheduling fixtures passed.');

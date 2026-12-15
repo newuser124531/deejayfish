@@ -31,11 +31,12 @@ class DeejayRelease(unittest.TestCase):
         self.assertIn('LanguagePage.qml',page)
     def test_placeholder_gallery_and_privacy(self):
         readme=(ROOT/'README.md').read_text()
-        self.assertEqual(readme.count('Screenshot pending'),6)
+        self.assertNotIn('Screenshot pending',readme)
+        self.assertIn('docs/SCREENSHOTS.md',readme)
         self.assertIn('cannot be exported through the application',readme)
         self.assertIn('not affiliated with, endorsed by or authorised by Deezer',readme)
         self.assertTrue((ROOT/'docs/DEPENDENCIES.md').is_file())
-        self.assertFalse(list((ROOT/'docs/screenshots/1.1.2').glob('*.png')))
+        self.assertFalse(list((ROOT/'docs/screenshots/1.1.3').glob('*.png')))
     def test_preinstall_refuses_running_clients(self):
         spec=(ROOT/'rpm/harbour-deejayfish.spec').read_text()
         pre=spec.split('%pre\n',1)[1].split('%prep',1)[0].replace('/proc/[0-9]*/exe','"$1"/[0-9]*/exe')

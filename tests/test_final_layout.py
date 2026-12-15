@@ -13,7 +13,7 @@ class FinalLayout(unittest.TestCase):
         self.assertIn('localFilterTimer.restart()',s)
     def test_common_shelf_spacing(self):
         h=(ROOT/'qml/pages/HomePage.qml').read_text();d=(ROOT/'qml/pages/DiscoverPage.qml').read_text();s=(ROOT/'qml/components/HomeShelf.qml').read_text()
-        self.assertEqual(h.count('HomeShelf {'),2)
+        self.assertEqual(h.count('HomeShelf {'),3)
         self.assertIn('topGap: Theme.paddingSmall/3; heading:',h)
         self.assertGreaterEqual(d.count('HomeShelf {'),2)
         self.assertIn('SectionHeading {text:"Explore by genre"',d)

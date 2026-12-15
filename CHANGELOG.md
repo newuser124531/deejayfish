@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3
+
+- Add saved artists to Home with the shared shelf selection and idle refresh scheduler.
+- Rename the saved-song collection to Songs in library and remove the Downloads count from Home.
+- Use consistent song-title and artist-metadata sizes across collections, Search and Home history.
+- Consolidate repository documentation, document interface conventions, and retain matching historical source archives in Git releases.
+
 ## 1.1.2
 
 - Stable collection headers and debounced local filtering; consistent section spacing across Home and Discover.

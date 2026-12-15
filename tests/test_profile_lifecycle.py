@@ -47,7 +47,7 @@ class ProfileLifecycleTests(unittest.TestCase):
         self.assertIn('if(!readPrivateFile(sessionPath(),secret,4096))return false;', s)
 
     def test_login_landing_and_profile_signout_ui(self):
-        home = (ROOT/'qml/pages/HomePage.qml').read_text()
+        home = "".join((ROOT/'qml/pages/HomePage.qml').read_text().split())
         self.assertIn('!home.initialLoginShown&&home.status===PageStatus.Active&&engine.configured&&!engine.savedSession&&!engine.connected&&!engine.connecting&&!engine.linkedProfile', home)
         self.assertIn('home.initialLoginShown=true;pageStack.push(Qt.resolvedUrl("LoginPage.qml"))', home)
         profiles = (ROOT/'qml/pages/FamilyProfilesPage.qml').read_text()
