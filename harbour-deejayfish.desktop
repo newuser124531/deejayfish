@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DeejayFish
+Icon=harbour-deejayfish
+Exec=harbour-deejayfish
+X-Nemo-Application-Type=silica-qt5
+
+[X-Sailjail]
+OrganizationName=org.opendeezer.sailfish
+ApplicationName=OpenDeezer
+Permissions=Audio;Internet;WebView

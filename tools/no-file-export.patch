@@ -1,0 +1,125 @@
+--- a/corelib/deezercore.go
++++ b/corelib/deezercore.go
+@@ -17,7 +17,6 @@
+ import "C"
+ 
+ import (
+-	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -641,101 +640,8 @@
+ 	}
+ }
+ 
+-// ---- downloads (premium-only, full track to disk) ----
+-
+-// DZDownloadTrack downloads trackID to a file in destDir and returns JSON
+-// {"path":"..."} on success or {"error":"..."} on failure. Pass "" for destDir
+-// to use the shared default folder (DZDownloadDir). The filename is derived from
+-// the track title/artist and the resolved format's extension. Blocking — GUIs
+-// should call it off the UI thread (as they already do for DZPlay). The result
+-// string must be released with DZFree. Downloads are premium-only; a free
+-// account gets {"error":"downloads require a paid Deezer plan"}.
+-//
+-//export DZDownloadTrack
+-func DZDownloadTrack(trackID, destDir *C.char) *C.char {
+-	c := curClient()
+-	if c == nil {
+-		return jsonStr(nil, errNotReady)
+-	}
+-	dir := C.GoString(destDir)
+-	if dir == "" {
+-		dir = config.LoadDownloadDir()
+-	}
+-	path, err := c.SaveTrack(context.Background(), C.GoString(trackID), dir)
+-	if err != nil {
+-		return jsonStr(nil, err)
+-	}
+-	return jsonStr(map[string]string{"path": path}, nil)
+-}
+-
+-// batchSummary is the shared JSON summary for the batch downloaders:
+-// {"saved":N,"failed":N,"dir":"...","error":""}. error is "" on full success
+-// and carries the batch error message (ErrPartialDownload's counts, a premium
+-// gate, a cancellation, ...) otherwise.
+-func batchSummary(saved []string, failed int, dir string, err error) map[string]any {
+-	msg := ""
+-	if err != nil {
+-		msg = err.Error()
+-	}
+-	return map[string]any{"saved": len(saved), "failed": failed, "dir": dir, "error": msg}
+-}
+-
+-// DZDownloadAlbum downloads every track of albumID to the shared download folder
+-// (DZDownloadDir) and returns the batch summary
+-// {"saved":N,"failed":N,"dir":"...","error":""}. Blocking and premium-only, the
+-// same gate + folder DZDownloadTrack uses (GUIs already call the single-track
+-// download off the UI thread). On a partial download the per-track failures are
+-// counted in "failed" and "error" carries the batch message; a free account
+-// yields saved:0,failed:0 with the premium error. Release with DZFree.
+-//
+-//export DZDownloadAlbum
+-func DZDownloadAlbum(id *C.char) *C.char {
+-	c := curClient()
+-	if c == nil {
+-		return jsonStr(nil, errNotReady)
+-	}
+-	dir := config.LoadDownloadDir()
+-	var failed int
+-	opts := deezer.DownloadOptions{Progress: func(p deezer.DownloadProgress) {
+-		if p.Err != nil {
+-			failed++
+-		}
+-	}}
+-	saved, err := c.SaveAlbum(context.Background(), C.GoString(id), dir, opts)
+-	return jsonStr(batchSummary(saved, failed, dir, err), nil)
+-}
+-
+-// DZDownloadPlaylist downloads every track of playlistID to the shared download
+-// folder and returns the same batch summary as DZDownloadAlbum.
+-//
+-//export DZDownloadPlaylist
+-func DZDownloadPlaylist(id *C.char) *C.char {
+-	c := curClient()
+-	if c == nil {
+-		return jsonStr(nil, errNotReady)
+-	}
+-	dir := config.LoadDownloadDir()
+-	var failed int
+-	opts := deezer.DownloadOptions{Progress: func(p deezer.DownloadProgress) {
+-		if p.Err != nil {
+-			failed++
+-		}
+-	}}
+-	saved, err := c.SavePlaylist(context.Background(), C.GoString(id), dir, opts)
+-	return jsonStr(batchSummary(saved, failed, dir, err), nil)
+-}
+-
+-// DZDownloadDir returns the current download folder (env/config/default). The
+-// result must be released with DZFree.
+-//
+-//export DZDownloadDir
+-func DZDownloadDir() *C.char { return C.CString(config.LoadDownloadDir()) }
+-
+-// DZSetDownloadDir persists the download folder ("" resets to the default) and
+-// returns 1 on success, 0 on failure.
+-//
+-//export DZSetDownloadDir
+-func DZSetDownloadDir(path *C.char) C.int { return ok(config.SaveDownloadDir(C.GoString(path))) }
++// Remove the upstream decoded-file download and destination
++// APIs. The Sailfish frontend uses the private encrypted offline cache only.
+ 
+ // DZMediaCacheMB returns the on-disk raw-stream cache budget in megabytes
+ // (media.json; 0 = cache disabled, the default).
+@@ -1534,8 +1440,8 @@
+ // audio layer plays straight from cache). Returns {"status":...,"key":...} on
+ // success ("downloaded" when freshly fetched, "cached" when already present) or
+ // {"error":...}. Full encrypted tracks only — previews, podcast episodes and
+-// plain streams are never cached (use DZDownloadTrack for a decoded file on
+-// disk). Requires the media cache enabled (media.json mediaCacheMB>0). Blocking:
++// plain streams are never cached. Requires the media cache enabled
++// (media.json mediaCacheMB>0). Blocking:
+ // call it off the UI thread. Release the result with DZFree.
+ //
+ //export DZDownloadForOffline

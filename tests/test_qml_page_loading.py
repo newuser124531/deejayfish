@@ -1,0 +1,25 @@
+"""Guard the signal-handler syntax that broke shared library/search navigation in 0.5.0.
+
+These are source regressions, not a substitute for loading the pages in Sailfish.
+"""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class BrowsePageSyntaxTests(unittest.TestCase):
+    def test_both_collection_filters_use_explicit_signal_blocks(self):
+        source = (ROOT / 'qml/pages/BrowsePage.qml').read_text()
+        for view in ('albumGridView', 'list'):
+            with self.subTest(view=view):
+                pattern = (r'onTextChanged:\s*\{\s*if\s*\(' + view +
+                           r'\.visible && page\.localFilter!==text\)\s*\{\s*var editing=activeFocus;\s*page\.localFilter\s*=\s*text\s*'
+                           r'page\.rebuild\(\)\s*if\(editing&&!activeFocus&&page\.status===PageStatus\.Active\)forceActiveFocus\(\);\s*\}\s*\}\s*EnterKey\.onClicked:\s*\{')
+                self.assertRegex(source, pattern)
+
+    def test_no_original_unbraced_conditional_handler_with_trailing_separator(self):
+        for path in (ROOT / 'qml').rglob('*.qml'):
+            with self.subTest(path=path.name):
+                self.assertNotRegex(path.read_text(), r'onTextChanged:\s*if\([^\n]*\}\s*;\s*EnterKey\.onClicked:')

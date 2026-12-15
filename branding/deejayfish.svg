@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 1254 1254">
+  <title>DeejayFish</title>
+  <desc>A white vinyl-record fish on a violet-to-indigo Sailfish-style icon tile.</desc>
+  <defs>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="145" y1="80" x2="1170" y2="1185">
+      <stop offset="0" stop-color="#DF3BFA"/>
+      <stop offset="0.32" stop-color="#9020DA"/>
+      <stop offset="0.62" stop-color="#510EAF"/>
+      <stop offset="1" stop-color="#28149E"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#tile)" d="M 535,39 H 1217 V 712 C 1217,988 993,1215 713,1215 H 29 V 541 C 29,264 255,39 535,39 Z"/>
+  <path fill="#F7F5FC" fill-rule="evenodd" d="
+    M 558,302
+    C 736,302 872,430 894,594
+    C 939,527 1008,488 1078,488
+    C 1069,564 1037,622 989,666
+    C 1037,709 1062,769 1067,833
+    C 1002,835 938,800 888,728
+    C 851,880 727,994 558,994
+    C 372,994 222,839 222,648
+    C 222,457 372,302 558,302 Z
+    M 708,659
+    A 135,137 0 1,0 438,659
+    A 135,137 0 1,0 708,659 Z
+    M 294,638
+    C 316,492 444,382 580,376
+    C 594,374 608,385 610,398
+    C 611,411 601,422 587,423
+    C 466,426 361,522 341,644
+    C 339,658 328,667 315,667
+    C 301,666 291,653 294,638 Z"/>
+  <circle cx="574" cy="659" r="36" fill="#F7F5FC"/>
+</svg>

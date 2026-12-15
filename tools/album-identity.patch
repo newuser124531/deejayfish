@@ -1,0 +1,66 @@
+--- a/internal/deezer/client.go
++++ b/internal/deezer/client.go
+@@ -568,8 +568,9 @@
+ 	ReleaseDate string     `json:"release_date"`
+ 	Artist      restArtist `json:"artist"`
+ 	Album       struct {
+-		Title       string `json:"title"`
+-		CoverMedium string `json:"cover_medium"`
++		ID          json.Number `json:"id"`
++		Title       string      `json:"title"`
++		CoverMedium string      `json:"cover_medium"`
+ 	} `json:"album"`
+ }
+ 
+@@ -581,6 +582,7 @@
+ 		Name:        r.Title,
+ 		DurationMS:  durSec * 1000,
+ 		Artists:     []Artist{{ID: r.Artist.ID.String(), Name: r.Artist.Name}},
++		AlbumID:     r.Album.ID.String(),
+ 		AlbumName:   r.Album.Title,
+ 		ArtworkURL:  r.Album.CoverMedium,
+ 		Explicit:    r.ExplicitLyric,
+@@ -613,6 +615,7 @@
+ 	Duration   json.Number `json:"DURATION"`
+ 	ArtID      json.Number `json:"ART_ID"`
+ 	ArtName    string      `json:"ART_NAME"`
++	AlbID      json.Number `json:"ALB_ID"`
+ 	AlbTitle   string      `json:"ALB_TITLE"`
+ 	AlbPicture string      `json:"ALB_PICTURE"`
+ 	Explicit   json.Number `json:"EXPLICIT_LYRICS"` // "0"/"1" (or absent)
+@@ -626,6 +629,7 @@
+ 		Name:       g.SngTitle,
+ 		DurationMS: durSec * 1000,
+ 		Artists:    []Artist{{ID: g.ArtID.String(), Name: g.ArtName}},
++		AlbumID:    g.AlbID.String(),
+ 		AlbumName:  g.AlbTitle,
+ 		ArtworkURL: gwCover(g.AlbPicture),
+ 		Explicit:   exp != 0,
+--- a/internal/deezer/models.go
++++ b/internal/deezer/models.go
+@@ -14,6 +14,7 @@
+ 	Name       string
+ 	DurationMS int64
+ 	Artists    []Artist
++	AlbumID    string // Sailfish: preserve album identity in saved track metadata
+ 	AlbumName  string
+ 	ArtworkURL string
+ 	Explicit   bool // explicit lyrics/content (show an "E" badge)
+--- a/internal/bridge/dto.go
++++ b/internal/bridge/dto.go
+@@ -19,6 +19,7 @@
+ 	Artists    []Artist `json:"artists"`
+ 	ArtistLine string   `json:"artistLine"`
+ 	ArtistID   string   `json:"artistId,omitempty"`
++	AlbumID    string   `json:"albumId,omitempty"`
+ 	AlbumName  string   `json:"albumName"`
+ 	ArtworkURL string   `json:"artworkUrl"`
+ 	Explicit   bool     `json:"explicit"`
+@@ -98,6 +99,7 @@
+ 		Artists:    FromArtists(track.Artists),
+ 		ArtistLine: track.ArtistLine(),
+ 		ArtistID:   artistID,
++		AlbumID:    track.AlbumID,
+ 		AlbumName:  track.AlbumName,
+ 		ArtworkURL: track.ArtworkURL,
+ 		Explicit:   track.Explicit,

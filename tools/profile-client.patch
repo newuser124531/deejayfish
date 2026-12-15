@@ -1,0 +1,128 @@
+--- a/internal/deezer/client.go
++++ b/internal/deezer/client.go
+@@ -147,8 +147,11 @@
+ 
+ // Client holds an authenticated Deezer session.
+ type Client struct {
+-	arl             string // immutable after New
+-	quality         int32  // 0=MP3_128, 1=MP3_320, 2=FLAC (lossless) — set atomically
++	sfProfile       string     // immutable, Sailfish linked account context
++	sfCookie        string     // guarded by mu
++	sfLoginMu       sync.Mutex // serialises linked login and renewal
++	arl             string     // immutable after New
++	quality         int32      // 0=MP3_128, 1=MP3_320, 2=FLAC (lossless) — set atomically
+ 	http            *http.Client
+ 	restURLOverride string // override for testing REST API base URL
+ 
+@@ -274,13 +277,33 @@
+ }
+ 
+ // Login authenticates and fetches api_token + license_token + sid + user id.
+-func (c *Client) Login() error {
++func (c *Client) Login() (loginErr error) {
++	var linkedHeader string
++	if c.sfProfile != "" {
++		c.sfLoginMu.Lock()
++		defer c.sfLoginMu.Unlock()
++		defer func() {
++			if loginErr != nil {
++				c.sfInvalidateProfile()
++			}
++		}()
++		ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
++		defer cancel()
++		linkedHeader, loginErr = sfLinkedGatewayHeader(ctx, c.http.Transport, c.arl, c.sfProfile)
++		if loginErr != nil {
++			return loginErr
++		}
++	}
+ 	u := gwURL + "?method=deezer.getUserData&input=3&api_version=1.0&api_token="
+ 	req, err := http.NewRequest(http.MethodPost, u, strings.NewReader("{}"))
+ 	if err != nil {
+ 		return err
+ 	}
+-	req.Header.Set("Cookie", "arl="+c.arl)
++	if c.sfProfile != "" {
++		req.Header.Set("Cookie", linkedHeader)
++	} else {
++		req.Header.Set("Cookie", "arl="+c.arl)
++	}
+ 	req.Header.Set("Content-Type", "application/json")
+ 	req.Header.Set("User-Agent", userAgent)
+ 
+@@ -333,6 +356,15 @@
+ 	}
+ 	apiToken := parsed.Results.CheckForm
+ 	userID := parsed.Results.User.UserID.String()
++	if c.sfProfile != "" {
++		if resp.StatusCode != http.StatusOK || userID != c.sfProfile {
++			return sfProfileMismatch
++		}
++		linkedHeader = sfReplaceSID(linkedHeader, sid)
++		if linkedHeader == "" {
++			return sfProfileMismatch
++		}
++	}
+ 	licenseToken := parsed.Results.User.Options.LicenseToken
+ 	if apiToken == "" || userID == "" || userID == "0" {
+ 		// A blank checkForm / user 0 is exactly what Deezer returns for an
+@@ -364,6 +396,7 @@
+ 	// Commit all session fields atomically so concurrent readers never observe a
+ 	// half-updated session (and concurrent re-logins don't tear each other's writes).
+ 	c.mu.Lock()
++	c.sfCookie = linkedHeader
+ 	c.sid = sid
+ 	c.apiToken = apiToken
+ 	c.userID = userID
+@@ -395,7 +428,7 @@
+ 
+ // gwRaw performs one gw-light call and returns the raw response body.
+ func (c *Client) gwRaw(method, jsonBody string) ([]byte, error) {
+-	apiToken := c.apiTok()
++	apiToken, cookie := c.sfGatewayCredentials()
+ 	if apiToken == "" {
+ 		return nil, fmt.Errorf("not logged in")
+ 	}
+@@ -404,7 +437,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	req.Header.Set("Cookie", c.cookie())
++	req.Header.Set("Cookie", cookie)
+ 	req.Header.Set("Content-Type", "application/json")
+ 	req.Header.Set("User-Agent", userAgent)
+ 	resp, err := c.http.Do(req)
+@@ -965,6 +998,9 @@
+ 	b, err := c.gw("song.getData", fmt.Sprintf(`{"sng_id":%s}`, jsonEsc(trackID)))
+ 	if err != nil {
+ 		return "", 0, err
++	}
++	if c.sfProfile != "" && !sfNonExplicitGatewayTrack(b) {
++		return "", 0, ErrNoFullMedia
+ 	}
+ 	var r struct {
+ 		Results struct {
+@@ -1188,6 +1224,12 @@
+ 			return nil, mErr
+ 		}
+ 		err = mErr // entitlement rejection: allow preview fallback below
++	}
++	if c.sfProfile != "" {
++		if err != nil {
++			return nil, err
++		}
++		return nil, ErrNoFullMedia
+ 	}
+ 	// Fallback: the public 30-second preview (unencrypted). Encrypted == false
+ 	// so the player and downloader stream it straight through, no Blowfish.
+--- a/corelib/deezercore.go
++++ b/corelib/deezercore.go
+@@ -183,7 +183,7 @@
+ 
+ 	// Login is a network round-trip (up to 30s): do it WITHOUT holding mu, so it
+ 	// can't block every other engine call meanwhile.
+-	c := deezer.New(C.GoString(arl))
++	c := deezer.NewSailfish(C.GoString(arl))
+ 	if err := c.Login(); err != nil {
+ 		atomic.StoreInt32(&lastLoginKind, loginKind(err))
+ 		odlog.Warn("login failed: %v", err)

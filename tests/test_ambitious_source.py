@@ -1,0 +1,32 @@
+"""Static integration contracts. Go transport tests cover packet and HTTP behaviour."""
+from pathlib import Path
+import unittest
+ROOT=Path(__file__).resolve().parents[1]
+class AmbitiousContracts(unittest.TestCase):
+ def test_download_pause_retains_head_and_uses_own_client(self):
+  cpp=(ROOT/'src/engine.cpp').read_text();go=(ROOT/'engine-extension/download_control.go').read_text()
+  self.assertIn('pendingDownloads_[row].toMap()',cpp)
+  self.assertIn('const int row=downloadRow(pendingDownloads_,id)',cpp)
+  self.assertIn('next.removeAt(row)',cpp)
+  self.assertIn('download-queue.json',cpp)
+  self.assertIn('SFInterruptDownload()',cpp)
+  self.assertIn('c.SetQuality(int(quality))',go)
+  self.assertIn('mc.TeeReader(key, exact)',go)
+  self.assertNotIn('DownloadTrackContext',go)
+ def test_cast_requires_consent_and_no_cache(self):
+  g=(ROOT/'engine-extension/cast_control.go').read_text();c=(ROOT/'engine-extension/sfcast/cast.go').read_text();ui=(ROOT/'qml/pages/CastPage.qml').read_text()
+  for v in ('VerifyConnection','ConstantTimeCompare','peer.Equal','rand.Read','net.JoinHostPort(local.String(), "0")','RevokeMedia','ReadHeaderTimeout'):
+   self.assertIn(v,c)
+  for v in ('!c.Account().Premium','plan.Preview','sfdownload.SafeURL','s.Load(data.Bytes()'):
+   self.assertIn(v,g)
+  self.assertNotIn('curMediaCache',g)
+  self.assertIn('consent.checked',ui)
+  self.assertIn('castEnabled",false', (ROOT/'src/engine.cpp').read_text())
+ def test_journal_never_auto_replays_uncertain_changes(self):
+  s=(ROOT/'src/engine.cpp').read_text();self.assertIn('p.value("uncertain").toBool()',s);self.assertLess(s.index('marked["uncertain"]=true'),s.index('mutateLibrary(p,[this,p]'));self.assertIn('pending-changes.json',s)
+ def test_larger_playlist_bounded(self):
+  s=(ROOT/'engine-extension/next_features.go').read_text();self.assertIn('sfPlaylistLimit = 1000',s);self.assertIn('hasNextPage endCursor',s);self.assertIn('cursors[cursor]',s)
+ def test_limited_permissions(self):
+  self.assertIn('Permissions=Audio;Internet;WebView\n',(ROOT/'harbour-deejayfish.desktop').read_text())
+ def test_collection_size_is_deduplicated(self):
+  self.assertIn('!keys.contains(k)',(ROOT/'src/engine.cpp').read_text().split('QString Engine::collectionStorage',1)[1])

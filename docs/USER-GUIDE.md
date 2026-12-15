@@ -1,0 +1,36 @@
+# User guide
+
+## Listening
+
+Home opens your library, Flow and discovery. Search music by song, artist, album or playlist; live radio and podcasts have their own views. Tap a track to play in the displayed order or use Shuffle. Album tracks follow the original sequence where known. The mini-player opens Now Playing, where transport, queue, lyrics, favourites, playlist and link-sharing actions are available. Content availability depends on the service and subscription.
+
+## Library and queues
+
+Use the three-dot menu for song actions and long press for queue or selection actions. Drag a waiting queue row across the current track with shuffle off; playback stays on the current occurrence. The current track itself cannot be dragged. Sort collections by date or name and choose album grid or list. Playlist order changes require a complete, current list.
+
+## Offline listening
+
+Choose an album, playlist or track's download action. Additional requests join the persistent queue. Transfers are sequential; duplicate track IDs are merged and failures are skipped until manually retried. In Downloads, browse albums, artists, songs and playlists, or open Download queue to pause, resume, reorder or cancel pending tracks. There is no complete-album filter or background album scan. Cached original album sequences are reused; unknown offline positions are shown as a dash. Interrupted transfers restart at the beginning of the song. Storage estimates are approximate.
+
+The main profile can listen offline for up to 30 days after successful paid-account verification; linked profiles require online verification at startup. Sign-out retains the library but locks offline access until the same account is verified. Downloads are service-encrypted, not exportable through the app; Share link copies a Deezer URL. See [privacy](../PRIVACY.md).
+
+## Profiles and sign-in
+
+Sign in through the private browser and finish sign-in after completing the official Deezer login. Switch between the main and authorised linked profiles from Home or Settings → Profiles → Switch profile. The app automatically replaces its process, preserving independent profile data. A brief transition is normal; if relaunch fails, reopen the launcher. Independent Family accounts are not listed. Linked profiles block explicit/unknown music and do not support podcast or radio playback; this is not a complete parental-control system.
+
+Sign out from Profiles; it removes the shared credential, stops playback and returns to sign-in. Saved music, queues, preferences and pending changes remain locked on the device. Verify the same account online to regain access. Never share session credentials.
+
+## Settings
+
+| Section | Preferences |
+| --- | --- |
+| Appearance | Ambience or Plain, Purple accent, Album grid, Text size, Spacing, Icon size and live preview. |
+| Playback | Streaming quality, gapless playback, sleep timer, track preloading and Wi-Fi buffering. |
+| Downloads | Download quality, Wi-Fi only, playlist updates, cache capacity, queue and storage. |
+| Profiles | Sign-in, linked profiles and sign-out. |
+| Casting | Optional Chromecast or DLNA; verified online playback only. |
+| About | Version, licences, service disclaimer and system media status. |
+
+Appearance settings change the app's presentation, not the system. Native dialogs and controls retain their system sizing. Cache capacity changes take effect after restart. Cast is experimental and may serve a transient decoded stream to the selected receiver; disconnected cache-based casting is not supported.
+
+For known restrictions and testing status, see [Compatibility](COMPATIBILITY.md).

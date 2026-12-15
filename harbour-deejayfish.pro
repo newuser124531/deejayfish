@@ -1,0 +1,25 @@
+TEMPLATE = app
+TARGET = harbour-deejayfish
+QT += core gui qml quick multimedia dbus concurrent network
+CONFIG += c++11 link_pkgconfig
+PKGCONFIG += sailfishapp qt5embedwidget
+INCLUDEPATH += /usr/include/sailfishapp
+SOURCES += src/main.cpp src/player.cpp src/engine.cpp
+HEADERS += src/player.h src/engine.h src/mpris.h src/downloadfailure.h src/queuemove.h src/relaunch.h
+INCLUDEPATH += $$PWD/build/core
+LIBS += $$PWD/build/core/libdeezercore.a -lasound -lpthread -ldl -lm
+target.path = /usr/bin
+qml.files = qml
+qml.path = /usr/share/$$TARGET
+audio.files = audio/diagnostic.wav
+audio.path = /usr/share/$$TARGET/audio
+desktop.files = harbour-deejayfish.desktop
+desktop.path = /usr/share/applications
+INSTALLS += target qml audio desktop
+ICON_SIZES = 86 108 128 172
+for(size, ICON_SIZES) {
+    item = icon$${size}
+    eval($${item}.files = icons/$${size}x$${size}/harbour-deejayfish.png)
+    eval($${item}.path = /usr/share/icons/hicolor/$${size}x$${size}/apps)
+    INSTALLS += $$item
+}

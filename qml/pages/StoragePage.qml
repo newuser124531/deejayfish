@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+import "../components"
+import "../components/BrowseModel.js" as Browse
+DeejayPage {
+    property var collections: Browse.offlineCollections(engine.offline)
+    SilicaFlickable {
+        anchors.fill:parent
+        anchors.topMargin:Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0
+        contentHeight:col.height+Theme.paddingLarge;clip:true
+        MusicMenu {onRefreshRequested:engine.refreshOffline();onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
+        Column {id:col;width:parent.width;spacing:Theme.paddingMedium
+            PageHeader {title:"Download storage"}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:engine.storageSummary}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:"Audio bytes retained per collection. A track in more than one collection is counted in each; the totals are not additive. Artwork and database overhead are excluded."}
+            SectionHeader {text:"Albums"}
+            Repeater {model:collections.albums;LibraryTile {x:Theme.horizontalPageMargin;width:col.width-2*x;title:Browse.title(modelData);subtitle:engine.collectionStorage(modelData.trackIds)+" · "+modelData.trackCount+" songs";glyph:"icon-m-media-albums";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"offlineCollection",titleText:Browse.title(modelData),argument:String(modelData.id),detailItem:modelData})}}
+            SectionHeader {text:"Playlists"}
+            Repeater {model:collections.playlists;LibraryTile {x:Theme.horizontalPageMargin;width:col.width-2*x;title:Browse.title(modelData);subtitle:engine.collectionStorage(modelData.trackIds)+" · "+modelData.trackCount+" songs";glyph:"icon-m-media-playlists";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"offlineCollection",titleText:Browse.title(modelData),argument:String(modelData.id),detailItem:modelData})}}
+        }
+        VerticalScrollDecorator {}
+    }
+}

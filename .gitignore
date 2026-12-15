@@ -1,0 +1,21 @@
+/RPMS/
+/build/
+/release-output/
+__pycache__/
+*.pyc
+.DS_Store
+*.rpm
+*.log
+
+# Local credentials and publication artefacts
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*.zip
+/release-output-*/
+/curated-*/
+/local-private/

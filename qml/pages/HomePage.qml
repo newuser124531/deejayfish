@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+import "../components"
+import "../components/BrowseModel.js" as Browse
+DeejayPage {
+    id: home
+    objectName: "musicHome"
+    property var albums: []
+    property int albumToken: -1
+    property string albumError: ""
+    property bool albumDirty: true
+    property bool wasConnected: false
+    property bool wasConnecting: false
+    property bool initialLoginShown: false
+    function browse(k,t,a) { pageStack.push(Qt.resolvedUrl("BrowsePage.qml"), {kind:k,titleText:t,argument:a || ""}) }
+    function showPlayer() { pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml")) }
+    function refreshAlbums() { if(engine.connected&&albumToken<0) { albumError="";albumDirty=false;albumToken=engine.request("profileAlbums","") } }
+    function actions(type,item) { pageStack.push(Qt.resolvedUrl("TrackActions.qml"),{entityType:type,entity:item}) }
+    Component.onCompleted: {wasConnected=engine.connected;refreshAlbums();startup.start()}
+    Timer { id: startup; interval: 300; onTriggered: {
+        if(engine.savedSession&&!engine.connected){if(engine.ready&&!engine.networkAvailable()){home.browse("offline","Downloads","");}else engine.restoreSession()}
+        else if(!home.initialLoginShown&&home.status===PageStatus.Active&&engine.configured&&!engine.savedSession&&!engine.connected&&!engine.connecting&&!engine.linkedProfile){
+            home.initialLoginShown=true;pageStack.push(Qt.resolvedUrl("LoginPage.qml"))
+        }
+    } }
+    onStatusChanged: if(status===PageStatus.Active){
+        if(engine.connected&&albumDirty)refreshAlbums()
+        if(!home.initialLoginShown&&!engine.savedSession&&!engine.connected&&!engine.linkedProfile&&engine.configured)startup.restart()
+    }
+    Connections { target: engine
+        onAccountChanged: {var failed=home.wasConnecting&&!engine.connecting&&!engine.connected;home.wasConnecting=engine.connecting;if(failed&&engine.ready&&home.status===PageStatus.Active&&!engine.current.id)home.browse("offline","Downloads", "");if(engine.connected&&!home.wasConnected){home.wasConnected=true;home.albumDirty=true;home.refreshAlbums()}else if(!engine.connected){home.wasConnected=false;home.albums=[];home.albumDirty=true}}
+        onLibraryChanged: {home.albumDirty=true;if(home.status===PageStatus.Active)home.refreshAlbums()}
+        onResponse: if(token===home.albumToken) {home.albumToken=-1;home.albumError=result.error || "";if(!home.albumError)home.albums=Browse.valid(result.items || result.albums || []);if(home.albumDirty&&home.status===PageStatus.Active)home.refreshAlbums()}
+    }
+    MiniPlayer { id: mini; anchors.bottom: parent.bottom; width: parent.width; onOpenPlayer: home.showPlayer() }
+    SilicaFlickable {
+        anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: mini.top
+        contentHeight: content.height+Theme.paddingLarge; clip: true
+        MusicMenu { homePage: true; canRefresh: engine.connected || engine.savedSession; onRefreshRequested: {if(engine.connected)home.refreshAlbums();else engine.restoreSession()} onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
+        Column {
+            id: content; width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale
+            PageHeader {
+                title: "Music"
+                // Reuse the subtitle rather than reserving a second full row.
+                description: engine.connected ? (String(engine.account.name || "Account").replace(/[<>&]/g, "") + " · Profiles  ›") : (engine.linkedProfile ? "Linked profile · Profiles  ›" : "DeejayFish")
+                MouseArea {
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                    height: Math.min(parent.height, Theme.itemSizeSmall)
+                    enabled: engine.connected||engine.linkedProfile
+                    onClicked: pageStack.push(Qt.resolvedUrl("FamilyProfilesPage.qml"))
+                }
+            }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; color: Theme.secondaryColor; visible: !engine.connected && engine.message.length>0; text: engine.message }
+            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: engine.connecting; visible: running; size: BusyIndicatorSize.Medium }
+            Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !engine.connected && (!engine.linkedProfile||engine.savedSession); text: engine.savedSession?"Connect to Deezer":"Sign in to Deezer"; enabled: engine.configured&&!engine.connecting; onClicked: { if(engine.savedSession) engine.restoreSession(); else pageStack.push(Qt.resolvedUrl("LoginPage.qml")) } }
+            BackgroundItem {
+                id: searchTile; x: Theme.horizontalPageMargin; width: parent.width-2*x; height: Math.max(Theme.itemSizeSmall,Theme.itemSizeMedium*0.86*engine.uiDensityScale); visible: engine.connected
+                Rectangle { anchors.fill: parent; radius: Theme.paddingMedium; color: Theme.highlightBackgroundColor; opacity: searchTile.highlighted?0.35:0.12; border.width: 0 }
+                Image { id: searchIcon; x: Theme.paddingMedium; anchors.verticalCenter: parent.verticalCenter; source: "image://theme/icon-m-search"; width: Theme.iconSizeMedium; height: width }
+                Label { anchors.left: searchIcon.right; anchors.leftMargin: Theme.paddingSmall; anchors.right: parent.right; anchors.rightMargin: Theme.paddingMedium; anchors.verticalCenter: parent.verticalCenter; text: "Search music"; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; truncationMode: TruncationMode.Fade }
+                onClicked: home.browse("search","Search","")
+            }
+            SectionHeader { text: "Your library"; visible: engine.localDataUnlocked }
+            SectionHeader { text: "Pinned to Home"; visible: engine.connected&&engine.pinned.length>0 }
+            Grid {x:Theme.horizontalPageMargin;width:parent.width-2*x;columns:2;spacing:Theme.paddingSmall*engine.uiDensityScale;visible:engine.connected&&engine.pinned.length>0
+                Repeater {model:engine.connected?engine.pinned:[];LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);subtitle:modelData.kind==="radio"?"Live radio":modelData.artistLine||modelData.kind;glyph:modelData.kind==="radio"?"icon-m-media-radio":modelData.kind==="artist"?"icon-m-media-artists":modelData.kind==="playlist"?"icon-m-media-playlists":"icon-m-media-albums";onClicked:{if(modelData.kind==="radio")engine.playRadio(modelData);else pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:modelData.kind,titleText:Browse.title(modelData),argument:String(modelData.id),detailItem:modelData})}}}
+            }
+            ActionRow { visible:engine.connected&&engine.pinned.length>0; title:"Manage pinned items"; glyph:"icon-m-pin";onClicked:pageStack.push(Qt.resolvedUrl("PinsPage.qml"))}
+
+            Grid {
+                x: Theme.horizontalPageMargin; width: parent.width-2*x; columns: 2; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: engine.connected
+                Repeater { model: [
+                    {k:"favorites",t:"Favourite songs",s:"",g:"icon-m-like"},
+                    {k:"profileAlbums",t:"Albums",s:"",g:"icon-m-media-albums"},
+                    {k:"profileArtists",t:"Artists",s:"",g:"icon-m-media-artists"},
+                    {k:"playlists",t:"Playlists",s:"",g:"icon-m-media-playlists"}]
+                    LibraryTile { width: (parent.width-parent.spacing)/2; title: modelData.t; subtitle: modelData.s; glyph: modelData.g; onClicked: home.browse(modelData.k,modelData.t,"") }
+                }
+            }
+            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.localDataUnlocked; title: "Downloads"; subtitle: engine.offline.length+" saved tracks"; glyph: "icon-m-storage"; onClicked: home.browse("offline","Downloads","") }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.downloading; text: engine.downloadStatus; wrapMode: Text.Wrap; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
+            ActionRow { visible: engine.localDataUnlocked&&engine.downloadQueue.length>0; title: "Download queue"; subtitle: engine.downloadQueue.length+" remaining"; glyph: "icon-m-transfer"; onClicked: pageStack.push(Qt.resolvedUrl("DownloadQueuePage.qml")) }
+            BackgroundItem { width: parent.width; height: Theme.itemSizeSmall; visible: engine.connected; onClicked: home.browse("profileAlbums","Albums","")
+                Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: "Saved albums"; font.pixelSize: Theme.fontSizeLarge*engine.uiTextScale }
+                Label { anchors.right: parent.right; anchors.rightMargin: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: "All albums  ›"; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: engine.purpleAccent?"#c5a0ff":Theme.highlightColor }
+            }
+            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: home.albumToken>=0&&home.albums.length===0; visible: running; size: BusyIndicatorSize.Small }
+            Row { x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: home.albums.length>0
+                Repeater { model: home.albums.slice(0,3)
+                    AlbumCard { width: (parent.width-2*parent.spacing)/3; album: modelData; onOpenAlbum: pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"album",titleText:Browse.title(album),argument:String(album.id),detailItem:album}); onOpenActions: home.actions("album",album); onOpenArtist: {var id=Browse.artistID(album);if(id)home.browse("artist",Browse.subtitle(album,"album"),id);else pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"album",titleText:Browse.title(album),argument:String(album.id),detailItem:album})} }
+                }
+            }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.connected&&home.albumToken<0&&home.albums.length===0; text: home.albumError || "No saved albums"; wrapMode: Text.Wrap; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
+            SectionHeader { text: "Made for you"; visible: engine.connected }
+            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.connected; title: "Flow"; subtitle: "Your personalised mix"; glyph: "icon-m-play"; featured: true; onClicked: home.browse("flow","Flow","") }
+            BackgroundItem { width: parent.width; height: Theme.itemSizeSmall; visible: engine.connected && engine.recent.length>0; onClicked: home.browse("recent","Recently played","")
+                Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: "Recently played"; font.pixelSize: Theme.fontSizeLarge*engine.uiTextScale }
+                Label { anchors.right: parent.right; anchors.rightMargin: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: "History  ›"; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: engine.purpleAccent?"#c5a0ff":Theme.highlightColor }
+            }
+            Repeater { model: engine.connected?engine.recent.slice(0,3):[]
+                ListItem { id: recentRow; width: content.width; contentHeight: Math.max(Theme.itemSizeSmall,Theme.itemSizeMedium*engine.uiDensityScale,recentWords.implicitHeight+2*Theme.paddingSmall,Theme.itemSizeSmall+Theme.paddingSmall); onClicked: {if(engine.connected)engine.playList(engine.recent,index,false);else if(engine.isSaved(String(modelData.id)))engine.playOffline([modelData],0)}
+                    Artwork { id: recentArt; x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; width: Theme.itemSizeSmall; height: width; artworkUrl: modelData.artworkUrl || "" }
+                    OverflowButton { id: recentMore; anchors.right: parent.right; anchors.rightMargin: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; onClicked: home.actions("track",modelData) }
+                    Column { id: recentWords; anchors.left: recentArt.right; anchors.leftMargin: Theme.paddingMedium; anchors.right: recentMore.left; anchors.verticalCenter: parent.verticalCenter
+                        Label { width: parent.width; text: Browse.title(modelData); truncationMode: TruncationMode.Fade; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
+                        Label { width: parent.width; text: Browse.subtitle(modelData,"track"); color: Theme.secondaryColor; truncationMode: TruncationMode.Fade; font.pixelSize: Theme.fontSizeExtraSmall*engine.uiTextScale }
+                    }
+                }
+            }
+            SectionHeader { text: "Discover"; visible: engine.connected }
+            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.connected; title: "Discover"; subtitle: "New releases and mixes"; glyph: "icon-m-music"; onClicked: pageStack.push(Qt.resolvedUrl("DiscoverPage.qml")) }
+            Row { x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: engine.connected
+                LibraryTile { width: (parent.width-parent.spacing)/2; title: "Podcasts"; subtitle: ""; glyph: "icon-m-mic"; onClicked: home.browse("podcasts","Podcasts","") }
+                LibraryTile { width: (parent.width-parent.spacing)/2; title: "Radios"; subtitle: engine.favoriteRadios.length+" saved stations"; glyph: "icon-m-media"; onClicked: pageStack.push(Qt.resolvedUrl("RadioPage.qml")) }
+            }
+            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.connected; title: "Charts"; subtitle: ""; glyph: "icon-m-levels"; onClicked: home.browse("charts","Charts","") }
+            ActionRow { title: "Settings"; glyph: "icon-m-setting"; onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml")) }
+        }
+        VerticalScrollDecorator {}
+    }
+}

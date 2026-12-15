@@ -1,0 +1,47 @@
+"""Current branding, storage identity and settings regression contracts."""
+import configparser, subprocess, tempfile, unittest
+from pathlib import Path
+from source_contract import verify
+ROOT=Path(__file__).resolve().parents[1]
+class DeejayRelease(unittest.TestCase):
+    def test_protected_source_matches_reviewed_baseline(self):
+        verify(self, ("src/", "engine-extension/", "tools/", "qml/"), ("build.sh", "harbour-deejayfish.desktop", "harbour-deejayfish.pro"))
+    def test_storage_and_exclusive_package(self):
+        d=configparser.ConfigParser();d.read(ROOT/'harbour-deejayfish.desktop')
+        self.assertEqual(d['X-Sailjail']['OrganizationName'],'org.opendeezer.sailfish')
+        self.assertEqual(d['X-Sailjail']['ApplicationName'],'OpenDeezer')
+        spec=(ROOT/'rpm/harbour-deejayfish.spec').read_text()
+        self.assertIn('Conflicts: harbour-opendeezer',spec)
+        self.assertNotIn('Obsoletes:',spec)
+        self.assertIn('rootDir_+"/engine.lock"',(ROOT/'src/engine.cpp').read_text())
+        pre=spec.split('%pre\n',1)[1].split('%prep',1)[0]
+        subprocess.run(['sh','-n'],input=pre,text=True,check=True)
+        self.assertIn('/usr/bin/harbour-deejayfish',pre)
+    def test_grouped_settings_routes(self):
+        page=(ROOT/'qml/pages/SettingsPage.qml').read_text()
+        for section in ('appearance','playback','downloads','profiles','about'):
+            self.assertIn('page.openSection("'+section+'")',page)
+            self.assertIn('visible: page.section === "'+section+'"',page)
+        for token in ('setQuality','setBufferMode','setDownloadQuality','setCacheMB','setWifiOnly','setGapless','setAutoUpdatePlaylists','FamilyProfilesPage.qml','{action:"logout"}','{action:"clear"}','CastPage.qml'):
+            self.assertIn(token,page)
+        self.assertIn('currentIndex: engine.uiPlainBackground',page)
+        self.assertIn('engine.uiPlainBackground === 1',(ROOT/'qml/components/DeejayPage.qml').read_text())
+        self.assertIn('cannot be exported through the app',page)
+    def test_placeholder_gallery_and_privacy(self):
+        readme=(ROOT/'README.md').read_text()
+        self.assertEqual(readme.count('Screenshot pending'),6)
+        self.assertIn('cannot be exported through the application',readme)
+        self.assertIn('not affiliated with, endorsed by or authorised by Deezer',readme)
+        self.assertTrue((ROOT/'docs/DEPENDENCIES.md').is_file())
+        self.assertFalse(list((ROOT/'docs/screenshots/1.0.0').glob('*.png')))
+    def test_preinstall_refuses_running_clients(self):
+        spec=(ROOT/'rpm/harbour-deejayfish.spec').read_text()
+        pre=spec.split('%pre\n',1)[1].split('%prep',1)[0].replace('/proc/[0-9]*/exe','"$1"/[0-9]*/exe')
+        for executable,blocked in [('/usr/bin/harbour-deejayfish',True),('/usr/bin/harbour-deejayfish (deleted)',True),('/usr/bin/unrelated',False)]:
+            with tempfile.TemporaryDirectory() as tmp:
+                p=Path(tmp)/'123';p.mkdir();(p/'exe').symlink_to(executable)
+                result=subprocess.run(['sh','-c',pre,'fixture',tmp],capture_output=True)
+                self.assertEqual(result.returncode!=0,blocked,executable)
+    def test_cover_and_icon_use_same_art(self):
+        self.assertEqual((ROOT/'qml/assets/deejayfish.png').read_bytes(),(ROOT/'icons/172x172/harbour-deejayfish.png').read_bytes())
+        self.assertIn('../assets/deejayfish.png',(ROOT/'qml/cover/CoverPage.qml').read_text())
