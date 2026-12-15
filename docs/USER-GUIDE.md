@@ -16,20 +16,24 @@ The main profile can listen offline for up to 30 days after successful paid-acco
 
 ## Profiles and sign-in
 
-Sign in through the private browser and finish sign-in after completing the official Deezer login. Switch between the main and authorised linked profiles from Home or Settings → Profiles → Switch profile. The app automatically replaces its process, preserving independent profile data. A brief transition is normal; if relaunch fails, reopen the launcher. Independent Family accounts are not listed. Linked profiles block explicit/unknown music and do not support podcast or radio playback; this is not a complete parental-control system.
+Sign in through the private browser and finish sign-in after completing the official Deezer login. Switch between the main and authorised linked profiles from Home or Settings → Accounts and profiles → Switch profile. The app automatically replaces its process, preserving independent profile data. A brief transition is normal; if relaunch fails, reopen the launcher. Independent Family accounts are not listed. Linked profiles block explicit/unknown music and do not support podcast or radio playback; this is not a complete parental-control system.
 
-Sign out from Profiles; it removes the shared credential, stops playback and returns to sign-in. Saved music, queues, preferences and pending changes remain locked on the device. Verify the same account online to regain access. Never share session credentials.
+Sign out from Accounts and profiles; it removes the shared credential, stops playback and returns to sign-in. Saved music, queues, preferences and pending changes remain locked on the device. Verify the same account online to regain access. Never share session credentials.
 
 ## Settings
 
 | Section | Preferences |
 | --- | --- |
-| Appearance | Ambience or Plain, Purple accent, Album grid, Text size, Spacing, Icon size and live preview. |
+| Accounts and profiles | Sign-in, linked profiles and sign-out. |
+| Appearance | Ambience or Plain, Purple accent, Album grid, Text size, Spacing, Icon size, live preview and Languages. |
 | Playback | Streaming quality, gapless playback, sleep timer, track preloading and Wi-Fi buffering. |
 | Downloads | Download quality, Wi-Fi only, playlist updates, cache capacity, queue and storage. |
-| Profiles | Sign-in, linked profiles and sign-out. |
-| Casting | Optional Chromecast or DLNA; verified online playback only. |
-| Language | System language or one of the 18 interface locales. |
+| Privacy | Enable or disable local listening history; clear existing local history. |
+| Link handling | Paste a canonical Deezer album, artist, playlist, track or podcast URL to open it. |
+| Casting (Experimental) | Optional Chromecast or DLNA; verified online playback only. |
+| About and tools | Version, local audio test, pending changes and project repository. |
+
+The language picker is under Appearance; names are ordered by their native display names. Deezer link handling is in-app and does not change the system browser or expand shortened links. Track links open the containing album and highlight the requested track, rather than automatically playing it.
 
 Appearance settings change the app's presentation, not the system. Compact spacing reduces row heights and padding; Comfortable increases them. Native dialogs and controls retain their system sizing. Cache capacity changes take effect after restart. Cast is experimental and may serve a transient decoded stream to the selected receiver; disconnected cache-based casting is not supported.
 

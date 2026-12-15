@@ -16,7 +16,7 @@ function extract(name){
 const requests=[];
 const offline=[{id:'1',albumId:'42',albumName:'Cached'},{id:'2',albumId:'42',albumName:'Cached'},{id:'3',albumId:'43',albumName:'Unknown'},{id:'4',albumName:'Legacy'}];
 const engine={connected:true,offline,offlineAlbumCatalogs:{'42':['2','1']},request(kind,id){requests.push([kind,id]);return requests.length;},refreshOffline(){}};
-Object.assign(ctx,{Browse:model,engine,kind:'offline',category:'all',argument:'',detailItem:{},offlineBrowse:true,albumSequence:false,grouped:false,tracks:offline,searchMode:false,requestToken:-1,errorText:'',gridMode:false,localFilter:'',filterable:true,sortMode:0,addedDates:{},rows:[],groups:[],stopSelecting(){},apply(r){ctx.tracks=r.items;ctx.groups=model.groups(ctx.kind,r);ctx.rebuild()},list:{positionViewAtBeginning(){}}});
+Object.assign(ctx,{Browse:model,engine,kind:'offline',libraryCollection:false,category:'all',argument:'',detailItem:{},offlineBrowse:true,albumSequence:false,grouped:false,tracks:offline,searchMode:false,requestToken:-1,errorText:'',gridMode:false,localFilter:'',filterable:true,sortMode:0,addedDates:{},rows:[],groups:[],stopSelecting(){},apply(r){ctx.tracks=r.items;ctx.groups=model.groups(ctx.kind,r);ctx.rebuild()},list:{positionViewAtBeginning(){}}});
 for(const name of ['load','chooseCategory','refreshOfflineView','rebuild'])vm.runInContext(extract(name),ctx);
 const ids=rows=>Array.from(rows,r=>String(r.item.id));
 for(let i=0;i<4;i++){

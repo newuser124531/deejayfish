@@ -5,8 +5,10 @@
 - Offline access is a local 30-day verification policy for the main profile, not an official Deezer licence. Sign-out locks retained content; linked cold starts require online verification. Linked profiles block explicit/unknown music and disable podcast and radio playback. This is not comprehensive parental control.
 - Download failures are retained for manual retry; interrupted tracks restart. Album numbering depends on cached original sequences. Queue edits preserve the current occurrence; shuffle must be off. Native queue/index updates are not atomic.
 - Casting is experimental and needs online verification; physical receiver compatibility is unverified. Online casting of saved tracks uses a fresh stream, not a decrypted local file export. Radio URL redirects and Wi-Fi guards have limitations.
+- Link handling accepts canonical Deezer URLs within the app, including track links that open the containing album. Shortened URLs and automatic system-wide HTTP/HTTPS routing are not supported. Local history controls do not clear Deezer account history.
 - Theme variants, icon names, sizing, cutouts, and keyboard focus require real Silica testing. Plain mode applies to ordinary pages; system dialogs and the login WebView retain their platform appearance.
 - Primary interface localisation covers navigation, common actions and appearance settings. Some advanced dialogs, dynamic counts and service errors remain in English; native system controls follow the system locale. Translations and glyph availability need native-speaker and device review.
+- Performance changes reduce repeat work at source level. Actual collection-load time, frame responsiveness and memory usage require device measurements; use the supplied read-only metrics script.
 - No complete native SBOM, security certification or trademark clearance. Host checks and scoped device audits do not establish complete runtime or network isolation. SDK package-signing key warnings and native dependency review remain outstanding.
 
 See [Security](../SECURITY.md) and [Dependencies](DEPENDENCIES.md) for verification scope and outstanding limitations.

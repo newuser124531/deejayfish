@@ -10,6 +10,7 @@ BackgroundItem {
     property bool navigate: true
     property bool active: false
     property bool destructive: false
+    property real titleSize: Theme.fontSizeMedium*engine.uiTextScale
     property real inset: Theme.horizontalPageMargin
     readonly property color ink: highlighted || active ? Theme.highlightColor : destructive ? Theme.errorColor : Theme.primaryColor
     width: parent ? parent.width : 0
@@ -36,7 +37,7 @@ BackgroundItem {
         anchors.verticalCenter: parent.verticalCenter; spacing: Theme.paddingSmall*engine.uiDensityScale/3
         Label {
             width: parent.width; text: action.title; textFormat: Text.PlainText; wrapMode: Text.Wrap
-            font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: action.ink
+            font.pixelSize: action.titleSize; color: action.ink
         }
         Label {
             width: parent.width; visible: action.subtitle.length > 0; text: action.subtitle

@@ -20,8 +20,8 @@ class FinalPolishTests(unittest.TestCase):
         self.assertIn('receivedInitialResult=true',b)
         self.assertIn('page.receivedInitialResult && !page.loading',b)
         self.assertNotIn('label: "More"',b)
-        self.assertIn('IconButton { width: collectionControls.controlWidth',b)
-        self.assertIn('OverflowButton { width: collectionControls.controlWidth',b)
+        self.assertIn('IconButton { width: inlineControls.controlWidth',b)
+        self.assertIn('OverflowButton { width: inlineControls.controlWidth',b)
     def test_tours_are_separate_and_opt_in(self):
         info=(ROOT/'qml/pages/InfoPage.qml').read_text();tours=(ROOT/'qml/pages/ArtistToursPage.qml').read_text()
         self.assertLess(info.index('title: "Upcoming dates"'),info.index('text: "Biography"'))

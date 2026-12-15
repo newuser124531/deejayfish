@@ -1,7 +1,9 @@
-# DeejayFish 1.1.1
+# DeejayFish 1.1.2
 
-Faster library entry using account-bound cached metadata, deduplicated collection requests and deferred Home shelf refreshes. Reduced whitespace in collection headers and horizontal shelves, tighter album numbering and podcast episode rows, and a slightly denser Balanced appearance.
+Refined Home and Discover spacing, stable collection entry, punctuated album numbering and compact podcast icons. Settings now includes accounts, appearance and languages, playback, downloads, privacy, Deezer link handling, experimental casting and About and tools.
 
-Close DeejayFish before installing the ARM64 RPM on Sailfish OS 5.2. Existing profiles, preferences and saved music are retained. Full music playback and offline listening require an active paid Deezer subscription. Independent, unofficial client; no media supplied or exportable through the app.
+Collection snapshots carry change versions; unchanged replies no longer require repeated full-list serialisation. Saved-track membership is indexed, cache lookup is direct, and artwork notifications target the changed image. These are source-level performance improvements; device timings remain to be measured.
+
+Close DeejayFish before updating. The ARM64 RPM targets Sailfish OS 5.2. Existing account verification, encrypted offline access and media export restrictions remain in place. An active paid Deezer subscription is required for full music playback and offline listening. Independent, unofficial client; no media supplied or exportable through the app.
 
 See [installation](docs/INSTALLATION.md), [user guide](docs/USER-GUIDE.md) and [compatibility](docs/COMPATIBILITY.md).

@@ -13,7 +13,7 @@ class SearchPresentationTests(unittest.TestCase):
     def test_categories_and_navigation_preserved(self):
         source = PAGE.read_text()
         header = source[source.index('id: topPanel;'):source.index('    MiniPlayer {')]
-        search_header=header.split('Column { width: parent.width; visible: page.kind==="offline"',1)[0]
+        search_header=header.split('Column { width: parent.width; visible: page.fixedCollectionHeader',1)[0]
         self.assertEqual(re.findall(r'\{k:"([^\"]+)",t:"([^\"]+)"\}', search_header),
                          [('all','All'),('track','Songs'),('artist','Artists'),('album','Albums'),('playlist','Playlists')])
         self.assertIn('onClicked: page.chooseCategory(modelData.k)',header)
@@ -21,7 +21,7 @@ class SearchPresentationTests(unittest.TestCase):
         self.assertIn('EnterKey.onClicked: {searchTimer.stop();page.submitSearch();focus=false}',header)
         self.assertIn('onClicked: {search.focus=false;pageStack.push(Qt.resolvedUrl("RadioPage.qml"),{initialQuery:search.text})}',header)
         self.assertIn('ActionRow {',header)
-        self.assertNotIn('Button {',header)
+        self.assertNotIn('Button {',search_header)
         self.assertIn('color: Theme.highlightColor; visible: searchTab.selected',header)
         self.assertIn('visible: page.kind==="search" && !page.loading && !page.errorText && page.rows.length===0',source)
         self.assertIn('visible: page.kind!=="search" && page.receivedInitialResult && !page.loading && !page.errorText && page.rows.length===0',source)

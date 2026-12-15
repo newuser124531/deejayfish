@@ -13,7 +13,8 @@ class ReliabilityTests(unittest.TestCase):
   self.assertIn('false,&browsePool_',login)
  def test_pins_restored_before_player(self):
   s=(ROOT/'src/engine.cpp').read_text()
-  self.assertIn('syncPins();restoreOfflineAccess();',s)
+  self.assertIn('unlockLocalData();refreshOffline();restoreOfflineAccess();',s)
+  self.assertIn('syncPins();emit offlineChanged();',s)
   self.assertIn('activeDownloadId_=idOf(t);syncPins()',s)
   self.assertIn('sfIsPinned(c, k)',(ROOT/'tools/patch-cache.sh').read_text())
  def test_artwork_uses_allowlist_and_bounds(self):

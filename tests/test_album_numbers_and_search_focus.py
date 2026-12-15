@@ -8,9 +8,9 @@ class AlbumNumbersAndSearchFocus(unittest.TestCase):
         self.assertIn('page.albumSequence && entry.type==="track"',q)
         self.assertIn('Browse.albumTrackPositions(tracks,',q)
         self.assertIn('page.albumPositions[entry.trackIndex]',q)
-        self.assertIn('itemDelegate.albumPosition>0?String(itemDelegate.albumPosition):"—"',q)
+        self.assertIn('itemDelegate.albumPosition>0?String(itemDelegate.albumPosition)+".":"—"',q)
         self.assertIn('visible: !itemDelegate.isSection && !itemDelegate.simpleRow',q)
-        self.assertIn('itemDelegate.numberedTrack?albumNumber.right:art.right',q)
+        self.assertIn('itemDelegate.numberedTrack?albumNumber.right:itemDelegate.episodeRow?episodeBadge.right:art.right',q)
     def test_fixed_search_fields_and_result_scopes(self):
         for name in ('BrowsePage.qml','RadioPage.qml'):
             q=(ROOT/'qml/pages'/name).read_text()

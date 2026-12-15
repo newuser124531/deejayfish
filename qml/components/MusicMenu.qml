@@ -11,6 +11,7 @@ PullDownMenu {
     property bool homePage: false
     signal refreshRequested()
     signal actionsRequested()
+    MenuItem { text: I18n.t(engine.uiLanguage,"Open a Deezer link"); visible: menu.homePage; enabled: engine.connected; onClicked: pageStack.push(Qt.resolvedUrl("../pages/LinkPage.qml")) }
     MenuItem { text: I18n.t(engine.uiLanguage,"Refresh"); enabled: menu.canRefresh; onClicked: menu.refreshRequested() }
     MenuItem { text: I18n.t(engine.uiLanguage,"Queue"); enabled: !menu.queuePage; onClicked: pageStack.push(Qt.resolvedUrl("../pages/QueuePage.qml")) }
     MenuItem { text: I18n.t(engine.uiLanguage,"Now Playing"); enabled: !menu.playerPage && !!engine.current.id; onClicked: pageStack.push(Qt.resolvedUrl("../pages/NowPlayingPage.qml")) }

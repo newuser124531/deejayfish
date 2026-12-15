@@ -4,7 +4,7 @@
 
 **Native music streaming for Sailfish OS.**
 
-A native Silica music client with a personal library, encrypted offline listening and linked Family profiles. Built on OpenDeezer. Version 1.1.1 is intended for private use.
+A native Silica music client with a personal library, encrypted offline listening and linked Family profiles. Built on OpenDeezer. Version 1.1.2 is intended for private use.
 
 DeejayFish is an independent, unofficial Deezer client for Sailfish OS, designed to provide native music listening similar to Deezer's official mobile applications.
 
@@ -14,7 +14,7 @@ DeejayFish is not affiliated with, endorsed by or authorised by Deezer. Use is s
 
 ## Screenshots
 
-Current device captures are pending. The slots below will be replaced with real screenshots of DeejayFish 1.1.1, not mock-ups.
+Current device captures are pending. The slots below will be replaced with real screenshots of DeejayFish 1.1.2, not mock-ups.
 
 | Home | Now playing | Discover |
 | :---: | :---: | :---: |

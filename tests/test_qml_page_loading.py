@@ -15,9 +15,10 @@ class BrowsePageSyntaxTests(unittest.TestCase):
         for view in ('albumGridView', 'list'):
             with self.subTest(view=view):
                 pattern = (r'onTextChanged:\s*\{\s*if\s*\(' + view +
-                           r'\.visible && (?:page\.kind!=="offline" && )?page\.localFilter!==text\)\s*\{\s*var editing=activeFocus;\s*page\.localFilter\s*=\s*text\s*'
-                           r'page\.rebuild\(\)\s*if\(editing&&!activeFocus&&page\.status===PageStatus\.Active\)forceActiveFocus\(\);\s*\}\s*\}\s*EnterKey\.onClicked:\s*\{')
+                           r'\.visible && !page\.fixedCollectionHeader && (?:page\.kind!=="offline" && )?page\.localFilter!==text\)\s*\{\s*page\.localFilter\s*=\s*text;\s*localFilterTimer\.restart\(\);?\s*\}\s*\}\s*EnterKey\.onClicked:')
                 self.assertRegex(source, pattern)
+        self.assertIn('interval: 120; repeat: false; onTriggered: page.rebuild()', source)
+        self.assertIn('autoScrollEnabled: false; canHide: false', source)
 
     def test_no_original_unbraced_conditional_handler_with_trailing_separator(self):
         for path in (ROOT / 'qml').rglob('*.qml'):

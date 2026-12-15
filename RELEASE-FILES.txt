@@ -24,6 +24,7 @@ docs/DEPENDENCIES.md
 docs/HOST-VALIDATION-1.0.0.md
 docs/HOST-VALIDATION-1.1.0.md
 docs/HOST-VALIDATION-1.1.1.md
+docs/HOST-VALIDATION-1.1.2.md
 docs/INSTALLATION.md
 docs/LANGUAGES.md
 docs/MAINTENANCE.md
@@ -72,6 +73,7 @@ qml/components/Artwork.qml
 qml/components/BrowseModel.js
 qml/components/CollectionControls.qml
 qml/components/DeejayPage.qml
+qml/components/DeezerLinks.js
 qml/components/HomeShelf.qml
 qml/components/LayoutChoice.qml
 qml/components/LibraryTile.qml
@@ -80,6 +82,7 @@ qml/components/MiniPlayer.qml
 qml/components/MusicAction.qml
 qml/components/MusicMenu.qml
 qml/components/OverflowButton.qml
+qml/components/SectionHeading.qml
 qml/cover/CoverPage.qml
 qml/harbour-deejayfish.qml
 qml/pages/AppActionsPage.qml
@@ -95,6 +98,7 @@ qml/pages/FamilyProfilesPage.qml
 qml/pages/HomePage.qml
 qml/pages/InfoPage.qml
 qml/pages/LanguagePage.qml
+qml/pages/LinkPage.qml
 qml/pages/LoginPage.qml
 qml/pages/LyricsPage.qml
 qml/pages/NativeLoginPage.qml
@@ -137,6 +141,8 @@ tests/test_deejayfish_release.py
 tests/test_device_tools.py
 tests/test_download_failure.py
 tests/test_download_queue.py
+tests/test_final_layout.js
+tests/test_final_layout.py
 tests/test_final_polish.py
 tests/test_home_and_locales.js
 tests/test_home_and_locales.py
@@ -170,6 +176,7 @@ tools/album-identity-preimages.sha256
 tools/album-identity.patch
 tools/apply-1.1.0.py
 tools/apply-1.1.1.py
+tools/apply-1.1.2.py
 tools/build-core.sh
 tools/build-docs-reader.py
 tools/curate-release.py
@@ -187,6 +194,7 @@ tools/profile-client-preimages.sha256
 tools/profile-client.patch
 tools/publish-private-1.1.0-deejayfish.sh
 tools/publish-private-1.1.1-deejayfish.sh
+tools/publish-private-1.1.2-deejayfish.sh
 tools/security-device.sh
 tools/select_rpm.py
 tools/upgrade-go-deps.sh

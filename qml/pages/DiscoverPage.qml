@@ -30,49 +30,29 @@ DeejayPage {
     SilicaFlickable {
         anchors.top:parent.top; anchors.topMargin:Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:mini.top;clip:true;contentHeight:content.height+Theme.paddingLarge
         MusicMenu {onRefreshRequested:page.load();onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
-        Column {id:content;width:parent.width;spacing:Theme.paddingMedium
+        Column {id:content;width:parent.width;spacing:Theme.paddingSmall*engine.uiDensityScale/2
             PageHeader {title:I18n.t(engine.uiLanguage,"Discover")}
             LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Flow";glyph:"icon-m-play";featured:true;onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"flow",titleText:"Flow"})}
             BusyIndicator {anchors.horizontalCenter:parent.horizontalCenter;running:page.configsToken>=0||page.madeToken>=0||page.recToken>=0;visible:running;size:BusyIndicatorSize.Medium}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:!!page.configsError;text:"Mood and genre mixes unavailable. Refresh to retry."}
-            SectionHeader {text:"Play how you feel";visible:page.moods.length>0}
+            SectionHeading {text:"Play how you feel";visible:page.moods.length>0}
             Flow {x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall
                 Repeater {model:page.moods;LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);glyph:"icon-m-play";onClicked:page.open("flowConfig",modelData)}}
             }
-            SectionHeader {text:"Made for you";visible:page.mixes.length>0}
-            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:!!page.madeError;text:"Personal mixes unavailable. Your normal recommendations are still available below."}
-            SilicaFlickable {x:Theme.horizontalPageMargin;width:parent.width-2*x;height:page.mixes.length?width*0.49+Theme.itemSizeMedium:0;visible:height>0;contentWidth:mixRow.width;contentHeight:height;flickableDirection:Flickable.HorizontalFlick;clip:true
-                Row {id:mixRow;spacing:Theme.paddingMedium
-                    Repeater {model:page.mixes;BackgroundItem {width:content.width*0.40;height:width+Theme.itemSizeMedium
-                        Artwork {id:art;width:parent.width;height:width;artworkUrl:modelData.artworkUrl||""}
-                        Label {anchors.top:art.bottom;width:parent.width;wrapMode:Text.Wrap;maximumLineCount:2;elide:Text.ElideRight;text:Browse.title(modelData);font.pixelSize:Theme.fontSizeSmall;textFormat:Text.PlainText}
-                        onClicked:page.open("smartTracklist",modelData)
-                    }}
-                }
-            }
-            SectionHeader {text:"Explore by genre";visible:page.genres.length>0}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:!!page.madeError;text:"Personal mixes unavailable."}
+            HomeShelf { heading: "Made for you"; type: "playlist"; items: page.mixes; showAll: false; showActions: false; showSubtitle: false; sectionStyle: true; onOpenItem: page.open("smartTracklist",item) }
+            SectionHeading {text:"Explore by genre";visible:page.genres.length>0}
             Flow {x:Theme.horizontalPageMargin;width:parent.width-2*x;spacing:Theme.paddingSmall
                 Repeater {model:page.genres;LibraryTile {width:(parent.width-parent.spacing)/2;title:Browse.title(modelData);glyph:"icon-m-music";onClicked:page.open("flowConfig",modelData)}}
             }
             Repeater { model: [{title:"Recommended albums",kind:"album",items:page.recommendations},{title:"Artists for you",kind:"artist",items:page.recArtists},{title:I18n.t(engine.uiLanguage,"Recommended playlists"),kind:"playlist",items:page.recPlaylists}]
-                delegate: Column {id:shelf; width:content.width;spacing:Theme.paddingSmall;property var group:modelData;visible:group.items.length>0
-                    SectionHeader {text:shelf.group.title}
-                    SilicaFlickable {x:Theme.horizontalPageMargin;width:parent.width-2*x;height:width*0.49+Theme.itemSizeMedium;contentWidth:shelfRow.width;contentHeight:height;flickableDirection:Flickable.HorizontalFlick;clip:true
-                        Row {id:shelfRow;spacing:Theme.paddingMedium
-                            Repeater {model:shelf.group.items;BackgroundItem {width:content.width*0.40;height:width+Theme.itemSizeMedium
-                                Artwork {id:shelfArt;width:parent.width;height:width;artworkUrl:modelData.artworkUrl||""}
-                                Label {anchors.top:shelfArt.bottom;width:parent.width;wrapMode:Text.Wrap;maximumLineCount:2;elide:Text.ElideRight;text:Browse.title(modelData);font.pixelSize:Theme.fontSizeSmall;textFormat:Text.PlainText}
-                                onClicked:page.open(shelf.group.kind,modelData)
-                            }}
-                        }
-                    }
-                }
+                HomeShelf { heading: modelData.title; type: modelData.kind; items: modelData.items; showAll: false; showActions: false; showSubtitle: false; sectionStyle: true; onOpenItem: page.open(type,item) }
             }
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:!!page.recError;text:"Recommendations unavailable; refresh to retry."}
-            SectionHeader {text:"Editorial"}
+            SectionHeading {text:"Editorial"}
             LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Albums of the week";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"editorialSelection",argument:"0",titleText:"Albums of the week"})}
             LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:I18n.t(engine.uiLanguage,"New releases");glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("EditorialPage.qml"))}
-            SectionHeader {text:"More music"}
+            SectionHeading {text:"More music"}
             LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:"Recommended music";glyph:"icon-m-music";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"discover",titleText:"Recommendations"})}
             LibraryTile {x:Theme.horizontalPageMargin;width:parent.width-2*x;title:I18n.t(engine.uiLanguage,"Charts");glyph:"icon-m-levels";onClicked:pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:"charts",titleText:"Charts"})}
         }

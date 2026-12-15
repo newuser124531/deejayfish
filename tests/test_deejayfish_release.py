@@ -19,14 +19,14 @@ class DeejayRelease(unittest.TestCase):
         self.assertIn('/usr/bin/harbour-deejayfish',pre)
     def test_grouped_settings_routes(self):
         page=(ROOT/'qml/pages/SettingsPage.qml').read_text()
-        for section in ('appearance','playback','downloads','profiles'):
+        for section in ('appearance','playback','downloads','profiles','privacy','links','about'):
             self.assertIn('page.openSection("'+section+'")',page)
-            self.assertIn('visible: page.section === "'+section+'"',page)
+            self.assertIn('active: page.section === "'+section+'"',page)
         for token in ('setQuality','setBufferMode','setDownloadQuality','setCacheMB','setWifiOnly','setGapless','setAutoUpdatePlaylists','FamilyProfilesPage.qml','{action:"logout"}','{action:"clear"}','CastPage.qml'):
             self.assertIn(token,page)
         self.assertIn('currentIndex: engine.uiPlainBackground',page)
         self.assertIn('engine.uiPlainBackground === 1',(ROOT/'qml/components/DeejayPage.qml').read_text())
-        self.assertNotIn('page.openSection("about")',page)
+        self.assertIn('page.openSection("about")',page)
         self.assertNotIn('cannot be exported through the app',page)
         self.assertIn('LanguagePage.qml',page)
     def test_placeholder_gallery_and_privacy(self):
@@ -35,7 +35,7 @@ class DeejayRelease(unittest.TestCase):
         self.assertIn('cannot be exported through the application',readme)
         self.assertIn('not affiliated with, endorsed by or authorised by Deezer',readme)
         self.assertTrue((ROOT/'docs/DEPENDENCIES.md').is_file())
-        self.assertFalse(list((ROOT/'docs/screenshots/1.1.1').glob('*.png')))
+        self.assertFalse(list((ROOT/'docs/screenshots/1.1.2').glob('*.png')))
     def test_preinstall_refuses_running_clients(self):
         spec=(ROOT/'rpm/harbour-deejayfish.spec').read_text()
         pre=spec.split('%pre\n',1)[1].split('%prep',1)[0].replace('/proc/[0-9]*/exe','"$1"/[0-9]*/exe')

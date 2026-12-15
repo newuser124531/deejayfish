@@ -19,7 +19,7 @@ class AppearanceDownloadsTests(unittest.TestCase):
         self.assertIn('anchors.top: topPanel.bottom', page)
         self.assertIn('onOfflineChanged: if(page.offlineBrowse) page.refreshOfflineView()', page)
         self.assertIn('property string category: "all"', page)
-        self.assertIn('if(JSON.stringify(rows)!==JSON.stringify(updated))rows=updated', page)
+        self.assertIn('if(libraryCollection || JSON.stringify(rows)!==JSON.stringify(updated))rows=updated', page)
 
     def test_appearance_preferences_are_bounded_and_device_wide(self):
         source = (ROOT / 'src/engine.cpp').read_text()
@@ -46,7 +46,7 @@ class AppearanceDownloadsTests(unittest.TestCase):
         self.assertIn('horizontalAlignment: Text.AlignRight', block)
         self.assertIn('numberMeasure.implicitWidth', block)
         self.assertNotIn('width: Math.max(Theme.itemSizeSmall,implicitWidth)', block)
-        self.assertIn('itemDelegate.numberedTrack?Math.max(2,Theme.paddingSmall*0.4)', page)
+        self.assertIn('itemDelegate.numberedTrack?numberSpace.implicitWidth', page)
         self.assertIn('itemDelegate.simpleRow?Theme.paddingSmall/2:Theme.paddingSmall', page)
         self.assertIn('id: durationLabel;', page)
         self.assertIn('width: implicitWidth; color: Theme.secondaryColor;', page)

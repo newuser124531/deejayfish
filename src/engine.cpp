@@ -93,6 +93,8 @@ Engine::Engine(QObject *parent):QObject(parent) {
     browsePool_.setMaxThreadCount(1); playbackPool_.setMaxThreadCount(1); downloadPool_.setMaxThreadCount(1); artworkPool_.setMaxThreadCount(1); datePool_.setMaxThreadCount(1);castPool_.setMaxThreadCount(1);
     if(!ensurePrivateStorage()) {setMessage("Private storage unavailable or another instance is running");return;}
     QSettings settings(dir_+"/settings.ini",QSettings::IniFormat);
+    historyEnabled_=settings.value("historyEnabled",true).toBool();
+    connect(this,&Engine::offlineChanged,this,[this]{savedIdsDirty_=true;});
     quality_=qBound(0,settings.value("quality",2).toInt(),2);
     castEnabled_=settings.value("castEnabled",false).toBool();
     bufferMode_=qBound(0,settings.value("bufferMode",2).toInt(),3);
@@ -116,7 +118,7 @@ Engine::Engine(QObject *parent):QObject(parent) {
     // session allow the existing behaviour until the first verified login.
     QString owner;
     if(!linkedProfile()&&savedSession()&&readRetainedOwner(owner)&&(owner.isEmpty()||verifiedCacheOwner()==owner)){
-        unlockLocalData();refreshOffline();syncPins();restoreOfflineAccess();loadLibrarySnapshots();
+        unlockLocalData();refreshOffline();restoreOfflineAccess();loadLibrarySnapshots();
     }
     connect(&changeTimer_,&QTimer::timeout,this,&Engine::syncPendingChanges);changeTimer_.start(10000);
     downloading_=!pendingDownloads_.isEmpty();downloadTotal_=pendingDownloads_.size();
@@ -183,7 +185,7 @@ bool Engine::ensurePrivateStorage(){
     return privateDirectory(configDir_);
 }
 Engine::~Engine(){bufferTimer_.stop();timer_.stop();playlistTimer_.stop();sleepTimer_.stop();downloadTimer_.stop();castTimer_.stop();changeTimer_.stop();SFCastAbort();SFInterruptDownload();browsePool_.waitForDone();playbackPool_.waitForDone();downloadPool_.waitForDone();SFEndDownload();castPool_.waitForDone();SFCastStop();artworkPool_.waitForDone();datePool_.waitForDone();stopRadio();if(ready())DZStop();}
-void Engine::loadLocal(){offline_=readList(dir_+"/offline.json");artists_=readList(dir_+"/artists.json");recent_=readList(dir_+"/recent.json");radios_=readList(dir_+"/radios.json");pinned_=readList(dir_+"/pinned.json");downloadExclusions_=readList(dir_+"/download-exclusions.json");}
+void Engine::loadLocal(){savedIdsDirty_=true;offline_=readList(dir_+"/offline.json");artists_=readList(dir_+"/artists.json");recent_=readList(dir_+"/recent.json");radios_=readList(dir_+"/radios.json");pinned_=readList(dir_+"/pinned.json");downloadExclusions_=readList(dir_+"/download-exclusions.json");}
 void Engine::unlockLocalData(){
     if(localDataUnlocked_)return;
     localDataUnlocked_=true;
@@ -320,7 +322,8 @@ void Engine::login(const QString &session){
         // Cached snapshots are restored by unlockLocalData; online favourite
         // state should still be fetched fresh, as before.
         emit accountChanged();emit artistsChanged();emit recentChanged();emit radiosChanged();emit pinsChanged();emit pendingChangesChanged();++libraryRevision_;emit libraryStateChanged();
-        refreshOffline();refreshFavorites("track");cacheOfflineArtwork();updateDownloadNetwork();
+        refreshOffline();refreshFavorites("track");updateDownloadNetwork();
+        QTimer::singleShot(3000,this,[this]{if(connected_&&!signingOut_&&!profileSelecting_)cacheOfflineArtwork();});
         QTimer::singleShot(5000,this,[this]{updateDownloadedPlaylists();});
     },false,&browsePool_);
 }
@@ -452,7 +455,7 @@ bool Engine::rememberOfflineTrackAlbum(const QString &id,const QVariantMap &resu
 QVariantMap Engine::cachedLibrary(const QString &kind) const {
     const auto owner=changeOwner(), type=libraryType(kind);
     if(owner.isEmpty()||type.isEmpty()||signingOut_||profileSelecting_)return {};
-    for(const auto &v:librarySnapshots_){const auto row=v.toMap();if(row.value("owner").toString()==owner&&row.value("kind").toString()==type)return {{"items",row.value("rows").toList()},{"cached",true}};}
+    for(const auto &v:librarySnapshots_){const auto row=v.toMap();if(row.value("owner").toString()==owner&&row.value("kind").toString()==type)return {{"items",row.value("rows").toList()},{"cached",true},{"libraryVersion",librarySnapshotVersions_.value(type,1)}};}
     return {};
 }
 int Engine::requestLibrary(const QString &kind,bool force){
@@ -474,9 +477,10 @@ int Engine::requestLibrary(const QString &kind,bool force){
 }
 void Engine::finishLibraryRequest(const QString &kind,int token,const QVariantMap &r){
     const auto tokens=libraryRequests_.take(kind);
-    acceptLibrary(kind,r);
-    if(tokens.isEmpty())emit response(token,r);
-    else for(int waiting:tokens)emit response(waiting,r);
+    QVariantMap result=r;
+    if(acceptLibrary(kind,r))result["libraryVersion"]=librarySnapshotVersions_.value(libraryType(kind),1);
+    if(tokens.isEmpty())emit response(token,result);
+    else for(int waiting:tokens)emit response(waiting,result);
 }
 int Engine::request(const QString &kind,const QString &arg) {
     int token=++token_;
@@ -487,7 +491,7 @@ int Engine::request(const QString &kind,const QString &arg) {
     }
     if(!connected_||!networkAvailable()){
         const auto owner=changeOwner(),k=libraryType(kind);
-        if(!k.isEmpty()&&!owner.isEmpty())for(const auto &v:librarySnapshots_){auto row=v.toMap();if(row.value("owner").toString()==owner&&row.value("kind").toString()==k){auto rows=row.value("rows").toList();QTimer::singleShot(0,this,[this,token,rows]{emit response(token,QVariantMap{{"items",rows},{"cached",true}});});return token;}}
+        if(!k.isEmpty()&&!owner.isEmpty()){auto snapshot=cachedLibrary(kind);if(snapshot.contains("items")){QTimer::singleShot(0,this,[this,token,owner,snapshot]{if(signingOut_||profileSelecting_||changeOwner()!=owner){emit response(token,err("Library unavailable"));return;}emit response(token,snapshot);});return token;}}
         QTimer::singleShot(0,this,[this,token]{emit response(token,err("Sign in to browse"));});return token;
     }
     if(arg.isEmpty()&&!libraryType(kind).isEmpty()){
@@ -866,8 +870,9 @@ QVariantMap Engine::cacheIndex()const{
 QString Engine::cacheKey(const QVariantMap&idx,const QString&id,const QString&hint)const{
     if(!validID(id))return {};
     auto entries=idx.value("entries").toMap(), metas=idx.value("metas").toMap();
-    for(auto it=entries.cbegin();it!=entries.cend();++it){
-        if(!hint.isEmpty() ? it.key()!=hint : (it.key()!=id&&!it.key().startsWith(id+".")))continue;
+    const QStringList keys=hint.isEmpty()?QStringList{id+".FLAC",id+".MP3_128",id+".MP3_320"}:QStringList{hint};
+    for(const auto &key:keys){
+        const auto it=entries.constFind(key);if(it==entries.cend())continue;
         auto meta=metas.value(it.key()).toMap();if(!meta.value("Encrypted").toBool()||meta.value("Preview").toBool())continue;
         const QString fmt=meta.value("Format").toString();
         if((fmt!="MP3_128"&&fmt!="MP3_320"&&fmt!="FLAC")||it.key()!=id+"."+fmt)continue;
@@ -882,11 +887,15 @@ void Engine::refreshOffline(){
     // Do not discard records when index is absent, unreadable or being replaced.
     offlineCacheVerified_=idx.contains("entries")&&(idx.contains("metas")||idx.value("entries").toMap().isEmpty());
     if(offlineCacheVerified_){
-        for(int i=offline_.size()-1;i>=0;--i){auto t=offline_[i].toMap();if(cacheKey(idx,idOf(t),t.value("cacheKey").toString()).isEmpty())offline_.removeAt(i);}storeLocal();
+        bool changed=false;for(int i=offline_.size()-1;i>=0;--i){auto t=offline_[i].toMap();if(cacheKey(idx,idOf(t),t.value("cacheKey").toString()).isEmpty()){offline_.removeAt(i);changed=true;}}if(changed){savedIdsDirty_=true;storeLocal();}
     }syncPins();emit offlineChanged();
 }
 void Engine::clearOffline(){resetCacheOnNextLaunch();}
-bool Engine::isSaved(const QString &id)const{if(!localDataUnlocked_)return false;for(auto &x:offline_)if(idOf(x.toMap())==id)return true;return false;}
+bool Engine::isSaved(const QString &id)const{
+    if(!localDataUnlocked_)return false;
+    if(savedIdsDirty_){savedIds_.clear();for(const auto &x:offline_)savedIds_.insert(idOf(x.toMap()));savedIdsDirty_=false;}
+    return savedIds_.contains(id);
+}
 bool Engine::isArtistSaved(const QString &id)const{if(!localDataUnlocked_)return false;for(auto &x:artists_)if(idOf(x.toMap())==id)return true;return false;}
 QString Engine::timeLabel(double ms)const{auto s=qMax(0, int(ms/1000));return QString("%1:%2").arg(s/60).arg(s%60,2,10,QChar('0'));}
 void Engine::openLoginWebsite(){QDesktopServices::openUrl(QUrl("https://account.deezer.com/en/login/"));}
@@ -912,8 +921,20 @@ void Engine::setAppearance(const QString &key,int value){
     *setting=value;emit settingsChanged();
 }
 void Engine::setPurpleAccent(bool v){if(!configured_||purpleAccent_==v)return;purpleAccent_=v;QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("purpleAccent",v);emit settingsChanged();}
+void Engine::setHistoryEnabled(bool enabled){
+    if(!localDataUnlocked_||signingOut_||profileSelecting_||historyEnabled_==enabled)return;
+    QSettings prefs(dir_+"/settings.ini",QSettings::IniFormat);prefs.setValue("historyEnabled",enabled);prefs.sync();
+    if(prefs.status()!=QSettings::NoError){setMessage("Could not save history preference");return;}
+    historyEnabled_=enabled;emit settingsChanged();
+}
+void Engine::clearLocalHistory(){
+    if(!localDataUnlocked_||signingOut_||profileSelecting_)return;
+    if(!writeList(dir_+"/recent.json",{})){setMessage("Could not clear local history");return;}
+    recent_.clear();historySuppressedTrack_=idOf(current_);emit recentChanged();
+}
 void Engine::recordRecent(){
-    if(!localDataUnlocked_)return;auto id=idOf(current_);if(!validID(id)||current_.value("isEpisode").toBool())return;
+    if(!localDataUnlocked_||!historyEnabled_)return;auto id=idOf(current_);if(!validID(id)||current_.value("isEpisode").toBool())return;
+    if(!historySuppressedTrack_.isEmpty()){if(id==historySuppressedTrack_)return;historySuppressedTrack_.clear();}
     if(!recent_.isEmpty()&&idOf(recent_.first().toMap())==id&&recent_.first().toMap().value("homePlaylistId")==current_.value("homePlaylistId"))return;
     for(int i=recent_.size()-1;i>=0;--i)if(idOf(recent_[i].toMap())==id)recent_.removeAt(i);
     recent_.prepend(current_);while(recent_.size()>50)recent_.removeLast();
@@ -926,19 +947,19 @@ int Engine::favoriteState(const QString &kind,const QString &id)const{
     if(!knownFavourites_.contains(kind))return -1;
     return favouriteIds_.value(kind).contains(id)?1:0;
 }
-void Engine::acceptLibrary(const QString &requestKind,const QVariantMap &r){
-    auto kind=libraryType(requestKind);if(kind.isEmpty())return;
+bool Engine::acceptLibrary(const QString &requestKind,const QVariantMap &r){
+    auto kind=libraryType(requestKind);if(kind.isEmpty())return false;
     loadingFavourites_.remove(kind);
-    if(r.contains("error"))return;
+    if(r.contains("error"))return false;
     QString field=kind=="track"?"tracks":kind=="artist"?"artists":kind=="album"?"albums":kind=="podcast"?"podcasts":"playlists";
-    if(!r.contains(field)&&!r.contains("items"))return;
+    if(!r.contains(field)&&!r.contains("items"))return false;
     auto rows=r.value(field,r.value("items")).toList();QSet<QString> ids;
     for(const auto &row:rows){auto id=idOf(row.toMap());if(validID(id))ids.insert(id);}
-    rememberLibrarySnapshot(kind,rows);
-    const auto cached=cachedLibrary(requestKind);
-    if(cached.contains("items")&&cached.value("items").toList()==rows)libraryRefreshTimes_[kind]=nowSeconds();
+    const bool saved=rememberLibrarySnapshot(kind,rows);
+    if(saved)libraryRefreshTimes_[kind]=nowSeconds();
     const bool changed=!knownFavourites_.contains(kind)||favouriteIds_.value(kind)!=ids;
     favouriteIds_[kind]=ids;knownFavourites_.insert(kind);if(changed){++libraryRevision_;emit libraryStateChanged();}
+    return saved;
 }
 void Engine::refreshFavorites(const QString &kind){
     if(!connected_||knownFavourites_.contains(kind)||loadingFavourites_.contains(kind))return;
@@ -1107,7 +1128,8 @@ QString Engine::artworkSource(const QString &url,bool networkAllowed)const{
 void Engine::cacheOfflineArtwork(){
     if(!connected_||!configured_||!downloadNetworkAllowed())return;
     // Save cover references from the retained metadata; no account cookies or extra provider.
-    for(const auto &x:offline_){auto url=x.toMap().value("artworkUrl").toString();if(coverHost(QUrl(url))&&!artworkSource(url,false).startsWith("file:")&&!artworkPending_.contains(url)&&!artworkResolved_.contains(url))artworkPending_.append(url);}
+    QSet<QString> seen;for(const auto &url:artworkPending_)seen.insert(url);
+    for(const auto &x:offline_){auto url=x.toMap().value("artworkUrl").toString();if(seen.contains(url)||artworkResolved_.contains(url))continue;seen.insert(url);if(coverHost(QUrl(url))&&!artworkSource(url,false).startsWith("file:"))artworkPending_.append(url);}
     cacheNextArtwork();
 }
 void Engine::cacheNextArtwork(){
@@ -1130,7 +1152,7 @@ void Engine::cacheNextArtwork(){
         }return;
     }
     const auto url=artworkPending_.takeFirst(),dir=configDir_;artworkResolved_.insert(url);artworkActive_=true;
-    run([url,dir]{auto u=url.toUtf8(),d=dir.toUtf8();return success(SFCacheArtwork(d.data(),u.data()),"Cover unavailable");},[this](const QVariantMap&r){artworkActive_=false;if(!r.contains("error")){++artworkRevision_;emit artworkChanged();}cacheNextArtwork();},false,&artworkPool_);
+    run([url,dir]{auto u=url.toUtf8(),d=dir.toUtf8();return success(SFCacheArtwork(d.data(),u.data()),"Cover unavailable");},[this,url](const QVariantMap&r){artworkActive_=false;if(!r.contains("error")){++artworkRevision_;emit artworkCached(url);emit artworkChanged();}cacheNextArtwork();},false,&artworkPool_);
 }
 void Engine::syncPins(){if(!configured_||!localDataUnlocked_)return;QVariantList ids;for(const auto &x:offline_)if(validID(idOf(x.toMap())))ids.append(idOf(x.toMap()));if(validID(activeDownloadId_))ids.append(activeDownloadId_);auto d=configDir_.toUtf8(),j=QJsonDocument::fromVariant(ids).toJson(QJsonDocument::Compact);if(!SFSetPins(d.data(),j.data()))setMessage("Could not protect downloaded music from eviction");}
 void Engine::toggleCurrentFavourite(){if(radioActive_){auto t=current_;t["id"]=t["stationId"];toggleRadioFavorite(t);return;}if(!canStageChanges()||!validID(idOf(current_)))return;int state=favoriteState("track",idOf(current_));if(state<0){if(!networkAvailable()||!connected_){setMessage("Unknown favourite status offline; use Actions to choose Save or Remove");return;}refreshFavorites("track");setMessage("Loading favourite status; try again shortly");return;}setFavorite("track",idOf(current_),state==0);}
@@ -1266,11 +1288,11 @@ QString Engine::changeOwner()const{
     auto id=QJsonDocument::fromJson(f.readAll()).object().value("userId").toString();return validID(id)?id:QString();
 }
 bool Engine::canStageChanges()const{return !changeOwner().isEmpty();}
-void Engine::rememberLibrarySnapshot(const QString &kind,const QVariantList &rows){
-    const auto uid=changeOwner();if(uid.isEmpty()||!connected_||rows.size()>10000)return;
-    for(const auto &v:librarySnapshots_){const auto row=v.toMap();if(row.value("owner").toString()==uid&&row.value("kind").toString()==kind&&row.value("rows").toList()==rows)return;}
+bool Engine::rememberLibrarySnapshot(const QString &kind,const QVariantList &rows){
+    const auto uid=changeOwner();if(uid.isEmpty()||!connected_||rows.size()>10000)return false;
+    for(const auto &v:librarySnapshots_){const auto row=v.toMap();if(row.value("owner").toString()==uid&&row.value("kind").toString()==kind&&row.value("rows").toList()==rows)return true;}
     auto next=librarySnapshots_;for(int i=next.size()-1;i>=0;--i)if(next[i].toMap().value("kind").toString()==kind)next.removeAt(i);
-    next.append(QVariantMap{{"owner",uid},{"kind",kind},{"rows",rows}});if(writeList(dir_+"/library-snapshots.json",next))librarySnapshots_=next;
+    next.append(QVariantMap{{"owner",uid},{"kind",kind},{"rows",rows}});if(!writeList(dir_+"/library-snapshots.json",next))return false;librarySnapshots_=next;librarySnapshotVersions_[kind]=librarySnapshotVersions_.value(kind,1)+1;return true;
 }
 void Engine::loadLibrarySnapshots(){const auto owner=changeOwner();if(owner.isEmpty())return;for(const auto &v:librarySnapshots_){auto p=v.toMap();if(p.value("owner").toString()!=owner)continue;const auto kind=p.value("kind").toString();QSet<QString> ids;for(const auto &r:p.value("rows").toList())if(validID(idOf(r.toMap())))ids.insert(idOf(r.toMap()));favouriteIds_[kind]=ids;knownFavourites_.insert(kind);}}
 bool Engine::stageChange(QVariantMap p){

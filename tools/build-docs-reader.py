@@ -17,7 +17,7 @@ GROUPS = {
     'Start': ['README.md', 'START-HERE.md', 'docs/INSTALLATION.md', 'docs/USER-GUIDE.md', 'docs/LANGUAGES.md', 'docs/SCREENSHOTS.md'],
     'Maintenance': ['docs/BUILDING.md', 'docs/DEPENDENCIES.md', 'docs/ARCHITECTURE.md', 'docs/COMPATIBILITY.md', 'docs/MAINTENANCE.md', 'CONTRIBUTING.md', 'branding/README.md'],
     'Privacy and security': ['PRIVACY.md', 'SECURITY.md', 'THIRD-PARTY-NOTICES.md', 'LICENSE', 'LICENSE.bootstrap'],
-    'Release': ['RELEASE-NOTES.md', 'RELEASE-CHECKLIST.md', 'CHANGELOG.md', 'docs/HOST-VALIDATION-1.1.1.md', 'docs/HOST-VALIDATION-1.1.0.md', 'docs/HOST-VALIDATION-1.0.0.md', 'tests/DEVICE-TESTS.md'],
+    'Release': ['RELEASE-NOTES.md', 'RELEASE-CHECKLIST.md', 'CHANGELOG.md', 'docs/HOST-VALIDATION-1.1.2.md', 'docs/HOST-VALIDATION-1.1.1.md', 'docs/HOST-VALIDATION-1.1.0.md', 'docs/HOST-VALIDATION-1.0.0.md', 'tests/DEVICE-TESTS.md'],
 }
 LABELS = {'README.md': 'Overview', 'START-HERE.md': 'Quick start', 'LICENSE': 'AGPL licence', 'LICENSE.bootstrap': 'Bootstrap licence'}
 

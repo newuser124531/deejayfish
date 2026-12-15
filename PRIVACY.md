@@ -10,6 +10,10 @@ The primary credential stays in the root private directory. Linked profiles use 
 
 Saved audio retains service encryption. The local main-profile verification receipt is valid for up to 30 days; linked profile cold starts require online verification. Sharing copies a public Deezer URL. No saved audio export is provided. Privileged filesystem access and audio recording are outside the app's control.
 
+## Local listening history
+
+Settings → Privacy can disable recording new local history for the active profile or clear the existing local history after confirmation. Turning recording off does not erase existing history. Clearing the history does not erase account-side listening history, queues, downloads, or other device metadata; it suppresses immediate re-recording of the current song. These settings do not prevent service-side processing.
+
 ## Connections
 
 | Destination | Purpose |

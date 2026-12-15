@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.2
+
+- Stable collection headers and debounced local filtering; consistent section spacing across Home and Discover.
+- Punctuated track numbers, compact podcast icons and consistent action-row typography.
+- Grouped settings, sorted language picker, local history controls, in-app Deezer links and About and tools.
+- Versioned library snapshots, indexed saved-track membership, direct cache lookup and targeted artwork refresh.
+- Existing authentication, playback and encrypted offline safeguards retained.
+
 ## 1.1.1
 
 - Show cached account-owned collections immediately, deduplicate in-flight requests and briefly reuse a freshly verified metadata snapshot. Refresh remains available explicitly.

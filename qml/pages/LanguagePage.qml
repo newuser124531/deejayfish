@@ -8,7 +8,7 @@ DeejayPage {
         Column { id: col; width: parent.width
             PageHeader { title: I18n.t(engine.uiLanguage,"Language") }
             ActionRow { title: I18n.t(engine.uiLanguage,"System language"); active: engine.uiLanguage==="system"; navigate: false; glyph: active?"icon-m-accept":""; onClicked: engine.setUiLanguage("system") }
-            Repeater { model: I18n.languages
+            Repeater { model: I18n.sortedLanguages()
                 ActionRow { title: modelData.name; active: engine.uiLanguage===modelData.code; navigate: false; glyph: active?"icon-m-accept":""; onClicked: engine.setUiLanguage(modelData.code) }
             }
         }

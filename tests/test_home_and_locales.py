@@ -5,11 +5,11 @@ ROOT=Path(__file__).resolve().parents[1]
 class HomeAndLocalesTests(unittest.TestCase):
     def test_home_navigation_and_horizontal_shelves(self):
         home=(ROOT/'qml/pages/HomePage.qml').read_text()
-        labels=['title: I18n.t(engine.uiLanguage,"Downloads")','title: I18n.t(engine.uiLanguage,"Podcasts")','title: I18n.t(engine.uiLanguage,"Radio")','heading: I18n.t(engine.uiLanguage,"Saved albums")','heading: I18n.t(engine.uiLanguage,"Saved playlists")','SectionHeader { text: I18n.t(engine.uiLanguage,"Discover")','title: "Flow"','title: I18n.t(engine.uiLanguage,"Discover")','title: I18n.t(engine.uiLanguage,"Charts")','text: I18n.t(engine.uiLanguage,"History")','engine.recent.slice(0,5)','title: I18n.t(engine.uiLanguage,"Settings")']
+        labels=['title: I18n.t(engine.uiLanguage,"Downloads")','title: I18n.t(engine.uiLanguage,"Podcasts")','title: I18n.t(engine.uiLanguage,"Radio")','heading: I18n.t(engine.uiLanguage,"Saved albums")','heading: I18n.t(engine.uiLanguage,"Saved playlists")','SectionHeading { text: I18n.t(engine.uiLanguage,"Discover")','title: "Flow"','title: I18n.t(engine.uiLanguage,"Discover")','title: I18n.t(engine.uiLanguage,"Charts")','text: I18n.t(engine.uiLanguage,"History")','engine.recent.slice(0,5)','title: I18n.t(engine.uiLanguage,"Settings")']
         positions=[home.index(s) for s in labels];self.assertEqual(positions,sorted(positions))
         shelf=(ROOT/'qml/components/HomeShelf.qml').read_text()
         self.assertIn('orientation: ListView.Horizontal',shelf)
-        self.assertIn('maximumLineCount: 3',shelf)
+        self.assertIn('maximumLineCount: shelf.titleLines',shelf)
         self.assertIn('cacheBuffer: 0',shelf)
         self.assertEqual(home.count('HomeShelf {'),2)
     def test_locale_catalogue_and_persistence(self):
