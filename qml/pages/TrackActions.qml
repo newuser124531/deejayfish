@@ -25,8 +25,8 @@ DeejayPage {
     property bool readyTracks: music.length>0 && collectionToken<0
     property bool canFavorite: entityType==="track"||entityType==="podcast"||collection
     property int favorite: {var revision=engine.libraryRevision;return canFavorite?engine.favoriteState(entityType,String(itemData.id)):-1}
-    property bool saved: {var count=engine.offline.length;return Browse.allSaved(music,function(id){return engine.isSaved(id)})}
-    property bool anySaved: {var count=engine.offline.length;for(var i=0;i<music.length;i++)if(engine.isSaved(String(music[i].id)))return true;return false}
+    property bool saved: {var count=engine.offlineCount;return Browse.allSaved(music,function(id){return engine.isSaved(id)})}
+    property bool anySaved: {var count=engine.offlineCount;for(var i=0;i<music.length;i++)if(engine.isSaved(String(music[i].id)))return true;return false}
     property bool canDownload: musical && entityType!=="artist" && readyTracks
     function load() {
         if(collectionToken>=0)return

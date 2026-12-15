@@ -13,7 +13,7 @@ DeejayPage {
     property bool music: hasTrack&&!engine.current.isEpisode&&!engine.liveRadio
     property bool canLyrics: engine.connected&&music
     property int favorite: {var rev=engine.libraryRevision;var n=engine.favoriteRadios.length;return engine.liveRadio?(engine.radioSaved(String(engine.current.stationId))?1:0):music?engine.favoriteState("track",String(engine.current.id)):-1}
-    property bool saved: {var n=engine.offline.length;return music&&engine.isSaved(String(engine.current.id))}
+    property bool saved: {var n=engine.offlineCount;return music&&engine.isSaved(String(engine.current.id))}
     property color accent: engine.purpleAccent?"#c5a0ff":Theme.highlightColor
     property int linkToken: -1
     property string linkType: ""

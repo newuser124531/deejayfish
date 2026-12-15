@@ -26,8 +26,8 @@ LOCAL_SHA=${LOCAL_SHA_LINE%% *}
 # The unique socket is private. A broken master fails rather than asking for a
 # new SSH password after the build. --resume can use a new authenticated master.
 ssh -o BatchMode=yes -S "$SOCKET" "$TARGET" 'mkdir -p "$HOME/Downloads"'
-scp -o BatchMode=yes -o ControlPath="$SOCKET" "$RPM" "$TARGET:Downloads/harbour-deejayfish-1.1.0.rpm"
-REMOTE_SHA_LINE=$(ssh -o BatchMode=yes -S "$SOCKET" "$TARGET" 'sha256sum "$HOME/Downloads/harbour-deejayfish-1.1.0.rpm"')
+scp -o BatchMode=yes -o ControlPath="$SOCKET" "$RPM" "$TARGET:Downloads/harbour-deejayfish-1.1.1.rpm"
+REMOTE_SHA_LINE=$(ssh -o BatchMode=yes -S "$SOCKET" "$TARGET" 'sha256sum "$HOME/Downloads/harbour-deejayfish-1.1.1.rpm"')
 REMOTE_SHA=${REMOTE_SHA_LINE%% *}
 [ "$LOCAL_SHA" = "$REMOTE_SHA" ] || { printf '%s\n' 'Transferred RPM checksum mismatch; not installing.' >&2; exit 1; }
-ssh -t -o BatchMode=yes -S "$SOCKET" "$TARGET" 'devel-su rpm -Uvh "$HOME/Downloads/harbour-deejayfish-1.1.0.rpm"'
+ssh -t -o BatchMode=yes -S "$SOCKET" "$TARGET" 'devel-su rpm -Uvh "$HOME/Downloads/harbour-deejayfish-1.1.1.rpm"'

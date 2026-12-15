@@ -6,7 +6,7 @@ Home opens your library, podcasts and radio, followed by horizontal shelves for 
 
 ## Library and queues
 
-Use the three-dot menu for song actions and long press for queue or selection actions. Drag a waiting queue row across the current track with shuffle off; playback stays on the current occurrence. The current track itself cannot be dragged. Sort collections by date or name and choose album grid or list. Playlist order changes require a complete, current list.
+Use the three-dot menu for song actions and long press for queue or selection actions. Drag a waiting queue row across the current track with shuffle off; playback stays on the current occurrence. The current track itself cannot be dragged. Sort collections by date or name and choose album grid or list. Previously loaded favourite songs, albums, artists and playlists open from the account-owned metadata snapshot while the service refreshes as needed. A successful refresh can be reused for 60 seconds; pull down to refresh explicitly. If the network fails, the last displayed collection remains available. First-time loading still requires a service response. Playlist order changes require a complete, current list.
 
 ## Offline listening
 

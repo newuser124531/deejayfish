@@ -23,6 +23,7 @@ docs/COMPATIBILITY.md
 docs/DEPENDENCIES.md
 docs/HOST-VALIDATION-1.0.0.md
 docs/HOST-VALIDATION-1.1.0.md
+docs/HOST-VALIDATION-1.1.1.md
 docs/INSTALLATION.md
 docs/LANGUAGES.md
 docs/MAINTENANCE.md
@@ -143,6 +144,8 @@ tests/test_integration_source.py
 tests/test_interaction_polish.js
 tests/test_interaction_polish.py
 tests/test_last_polish.py
+tests/test_library_latency.js
+tests/test_library_latency.py
 tests/test_linked_switch.py
 tests/test_native_login.js
 tests/test_next_source.py
@@ -166,6 +169,7 @@ tools/LoginMac.swift
 tools/album-identity-preimages.sha256
 tools/album-identity.patch
 tools/apply-1.1.0.py
+tools/apply-1.1.1.py
 tools/build-core.sh
 tools/build-docs-reader.py
 tools/curate-release.py
@@ -182,6 +186,7 @@ tools/prepare-private-repo.py
 tools/profile-client-preimages.sha256
 tools/profile-client.patch
 tools/publish-private-1.1.0-deejayfish.sh
+tools/publish-private-1.1.1-deejayfish.sh
 tools/security-device.sh
 tools/select_rpm.py
 tools/upgrade-go-deps.sh

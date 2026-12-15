@@ -123,6 +123,7 @@ Engine::Engine(QObject *parent):QObject(parent) {
     connect(&downloadTimer_,&QTimer::timeout,this,&Engine::updateDownloadNetwork);downloadTimer_.start(3000);
     connect(&bufferTimer_,&QTimer::timeout,this,[this]{retryRecovery();updateBuffer();});bufferTimer_.start(10000);
     connect(this,&Engine::queueChanged,this,[this]{if(bufferInFlight_)interruptBuffer();});
+    connect(this,&Engine::libraryChanged,this,[this]{libraryRefreshTimes_.clear();});
     connect(&castTimer_,&QTimer::timeout,this,[this]{castNetworkChanged();if(casting_&&!castBusy_)castCommand("GET_STATUS");});
     connect(&timer_,&QTimer::timeout,this,&Engine::poll);timer_.start(350);
     connect(&sleepTimer_,&QTimer::timeout,this,&Engine::checkSleep);
@@ -310,7 +311,7 @@ void Engine::login(const QString &session){
             DZStop();setMessage("Could not protect account data; sign-in cancelled");QCoreApplication::quit();return;
         }
         if(!linkedProfile())rootOwner_=uid;
-        account_=r;connected_=true;knownFavourites_.clear();loadingFavourites_.clear();
+        account_=r;connected_=true;knownFavourites_.clear();loadingFavourites_.clear();libraryRefreshTimes_.clear();
         unlockLocalData();
         if(!premium()){if(offlineMode_)DZStop();revokeOfflineAccess();status_="Stopped";emit playbackChanged();}
         if(!linkedProfile()&&!privateWrite(sessionPath(),secret)){revokeOfflineAccess();setMessage("Signed in, but could not save session");}
@@ -448,6 +449,35 @@ bool Engine::rememberOfflineTrackAlbum(const QString &id,const QVariantMap &resu
     if(!changed)return false;
     if(!writeList(dir_+"/offline.json",saved))return false;offline_=saved;emit offlineChanged();return true;
 }
+QVariantMap Engine::cachedLibrary(const QString &kind) const {
+    const auto owner=changeOwner(), type=libraryType(kind);
+    if(owner.isEmpty()||type.isEmpty()||signingOut_||profileSelecting_)return {};
+    for(const auto &v:librarySnapshots_){const auto row=v.toMap();if(row.value("owner").toString()==owner&&row.value("kind").toString()==type)return {{"items",row.value("rows").toList()},{"cached",true}};}
+    return {};
+}
+int Engine::requestLibrary(const QString &kind,bool force){
+    const auto type=libraryType(kind);
+    const auto age=nowSeconds()-libraryRefreshTimes_.value(type,0);
+    if(!force&&!type.isEmpty()&&connected_&&networkAvailable()&&!libraryRequests_.contains(kind)&&libraryRefreshTimes_.contains(type)&&age>=0&&age<60){
+        const auto snapshot=cachedLibrary(kind);
+        if(snapshot.contains("items")){
+            const int token=++token_; const auto owner=changeOwner();
+            QTimer::singleShot(0,this,[this,token,owner,snapshot]{
+                if(signingOut_||profileSelecting_||owner.isEmpty()||changeOwner()!=owner){emit response(token,err("Library unavailable"));return;}
+                // If a mutation occurred, the page's libraryChanged handler
+                // requests a fresh result after this queued response.
+                emit response(token,snapshot);
+            });return token;
+        }
+    }
+    return request(kind,QString());
+}
+void Engine::finishLibraryRequest(const QString &kind,int token,const QVariantMap &r){
+    const auto tokens=libraryRequests_.take(kind);
+    acceptLibrary(kind,r);
+    if(tokens.isEmpty())emit response(token,r);
+    else for(int waiting:tokens)emit response(waiting,r);
+}
 int Engine::request(const QString &kind,const QString &arg) {
     int token=++token_;
     if(kind=="switchProfile"){selectFamilyProfile(token,arg);return token;}
@@ -460,6 +490,10 @@ int Engine::request(const QString &kind,const QString &arg) {
         if(!k.isEmpty()&&!owner.isEmpty())for(const auto &v:librarySnapshots_){auto row=v.toMap();if(row.value("owner").toString()==owner&&row.value("kind").toString()==k){auto rows=row.value("rows").toList();QTimer::singleShot(0,this,[this,token,rows]{emit response(token,QVariantMap{{"items",rows},{"cached",true}});});return token;}}
         QTimer::singleShot(0,this,[this,token]{emit response(token,err("Sign in to browse"));});return token;
     }
+    if(arg.isEmpty()&&!libraryType(kind).isEmpty()){
+        if(libraryRequests_.contains(kind)){libraryRequests_[kind].append(token);return token;}
+        libraryRequests_[kind].append(token);
+    }
     if(kind=="album"||kind=="offlineAlbumCatalog"||kind=="offlineTrackAlbum"){
         const bool background=kind!="album",link=kind=="offlineTrackAlbum";
         if(!validID(arg)||!localDataUnlocked_||profileSelecting_||signingOut_){QTimer::singleShot(0,this,[this,token]{emit response(token,err("Album details unavailable"));});return token;}
@@ -471,7 +505,7 @@ int Engine::request(const QString &kind,const QString &arg) {
     }
     if(kind=="favoritePodcasts"||kind=="editorialList"||kind=="editorialSelection"||kind=="editorialReleases"||kind=="artistInfo"||kind=="albumInfo"||kind=="radioSearch"||kind=="discover"||kind=="favoriteDates"||kind=="flowConfigs"||kind=="madeForMe"||kind=="flowConfig"||kind=="smartTracklist"||kind=="syncedLyrics"||kind=="playlistDetails"||kind=="artistTours"||kind=="albumCredits"){
         const auto path=sessionPath(), uid=account_.value("userId").toString();
-        run([this,kind,arg,path,uid]{return pipeRequest(kind,arg,uid,path);},[this,token,kind](const QVariantMap&r){if(kind=="favoritePodcasts")acceptLibrary(kind,r);emit response(token,r);},kind!="favoriteDates",kind=="favoriteDates"?&datePool_:&browsePool_);return token;
+        run([this,kind,arg,path,uid]{return pipeRequest(kind,arg,uid,path);},[this,token,kind](const QVariantMap&r){if(kind=="favoritePodcasts")finishLibraryRequest(kind,token,r);else emit response(token,r);},kind!="favoriteDates",kind=="favoriteDates"?&datePool_:&browsePool_);return token;
     }
     if(kind=="profileArtists" || kind=="profileAlbums"){
         const QString path=sessionPath();
@@ -485,7 +519,7 @@ int Engine::request(const QString &kind,const QString &arg) {
             session.fill('\0');
             if(r.contains("error"))return err("Could not load your saved Deezer collection. Check the connection and retry.");
             return r;
-        },[this,token,kind](const QVariantMap&r){acceptLibrary(kind,r);emit response(token,r);});
+        },[this,token,kind](const QVariantMap&r){finishLibraryRequest(kind,token,r);});
         return token;
     }
     run([kind,arg]{QByteArray a=arg.toUtf8();
@@ -504,7 +538,7 @@ int Engine::request(const QString &kind,const QString &arg) {
         if(kind=="trackLinks")return json(SFTrackLinks(a.data()));
         if(kind=="favoriteIds")return json(DZFavoriteIDsJSON());
         return err("Unsupported request");
-    },[this,token,kind](const QVariantMap &r){acceptLibrary(kind,r);emit response(token,r);});return token;
+    },[this,token,kind](const QVariantMap &r){if(!libraryType(kind).isEmpty())finishLibraryRequest(kind,token,r);else emit response(token,r);});return token;
 }
 void Engine::playList(const QVariantList &tracks,int i,bool flow){
     if(casting()){setMessage("Disconnect Cast before changing the local queue");return;}
@@ -900,7 +934,11 @@ void Engine::acceptLibrary(const QString &requestKind,const QVariantMap &r){
     if(!r.contains(field)&&!r.contains("items"))return;
     auto rows=r.value(field,r.value("items")).toList();QSet<QString> ids;
     for(const auto &row:rows){auto id=idOf(row.toMap());if(validID(id))ids.insert(id);}
-    rememberLibrarySnapshot(kind,rows);favouriteIds_[kind]=ids;knownFavourites_.insert(kind);++libraryRevision_;emit libraryStateChanged();
+    rememberLibrarySnapshot(kind,rows);
+    const auto cached=cachedLibrary(requestKind);
+    if(cached.contains("items")&&cached.value("items").toList()==rows)libraryRefreshTimes_[kind]=nowSeconds();
+    const bool changed=!knownFavourites_.contains(kind)||favouriteIds_.value(kind)!=ids;
+    favouriteIds_[kind]=ids;knownFavourites_.insert(kind);if(changed){++libraryRevision_;emit libraryStateChanged();}
 }
 void Engine::refreshFavorites(const QString &kind){
     if(!connected_||knownFavourites_.contains(kind)||loadingFavourites_.contains(kind))return;
@@ -1230,6 +1268,7 @@ QString Engine::changeOwner()const{
 bool Engine::canStageChanges()const{return !changeOwner().isEmpty();}
 void Engine::rememberLibrarySnapshot(const QString &kind,const QVariantList &rows){
     const auto uid=changeOwner();if(uid.isEmpty()||!connected_||rows.size()>10000)return;
+    for(const auto &v:librarySnapshots_){const auto row=v.toMap();if(row.value("owner").toString()==uid&&row.value("kind").toString()==kind&&row.value("rows").toList()==rows)return;}
     auto next=librarySnapshots_;for(int i=next.size()-1;i>=0;--i)if(next[i].toMap().value("kind").toString()==kind)next.removeAt(i);
     next.append(QVariantMap{{"owner",uid},{"kind",kind},{"rows",rows}});if(writeList(dir_+"/library-snapshots.json",next))librarySnapshots_=next;
 }

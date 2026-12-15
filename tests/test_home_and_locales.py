@@ -8,9 +8,9 @@ class HomeAndLocalesTests(unittest.TestCase):
         labels=['title: I18n.t(engine.uiLanguage,"Downloads")','title: I18n.t(engine.uiLanguage,"Podcasts")','title: I18n.t(engine.uiLanguage,"Radio")','heading: I18n.t(engine.uiLanguage,"Saved albums")','heading: I18n.t(engine.uiLanguage,"Saved playlists")','SectionHeader { text: I18n.t(engine.uiLanguage,"Discover")','title: "Flow"','title: I18n.t(engine.uiLanguage,"Discover")','title: I18n.t(engine.uiLanguage,"Charts")','text: I18n.t(engine.uiLanguage,"History")','engine.recent.slice(0,5)','title: I18n.t(engine.uiLanguage,"Settings")']
         positions=[home.index(s) for s in labels];self.assertEqual(positions,sorted(positions))
         shelf=(ROOT/'qml/components/HomeShelf.qml').read_text()
-        self.assertIn('flickableDirection: Flickable.HorizontalFlick',shelf)
+        self.assertIn('orientation: ListView.Horizontal',shelf)
         self.assertIn('maximumLineCount: 3',shelf)
-        self.assertIn('contentWidth: cards.width+2*Theme.horizontalPageMargin',shelf)
+        self.assertIn('cacheBuffer: 0',shelf)
         self.assertEqual(home.count('HomeShelf {'),2)
     def test_locale_catalogue_and_persistence(self):
         source=(ROOT/'qml/components/Locale.js').read_text()

@@ -59,7 +59,7 @@ function extract(name) {
 }
 let calls=[], applied=[];
 Object.assign(context,{
- initialised:true,searchMode:true,libraryDirty:false,search:{text:''},requestToken:-1,requestQuery:'',completedQuery:'',loading:false,kind:'search',groups:[],tracks:[],rows:[],errorText:'',
+ initialised:true,searchMode:true,libraryCollection:false,libraryDirty:false,search:{text:''},requestToken:-1,requestQuery:'',completedQuery:'',loading:false,kind:'search',groups:[],tracks:[],rows:[],errorText:'',
  searchTimer:{running:false,stop(){this.running=false;},restart(){this.running=true;}},
  engine:{request(kind,q){calls.push(q);return calls.length;}},
  stopSelecting(){},

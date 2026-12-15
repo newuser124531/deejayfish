@@ -16,26 +16,40 @@ DeejayPage {
     property bool shelfDirty: true
     function refreshShelves() {
         var day=Math.floor(Date.now()/86400000);
-        albumShelf=Browse.homeShelf(albums,engine.recent,"album",day);
-        playlistShelf=Browse.homeShelf(playlists,engine.recent,"playlist",day+31);
+        var a=Browse.homeShelf(albums,engine.recent,"album",day),p=Browse.homeShelf(playlists,engine.recent,"playlist",day+31);
+        if(JSON.stringify(albumShelf)!==JSON.stringify(a))albumShelf=a;
+        if(JSON.stringify(playlistShelf)!==JSON.stringify(p))playlistShelf=p;
         shelfDirty=false;
     }
     function openSaved(type,item) {pageStack.push(Qt.resolvedUrl("BrowsePage.qml"),{kind:type,titleText:Browse.title(item),argument:String(item.id),detailItem:item})}
     property string albumError: ""
     property bool albumDirty: true
+    property bool playlistDirty: true
+    property bool forceShelfRefresh: false
     property bool wasConnected: false
     property bool wasConnecting: false
     property bool initialLoginShown: false
     function browse(k,t,a) { pageStack.push(Qt.resolvedUrl("BrowsePage.qml"), {kind:k,titleText:t,argument:a || ""}) }
     function showPlayer() { pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml")) }
-    function refreshAlbums() {
-        if(!engine.connected)return;
-        if(albumToken>=0||playlistToken>=0){albumDirty=true;return;}
-        albumDirty=false;albumError="";
-        albumToken=engine.request("profileAlbums","");playlistToken=engine.request("playlists","");
+    function loadShelvesFromCache() {
+        var a=engine.cachedLibrary("profileAlbums"),p=engine.cachedLibrary("playlists");
+        if(a.cached)albums=Browse.valid(a.items);
+        if(p.cached)playlists=Browse.valid(p.items);
+        refreshShelves();
     }
+    function refreshAlbums(force) {
+        if(force){albumDirty=true;playlistDirty=true;forceShelfRefresh=true;}
+        if(engine.connected&&status===PageStatus.Active&&(albumDirty||playlistDirty))shelfTimer.restart();
+    }
+    function fetchNextShelf() {
+        if(!engine.connected||status!==PageStatus.Active||engine.busy||albumToken>=0||playlistToken>=0)return;
+        if(albumDirty){albumDirty=false;albumToken=engine.requestLibrary("profileAlbums",forceShelfRefresh);}
+        else if(playlistDirty){playlistDirty=false;playlistToken=engine.requestLibrary("playlists",forceShelfRefresh);}
+        else forceShelfRefresh=false;
+    }
+    Timer { id: shelfTimer; interval: 350; repeat: false; onTriggered: home.fetchNextShelf() }
     function actions(type,item) { pageStack.push(Qt.resolvedUrl("TrackActions.qml"),{entityType:type,entity:item}) }
-    Component.onCompleted: {wasConnected=engine.connected;refreshAlbums();startup.start()}
+    Component.onCompleted: {wasConnected=engine.connected;if(engine.connected)loadShelvesFromCache();refreshAlbums();startup.start()}
     Timer { id: startup; interval: 300; onTriggered: {
         if(engine.savedSession&&!engine.connected){if(engine.ready&&!engine.networkAvailable()){home.browse("offline","Downloads","");}else engine.restoreSession()}
         else if(!home.initialLoginShown&&home.status===PageStatus.Active&&engine.configured&&!engine.savedSession&&!engine.connected&&!engine.connecting&&!engine.linkedProfile){
@@ -43,27 +57,28 @@ DeejayPage {
         }
     } }
     onStatusChanged: if(status===PageStatus.Active){
-        if(engine.connected&&albumDirty)refreshAlbums();if(shelfDirty)refreshShelves()
+        if(engine.connected&&(albumDirty||playlistDirty))refreshAlbums();if(shelfDirty)refreshShelves()
         if(!home.initialLoginShown&&!engine.savedSession&&!engine.connected&&!engine.linkedProfile&&engine.configured)startup.restart()
     }
     Connections { target: engine
-        onAccountChanged: {var failed=home.wasConnecting&&!engine.connecting&&!engine.connected;home.wasConnecting=engine.connecting;if(failed&&engine.ready&&home.status===PageStatus.Active&&!engine.current.id)home.browse("offline","Downloads", "");if(engine.connected&&!home.wasConnected){home.wasConnected=true;home.albumDirty=true;home.refreshAlbums()}else if(!engine.connected){home.wasConnected=false;home.albums=[];home.playlists=[];home.albumShelf=[];home.playlistShelf=[];home.albumToken=-1;home.playlistToken=-1;home.albumDirty=true}}
-        onLibraryChanged: {home.albumDirty=true;if(home.status===PageStatus.Active)home.refreshAlbums()}
+        onAccountChanged: {var failed=home.wasConnecting&&!engine.connecting&&!engine.connected;home.wasConnecting=engine.connecting;if(failed&&engine.ready&&home.status===PageStatus.Active&&!engine.current.id)home.browse("offline","Downloads", "");if(engine.connected&&!home.wasConnected){home.wasConnected=true;home.albumDirty=true;home.playlistDirty=true;home.loadShelvesFromCache();home.refreshAlbums()}else if(!engine.connected){home.wasConnected=false;home.albums=[];home.playlists=[];home.albumShelf=[];home.playlistShelf=[];home.albumToken=-1;home.playlistToken=-1;home.albumDirty=true;home.playlistDirty=true;home.forceShelfRefresh=false;shelfTimer.stop()}}
+        onLibraryChanged: home.refreshAlbums(true)
+        onBusyChanged: if(!engine.busy)home.refreshAlbums()
         onRecentChanged: home.shelfDirty=true
         onResponse: {
             if(token===home.albumToken){home.albumToken=-1;home.albumError=result.error||"";if(!home.albumError&&engine.connected)home.albums=Browse.valid(result.items||result.albums||[]);}
             else if(token===home.playlistToken){home.playlistToken=-1;if(!result.error&&engine.connected)home.playlists=Browse.valid(result.items||result.playlists||[]);}
             else return;
-            if(home.albumToken<0&&home.playlistToken<0){home.refreshShelves();if(home.albumDirty&&home.status===PageStatus.Active)home.refreshAlbums();}
+            home.refreshShelves();if(home.albumToken<0&&home.playlistToken<0){if(!home.albumDirty&&!home.playlistDirty)home.forceShelfRefresh=false;else home.refreshAlbums();}
         }
     }
     MiniPlayer { id: mini; anchors.bottom: parent.bottom; width: parent.width; onOpenPlayer: home.showPlayer() }
     SilicaFlickable {
-        anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: mini.top
-        contentHeight: content.height+Theme.paddingLarge; clip: true
-        MusicMenu { homePage: true; canRefresh: engine.connected || engine.savedSession; onRefreshRequested: {if(engine.connected)home.refreshAlbums();else engine.restoreSession()} onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
+        anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(0, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall/2) : 0; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: mini.top
+        contentHeight: content.height+Theme.paddingMedium; clip: true
+        MusicMenu { homePage: true; canRefresh: engine.connected || engine.savedSession; onRefreshRequested: {if(engine.connected)home.refreshAlbums(true);else engine.restoreSession()} onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml")) }
         Column {
-            id: content; width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale
+            id: content; width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale*0.65
             PageHeader {
                 title: I18n.t(engine.uiLanguage,"Music")
                 // Reuse the subtitle rather than reserving a second full row.
@@ -102,7 +117,7 @@ DeejayPage {
                     LibraryTile { width: (parent.width-parent.spacing)/2; title: I18n.t(engine.uiLanguage,modelData.t); subtitle: modelData.s; glyph: modelData.g; onClicked: home.browse(modelData.k,modelData.t,"") }
                 }
             }
-            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.localDataUnlocked; title: I18n.t(engine.uiLanguage,"Downloads"); subtitle: engine.offline.length+" saved tracks"; glyph: "icon-m-storage"; onClicked: home.browse("offline","Downloads","") }
+            LibraryTile { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.localDataUnlocked; title: I18n.t(engine.uiLanguage,"Downloads"); subtitle: engine.offlineCount+" saved tracks"; glyph: "icon-m-storage"; onClicked: home.browse("offline","Downloads","") }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: engine.downloading; text: engine.downloadStatus; wrapMode: Text.Wrap; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale }
             ActionRow { visible: engine.localDataUnlocked&&engine.downloadQueue.length>0; title: I18n.t(engine.uiLanguage,"Download queue"); subtitle: engine.downloadQueue.length+" remaining"; glyph: "icon-m-transfer"; onClicked: pageStack.push(Qt.resolvedUrl("DownloadQueuePage.qml")) }
             Row { x: Theme.horizontalPageMargin; width: parent.width-2*x; spacing: Theme.paddingSmall*engine.uiDensityScale; visible: engine.connected
@@ -117,12 +132,12 @@ DeejayPage {
                 LibraryTile { width: (parent.width-parent.spacing)/2; title: I18n.t(engine.uiLanguage,"Discover"); glyph: "icon-m-music"; onClicked: pageStack.push(Qt.resolvedUrl("DiscoverPage.qml")) }
                 LibraryTile { width: (parent.width-parent.spacing)/2; title: I18n.t(engine.uiLanguage,"Charts"); glyph: "icon-m-levels"; onClicked: home.browse("charts","Charts","") }
             }
-            BackgroundItem { width: parent.width; height: Theme.itemSizeSmall; visible: engine.connected && engine.recent.length>0; onClicked: home.browse("recent","Recently played","")
+            BackgroundItem { width: parent.width; height: Theme.itemSizeSmall*0.86; visible: engine.connected && engine.recent.length>0; onClicked: home.browse("recent","Recently played","")
                 Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: I18n.t(engine.uiLanguage,"History"); font.pixelSize: Theme.fontSizeLarge*engine.uiTextScale }
                 Label { anchors.right: parent.right; anchors.rightMargin: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: I18n.t(engine.uiLanguage,"See all  ›"); font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; color: engine.purpleAccent?"#c5a0ff":Theme.highlightColor }
             }
             Repeater { model: engine.connected?engine.recent.slice(0,5):[]
-                ListItem { id: recentRow; width: content.width; contentHeight: Math.max(Theme.itemSizeSmall,Theme.itemSizeMedium*engine.uiDensityScale,recentWords.implicitHeight+2*Theme.paddingSmall*engine.uiDensityScale,recentArt.height+Theme.paddingSmall*engine.uiDensityScale); onClicked: {if(engine.connected)engine.playList(engine.recent,index,false);else if(engine.isSaved(String(modelData.id)))engine.playOffline([modelData],0)}
+                ListItem { id: recentRow; width: content.width; contentHeight: Math.max(Theme.itemSizeSmall*0.85,recentWords.implicitHeight+Theme.paddingSmall*engine.uiDensityScale,recentArt.height+Theme.paddingSmall*engine.uiDensityScale); onClicked: {if(engine.connected)engine.playList(engine.recent,index,false);else if(engine.isSaved(String(modelData.id)))engine.playOffline([modelData],0)}
                     Artwork { id: recentArt; x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; width: Math.min(Theme.itemSizeSmall*1.15,Theme.itemSizeSmall*engine.uiDensityScale); height: width; artworkUrl: modelData.artworkUrl || "" }
                     OverflowButton { id: recentMore; anchors.right: parent.right; anchors.rightMargin: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; onClicked: home.actions("track",modelData) }
                     Column { id: recentWords; anchors.left: recentArt.right; anchors.leftMargin: Theme.paddingMedium; anchors.right: recentMore.left; anchors.verticalCenter: parent.verticalCenter

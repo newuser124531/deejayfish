@@ -7,6 +7,7 @@
 #include <QLockFile>
 #include <QSet>
 #include <QHash>
+#include <QList>
 #include <memory>
 #include <QThreadPool>
 #include <QFutureWatcher>
@@ -54,6 +55,7 @@ class Engine : public QObject {
     Q_PROPERTY(QVariantList queue READ queue NOTIFY queueChanged)
     Q_PROPERTY(int queueIndex READ queueIndex NOTIFY queueChanged)
     Q_PROPERTY(QVariantList offline READ offline NOTIFY offlineChanged)
+    Q_PROPERTY(int offlineCount READ offlineCount NOTIFY offlineChanged)
     Q_PROPERTY(QVariantMap offlineAlbumCatalogs READ offlineAlbumCatalogs NOTIFY offlineChanged)
     Q_PROPERTY(bool offlineCacheVerified READ offlineCacheVerified NOTIFY offlineChanged)
     Q_PROPERTY(QVariantList artists READ artists NOTIFY artistsChanged)
@@ -148,6 +150,7 @@ public:
     QVariantList queue() const { return queue_; }
     int queueIndex() const { return index_; }
     QVariantList offline() const { return localDataUnlocked_?offline_:QVariantList{}; }
+    int offlineCount() const { return localDataUnlocked_?offline_.size():0; }
     QVariantMap offlineAlbumCatalogs() const { return localDataUnlocked_?albumCatalogs_:QVariantMap{}; }
     bool offlineCacheVerified() const { return localDataUnlocked_&&offlineCacheVerified_; }
     QVariantList artists() const { return localDataUnlocked_?artists_:QVariantList{}; }
@@ -186,7 +189,7 @@ public:
     int uiPlainBackground() const { return uiPlainBackground_; }
     int uiIconSize() const { return uiIconSize_; }
     qreal uiTextScale() const { return uiTextSize_==0?0.90:uiTextSize_==2?1.15:1.0; }
-    qreal uiDensityScale() const { return uiDensity_==0?0.72:uiDensity_==2?1.42:1.0; }
+    qreal uiDensityScale() const { return uiDensity_==0?0.72:uiDensity_==2?1.25:0.90; }
     qreal uiIconScale() const { return uiIconSize_==0?0.85:uiIconSize_==2?1.15:1.0; }
     Q_INVOKABLE void setAppearance(const QString &key,int value);
     QVariantList favoriteRadios() const { return localDataUnlocked_?radios_:QVariantList{}; }
@@ -215,6 +218,8 @@ public:
     Q_INVOKABLE void playOffline(const QVariantList &tracks,int index);
     Q_INVOKABLE void forgetSession();
     Q_INVOKABLE int request(const QString &kind, const QString &arg=QString());
+    Q_INVOKABLE QVariantMap cachedLibrary(const QString &kind) const;
+    Q_INVOKABLE int requestLibrary(const QString &kind, bool force=false);
     Q_INVOKABLE void playList(const QVariantList &tracks,int index=0, bool flow=false);
     Q_INVOKABLE void playEpisode(const QVariantMap &episode);
     Q_INVOKABLE void playIndex(int index);
@@ -265,6 +270,7 @@ private:
     QString changeOwner() const;
     bool stageChange(QVariantMap payload);
     void rememberLibrarySnapshot(const QString &kind,const QVariantList &rows);
+    void finishLibraryRequest(const QString &kind,int token,const QVariantMap &result);
     void loadLibrarySnapshots();
     void checkSleep();
     bool castNetworkAllowed() const;
@@ -323,6 +329,8 @@ private:
     std::unique_ptr<QMediaPlayer> radioPlayer_;
     bool radioActive_=false;
     QHash<QString,QSet<QString>> favouriteIds_;
+    QHash<QString,QList<int>> libraryRequests_;
+    QHash<QString,qlonglong> libraryRefreshTimes_;
     QSet<QString> knownFavourites_, loadingFavourites_, artworkResolved_;
     int libraryRevision_=0;
     bool albumGrid_=false, purpleAccent_=true, removingDownloads_=false;

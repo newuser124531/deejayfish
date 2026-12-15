@@ -43,15 +43,15 @@ class AppearanceDownloadsTests(unittest.TestCase):
     def test_numbered_album_rows_conserve_title_space(self):
         page = (ROOT / 'qml/pages/BrowsePage.qml').read_text()
         block = page[page.index('id: albumNumber;'):page.index('id: art; visible:')]
-        self.assertIn('horizontalAlignment: Text.AlignHCenter', block)
+        self.assertIn('horizontalAlignment: Text.AlignRight', block)
         self.assertIn('numberMeasure.implicitWidth', block)
         self.assertNotIn('width: Math.max(Theme.itemSizeSmall,implicitWidth)', block)
-        self.assertIn('itemDelegate.numberedTrack?Theme.paddingSmall:Theme.paddingMedium', page)
-        self.assertIn('itemDelegate.numberedTrack?0:Theme.paddingSmall', page)
+        self.assertIn('itemDelegate.numberedTrack?Math.max(2,Theme.paddingSmall*0.4)', page)
+        self.assertIn('itemDelegate.simpleRow?Theme.paddingSmall/2:Theme.paddingSmall', page)
         self.assertIn('id: durationLabel;', page)
         self.assertIn('width: implicitWidth; color: Theme.secondaryColor;', page)
         self.assertIn('trackWords.y+trackTitle.baselineOffset-baselineOffset', block)
-        self.assertIn('0.72:uiDensity_==2?1.42:1.0', (ROOT/'src/engine.h').read_text())
+        self.assertIn('0.72:uiDensity_==2?1.25:0.90', (ROOT/'src/engine.h').read_text())
         for file in ('ActionRow', 'MiniPlayer', 'LibraryTile'):
             source = (ROOT / f'qml/components/{file}.qml').read_text()
             self.assertIn('Math.max(Theme.itemSizeSmall', source)

@@ -12,7 +12,7 @@ BackgroundItem {
     function linearChannel(v) { return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4) }
     readonly property real accentLuminance: 0.2126*linearChannel(accent.r)+0.7152*linearChannel(accent.g)+0.0722*linearChannel(accent.b)
     readonly property color emphasisInk: accentLuminance>0.179 ? "#161219" : "#ffffff"
-    height: Math.max(Theme.itemSizeSmall,(compact?Theme.itemSizeSmall+Theme.paddingSmall:Theme.itemSizeMedium+Theme.paddingSmall)*engine.uiDensityScale,Theme.iconSizeMedium*engine.uiIconScale+Theme.fontSizeExtraSmall*engine.uiTextScale+2*Theme.paddingSmall)
+    height: Math.max(Theme.itemSizeSmall,(compact?Theme.itemSizeSmall+Theme.paddingSmall:Theme.itemSizeMedium+Theme.paddingSmall)*engine.uiDensityScale,(compact?Math.max(Theme.iconSizeSmall*engine.uiIconScale,Theme.fontSizeExtraSmall*engine.uiTextScale)+2*Theme.paddingSmall:Theme.iconSizeMedium*engine.uiIconScale+Theme.fontSizeExtraSmall*engine.uiTextScale+2*Theme.paddingSmall))
     Rectangle { anchors.fill: parent; anchors.margins: Theme.paddingSmall/2; radius: height/2; color: button.accent; opacity: button.emphasis?(button.enabled?0.94:0.3):button.highlighted?0.17:0 }
     Row {
         id: inlineRow

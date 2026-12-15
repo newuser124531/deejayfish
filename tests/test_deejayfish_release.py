@@ -35,7 +35,7 @@ class DeejayRelease(unittest.TestCase):
         self.assertIn('cannot be exported through the application',readme)
         self.assertIn('not affiliated with, endorsed by or authorised by Deezer',readme)
         self.assertTrue((ROOT/'docs/DEPENDENCIES.md').is_file())
-        self.assertFalse(list((ROOT/'docs/screenshots/1.1.0').glob('*.png')))
+        self.assertFalse(list((ROOT/'docs/screenshots/1.1.1').glob('*.png')))
     def test_preinstall_refuses_running_clients(self):
         spec=(ROOT/'rpm/harbour-deejayfish.spec').read_text()
         pre=spec.split('%pre\n',1)[1].split('%prep',1)[0].replace('/proc/[0-9]*/exe','"$1"/[0-9]*/exe')

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Show cached account-owned collections immediately, deduplicate in-flight requests and briefly reuse a freshly verified metadata snapshot. Refresh remains available explicitly.
+- Refresh Home shelves one at a time when the Home page is idle; lazily render shelf artwork and preserve unchanged shelf positions.
+- Reduce unnecessary top insets, shelf whitespace, and album and episode row padding. Balanced density is slightly tighter, without changing system fonts or global display settings.
+
 ## 1.1.0
 
 - Fixed Downloads category controls; removed delayed scroll-to-top and transient sort hints.
