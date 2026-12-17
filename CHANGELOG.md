@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.13
+
+- Add a versioned RPM trigger for Harpoon upgrades from 1.1.11. It releases the stalled legacy cache watchdog so the original RPM transaction can finish.
+
 ## 1.1.12
 
 - Run the Sailfish application cache refresh and chooser setup in systemd-managed jobs so RPM upgrades and reinstalls can finish.

@@ -117,7 +117,7 @@ DeejayPage {
                 ActionRow { title: I18n.t(engine.uiLanguage,"Open copied link"); glyph: "icon-m-link"; onClicked: pageStack.push(Qt.resolvedUrl("LinkPage.qml"),{initialUrl:Clipboard.text}) }
             } } }
             Loader { width: parent.width; active: page.section === "about"; visible: active; sourceComponent: Component { Column { width: parent.width; spacing: Theme.paddingSmall*engine.uiDensityScale/2
-                Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: "DeejayFish 1.1.12"; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
+                Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: "DeejayFish 1.1.13"; font.pixelSize: Theme.fontSizeMedium*engine.uiTextScale }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Local audio test"); glyph: "icon-m-play"; onClicked: pageStack.push(Qt.resolvedUrl("DiagnosticPage.qml")) }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Pending library changes"); subtitle: String(engine.pendingChanges.length); glyph: "icon-m-transfer"; visible: engine.localDataUnlocked; onClicked: pageStack.push(Qt.resolvedUrl("PendingChangesPage.qml")) }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Project repository"); glyph: "icon-m-link"; onClicked: Qt.openUrlExternally("https://github.com/newuser124531/deejayfish") }

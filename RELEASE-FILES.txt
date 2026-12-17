@@ -90,6 +90,7 @@ icons/108x108/harbour-deejayfish.png
 icons/128x128/harbour-deejayfish.png
 icons/172x172/harbour-deejayfish.png
 icons/86x86/harbour-deejayfish.png
+packaging/finish-legacy-cleanup.cpp
 packaging/harbour-deejayfish-links.service
 packaging/harbour-deejayfish.profile
 qml/assets/deejayfish.png
@@ -157,6 +158,7 @@ src/relaunch.h
 tests/DEVICE-TESTS.md
 tests/link_routing.cpp
 tests/protected-source.sha256
+tests/rpm_cleanup_fixture.cpp
 tests/source_contract.py
 tests/test_actions_source.py
 tests/test_album_numbers_and_search_focus.py
@@ -174,6 +176,7 @@ tests/test_download_queue.py
 tests/test_final_layout.js
 tests/test_final_layout.py
 tests/test_final_polish.py
+tests/test_harpoon_migration.py
 tests/test_home_and_locales.js
 tests/test_home_and_locales.py
 tests/test_integration_source.py
@@ -206,7 +209,7 @@ tests/test_visual_refinement.py
 tools/LoginMac.swift
 tools/album-identity-preimages.sha256
 tools/album-identity.patch
-tools/apply-1.1.12.py
+tools/apply-1.1.13.py
 tools/build-core.sh
 tools/build-docs-reader.py
 tools/check-device-links.sh
@@ -225,10 +228,11 @@ tools/playback-transition.patch
 tools/prepare-private-repo.py
 tools/profile-client-preimages.sha256
 tools/profile-client.patch
-tools/publish-public-1.1.12-deejayfish.sh
+tools/publish-public-1.1.13-deejayfish.sh
 tools/refresh-link-chooser.sh
 tools/repair-link-chooser.sh
 tools/retire-link-chooser.sh
 tools/security-device.sh
 tools/select_rpm.py
+tools/test-legacy-upgrade.sh
 tools/upgrade-go-deps.sh

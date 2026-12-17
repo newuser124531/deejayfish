@@ -220,9 +220,9 @@ class PackagedChooserTests(unittest.TestCase):
             for hook, next_hook, installed, expected in (
                 ('posttrans', 'preun', '1', ['--quiet --no-block --service-type=oneshot --property=TimeoutStartSec=30s --property=TimeoutStopSec=3s ' + worker + ' register']),
                 ('preun', 'postun', '0', ['--quiet --wait --service-type=oneshot --property=TimeoutStartSec=20s --property=TimeoutStopSec=3s ' + worker + ' unregister']),
-                ('postun', 'files', '0', ['--quiet --no-block --service-type=oneshot --property=TimeoutStartSec=10s --property=TimeoutStopSec=3s /usr/bin/update-desktop-database /usr/share/applications']),
+                ('postun', 'triggerun', '0', ['--quiet --no-block --service-type=oneshot --property=TimeoutStartSec=10s --property=TimeoutStopSec=3s /usr/bin/update-desktop-database /usr/share/applications']),
                 ('preun', 'postun', '1', []),
-                ('postun', 'files', '1', []),
+                ('postun', 'triggerun', '1', []),
             ):
                 with self.subTest(hook=hook, installed=installed):
                     body = spec.split('%' + hook + '\n', 1)[1].split('\n%' + next_hook, 1)[0]

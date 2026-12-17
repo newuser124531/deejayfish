@@ -9,10 +9,10 @@ query() {
     docker run --rm --pull=never --platform linux/arm64 --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$DIR:/rpms:ro" --entrypoint /usr/bin/rpm "$IMAGE" "$@" "$FILE"
 }
 header=$(query -qp --qf '%{NAME} %{VERSION} %{ARCH} %{LICENSE}')
-[ "$header" = 'harbour-deejayfish 1.1.12 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
+[ "$header" = 'harbour-deejayfish 1.1.13 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
 printf '%s\n' "$header"
 release=$(query -qp --qf '%{RELEASE}')
-case "$release" in 1|1.*) ;; *) echo 'Unexpected RPM release; expected 1.1.12 release 1' >&2; exit 1;; esac
+case "$release" in 1|1.*) ;; *) echo 'Unexpected RPM release; expected 1.1.13 release 1' >&2; exit 1;; esac
 printf 'Release: %s\n' "$release"
 printf '\nRequirements:\n'
 requirements=$(query -qpR)
@@ -30,6 +30,14 @@ for member in /usr/share/applications/harbour-deejayfish.desktop \
               /usr/lib/systemd/user/user-session.target.wants/harbour-deejayfish-links.service; do
     printf '%s\n' "$payload" | grep -Fx "$member" >/dev/null || { echo "Missing expected link handler file: $member" >&2; exit 1; }
 done
+printf '%s\n' "$payload" | grep -Eq '^/usr/lib(exec)?(64)?/harbour-deejayfish/finish-legacy-cleanup$' ||
+    { echo 'Missing 1.1.11 upgrade helper.' >&2; exit 1; }
+printf '\nUpgrade trigger:\n'
+triggers=$(query -qp --triggers)
+printf '%s\n' "$triggers"
+printf '%s\n' "$triggers" | grep -Eq '^[[:space:]]*triggerun.*harbour-deejayfish = 1\.1\.11[[:space:]]*$' &&
+    printf '%s\n' "$triggers" | grep -Fq '/harbour-deejayfish/finish-legacy-cleanup' ||
+    { echo 'Missing versioned 1.1.11 removal trigger.' >&2; exit 1; }
 if printf '%s\n' "$payload" | grep -E '/harbour-deejayfish-(shared-)?links\.(desktop|profile)$' >/dev/null; then
     echo 'Obsolete generic browser chooser in RPM' >&2; exit 1
 fi

@@ -1,6 +1,6 @@
 Name: harbour-deejayfish
 Summary: DeejayFish - independent native music client for Sailfish OS
-Version: 1.1.12
+Version: 1.1.13
 Release: 1
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
@@ -60,6 +60,8 @@ TZ=UTC0 find . -type f -exec touch -t 200001010000 {} +
 # Exercise the real SDK URL parser before building the application.
 g++ -std=c++11 -fPIC $(pkg-config --cflags Qt5Core) tests/link_routing.cpp -o link-routing-test $(pkg-config --libs Qt5Core)
 ./link-routing-test
+g++ -std=c++11 -O2 -Wall -Wextra -Werror -fPIE -pie -pthread -fstack-protector-strong \
+    -D_FORTIFY_SOURCE=2 packaging/finish-legacy-cleanup.cpp -o finish-legacy-cleanup
 sh tools/build-core.sh
 %qmake5
 %make_build
@@ -86,6 +88,7 @@ install -m 0644 icons/172x172/harbour-deejayfish.png %{buildroot}%{_datadir}/%{n
 
 install -D -m 0644 tools/repair-link-chooser.sh %{buildroot}%{_datadir}/%{name}/tools/repair-link-chooser.sh
 install -D -m 0644 tools/refresh-link-chooser.sh %{buildroot}%{_datadir}/%{name}/tools/refresh-link-chooser.sh
+install -D -m 0755 finish-legacy-cleanup %{buildroot}%{_libexecdir}/%{name}/finish-legacy-cleanup
 install -D -m 0644 packaging/%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/%{name}-links.service
 install -d %{buildroot}%{_prefix}/lib/systemd/user/user-session.target.wants
 ln -s ../%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/user-session.target.wants/%{name}-links.service
@@ -114,9 +117,21 @@ if [ "$1" -eq 0 ]; then
         echo 'DeejayFish: application MIME cache refresh could not be queued.' >&2
 fi
 
+%triggerun -- %{name} = 1.1.11
+# RPM runs this after installing our files and before the outgoing 1.1.11 hooks.
+# Bind the independent service to this particular RPM process and its lifetime.
+rpm_pid=$PPID
+rpm_start=$(awk '$2 == "(rpm)" { print $22 }' /proc/"$rpm_pid"/stat 2>/dev/null) || exit 0
+[ -n "$rpm_start" ] || exit 0
+%{_bindir}/systemd-run --quiet --no-block --service-type=oneshot \
+    --property=TimeoutStartSec=40s --property=TimeoutStopSec=3s \
+    %{_libexecdir}/%{name}/finish-legacy-cleanup "$rpm_pid" "$rpm_start" ||
+    echo 'DeejayFish: could not start the 1.1.11 upgrade helper.' >&2
+
 %files
 %license LICENSE LICENSE.bootstrap build/core/upstream-LICENSE
 %{_bindir}/%{name}
+%{_libexecdir}/%{name}/finish-legacy-cleanup
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %{_prefix}/lib/systemd/user/%{name}-links.service
