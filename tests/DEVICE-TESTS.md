@@ -1,4 +1,4 @@
-# Device acceptance — DeejayFish 1.1.11
+# Device acceptance — DeejayFish 1.1.12
 
 Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the saved track counts before updating. After updating, the app should open with the same account. If not, stop without deleting files.
 
@@ -22,6 +22,6 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Offline | Existing saved songs play under verified main profile; account rules unchanged |
 | Sign-out | Only test with reliable reauthentication; retained data is locked, not erased |
 | Security | Run the scoped audit with Cast off; document findings |
-| Distribution | Upgrade from 1.1.10 in Harpoon. Confirm the app grid shows one DeejayFish icon after the upgrade and next login. Check that a Deezer link still opens the exact item. |
+| Distribution | Migrate from 1.1.11 with the supplied deploy script. Reinstall 1.1.12 in Harpoon, then verify the next upgrade through Harpoon. Confirm the app grid shows one DeejayFish icon after the upgrade and next login. Check that a Deezer link still opens the exact item. |
 
 Record PASS, FAIL or UNVERIFIED with observed RPM version. Do not treat source tests as phone results.

@@ -9,10 +9,10 @@ query() {
     docker run --rm --pull=never --platform linux/arm64 --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$DIR:/rpms:ro" --entrypoint /usr/bin/rpm "$IMAGE" "$@" "$FILE"
 }
 header=$(query -qp --qf '%{NAME} %{VERSION} %{ARCH} %{LICENSE}')
-[ "$header" = 'harbour-deejayfish 1.1.11 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
+[ "$header" = 'harbour-deejayfish 1.1.12 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
 printf '%s\n' "$header"
 release=$(query -qp --qf '%{RELEASE}')
-case "$release" in 3|3.*) ;; *) echo 'Unexpected RPM release; expected 1.1.11 release 3' >&2; exit 1;; esac
+case "$release" in 1|1.*) ;; *) echo 'Unexpected RPM release; expected 1.1.12 release 1' >&2; exit 1;; esac
 printf 'Release: %s\n' "$release"
 printf '\nRequirements:\n'
 requirements=$(query -qpR)
@@ -25,6 +25,7 @@ printf '%s\n' "$payload"
 for member in /usr/share/applications/harbour-deejayfish.desktop \
               /etc/sailjail/permissions/harbour-deejayfish.profile \
               /usr/share/harbour-deejayfish/tools/repair-link-chooser.sh \
+              /usr/share/harbour-deejayfish/tools/refresh-link-chooser.sh \
               /usr/lib/systemd/user/harbour-deejayfish-links.service \
               /usr/lib/systemd/user/user-session.target.wants/harbour-deejayfish-links.service; do
     printf '%s\n' "$payload" | grep -Fx "$member" >/dev/null || { echo "Missing expected link handler file: $member" >&2; exit 1; }
@@ -39,10 +40,11 @@ printf '\nScriptlets:\n'
 scriptlets=$(query -qp --scripts)
 printf '%s\n' "$scriptlets"
 if ! printf '%s\n' "$scriptlets" | awk '
-    /^[[:space:]]*run_bounded\(\) \(/ { watchdog++ }
-    /^[[:space:]]*has_sailfish_session\(\) \(/ { session++ }
-    END { exit watchdog != 3 || session != 2 }
+    /systemd-run --quiet --no-block --service-type=oneshot/ { queued++ }
+    /systemd-run --quiet --wait --service-type=oneshot/ { waited++ }
+    /run_bounded\(\)/ { old_watchdog++ }
+    END { exit queued != 2 || waited != 1 || old_watchdog }
 '; then
-    echo 'Expected portable helpers are missing from the RPM scriptlets.' >&2
+    echo 'Expected systemd jobs are missing from the RPM scriptlets.' >&2
     exit 1
 fi

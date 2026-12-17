@@ -3,9 +3,7 @@ import configparser
 import os
 from pathlib import Path
 import shutil
-import signal
 import subprocess
-import sys
 import tempfile
 import unittest
 
@@ -93,8 +91,8 @@ esac
         self.assertEqual(desktop['X-Maemo-Object-Path'], '/org/opendeezer/sailfish/OpenDeezer')
         self.assertEqual(main['X-Sailjail']['ExecDBus'], '/usr/bin/harbour-deejayfish')
         spec = (ROOT/'rpm/harbour-deejayfish.spec').read_text()
-        posttrans = spec.split('%posttrans\n', 1)[1].split('\n%', 1)[0]
-        self.assertIn('/usr/bin/update-desktop-database', posttrans)
+        posttrans = spec.split('%posttrans\n', 1)[1].split('\n%preun', 1)[0]
+        self.assertIn('refresh-link-chooser.sh register', posttrans)
     def test_external_links_open_automatically_without_resolver_cookies(self):
         src=(ROOT/'src/linkbridge.cpp').read_text();page=(ROOT/'qml/pages/LinkPage.qml').read_text()
         self.assertIn('allowedRedirect(reply->url(), location)',src)
@@ -208,36 +206,32 @@ class ChooserCacheTests(unittest.TestCase):
 
 class PackagedChooserTests(unittest.TestCase):
     @staticmethod
-    def scriptlet_macro(spec, name):
-        body = spec.split(f'%define {name} \\\n', 1)[1].split('\n\n', 1)[0]
-        return body.replace(' \\\n', '\n')
+    def stub(commands, name, body):
+        path = commands / name
+        path.write_text('#!/bin/sh\n' + body)
+        path.chmod(0o755)
 
-    def expand_scriptlet(self, spec, scriptlet, commands):
-        body = spec.split('%' + scriptlet + '\n', 1)[1].split('\n%', 1)[0]
-        for name in ('deejayfish_run_bounded', 'deejayfish_active_session'):
-            body = body.replace('%{' + name + '}', self.scriptlet_macro(spec, name))
-        return (body.replace('/usr/bin/', str(commands) + '/')
-                .replace('/var/tmp/deejayfish-sessions.', str(commands / 'sessions.'))
-                .replace('%{name}', 'harbour-deejayfish').replace('%{_datadir}', '/usr/share'))
-
-    def test_rpm_bounds_session_waits_and_queues_the_chooser_restart(self):
+    def test_rpm_queues_bounded_systemd_jobs(self):
         spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
-        posttrans = self.expand_scriptlet(spec, 'posttrans', Path('/usr/bin'))
-        for command in ('update-desktop-database', 'loginctl', 'systemctl-user daemon-reload',
-                        'systemctl-user --no-block restart'):
-            self.assertRegex(posttrans, r'run_bounded [0-9]+ /usr/bin/' + command)
-
-    def test_watchdog_preserves_failure_and_stops_a_stuck_command(self):
-        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
-        runner = self.scriptlet_macro(spec, 'deejayfish_run_bounded')
-        quick_failure = subprocess.run(['sh', '-e', '-c', runner + "\nrun_bounded 8 sh -c 'exit 23'"],
-                                       capture_output=True, timeout=5)
-        self.assertEqual(quick_failure.returncode, 23)
-        ignore_term = 'import signal; signal.signal(signal.SIGTERM, signal.SIG_IGN); print("waiting", flush=True); signal.pause()'
-        stuck = subprocess.run(['sh', '-e', '-c', runner + '\nrun_bounded 1 "$@"', 'fixture',
-                                sys.executable, '-c', ignore_term], capture_output=True, text=True, timeout=7)
-        self.assertEqual(stuck.stdout, 'waiting\n')
-        self.assertNotEqual(stuck.returncode, 0)
+        worker = '/bin/sh /usr/share/harbour-deejayfish/tools/refresh-link-chooser.sh'
+        with tempfile.TemporaryDirectory() as temp:
+            commands = Path(temp)
+            self.stub(commands, 'systemd-run', 'printf "%s\\n" "$*"\n')
+            for hook, next_hook, installed, expected in (
+                ('posttrans', 'preun', '1', ['--quiet --no-block --service-type=oneshot --property=TimeoutStartSec=30s --property=TimeoutStopSec=3s ' + worker + ' register']),
+                ('preun', 'postun', '0', ['--quiet --wait --service-type=oneshot --property=TimeoutStartSec=20s --property=TimeoutStopSec=3s ' + worker + ' unregister']),
+                ('postun', 'files', '0', ['--quiet --no-block --service-type=oneshot --property=TimeoutStartSec=10s --property=TimeoutStopSec=3s /usr/bin/update-desktop-database /usr/share/applications']),
+                ('preun', 'postun', '1', []),
+                ('postun', 'files', '1', []),
+            ):
+                with self.subTest(hook=hook, installed=installed):
+                    body = spec.split('%' + hook + '\n', 1)[1].split('\n%' + next_hook, 1)[0]
+                    self.assertNotRegex(body, r'(?:\bwait\s+\$|\bsleep\b|\btrap\b|&\s*$)')
+                    body = body.replace('%{_bindir}/systemd-run', str(commands / 'systemd-run'))
+                    body = body.replace('%{_bindir}', '/usr/bin').replace('%{_datadir}', '/usr/share').replace('%{name}', 'harbour-deejayfish')
+                    run = subprocess.run(['/bin/sh', '-e', '-c', body, hook, installed],
+                                         check=True, capture_output=True, text=True, timeout=5)
+                    self.assertEqual(run.stdout.splitlines(), expected)
 
     def test_user_session_starts_and_removes_the_packaged_registration(self):
         unit = configparser.ConfigParser()
@@ -250,60 +244,34 @@ class PackagedChooserTests(unittest.TestCase):
         self.assertEqual(unit['Install']['WantedBy'], 'user-session.target')
         spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
         self.assertIn('install -D -m 0644 tools/repair-link-chooser.sh', spec)
+        self.assertIn('install -D -m 0644 tools/refresh-link-chooser.sh', spec)
         self.assertIn('ln -s ../%{name}-links.service', spec)
 
-    def test_rpm_activates_the_registration_in_the_running_sailfish_session(self):
-        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
+    def test_worker_updates_the_cache_and_the_active_session(self):
+        worker = (ROOT / 'tools/refresh-link-chooser.sh').read_text()
         with tempfile.TemporaryDirectory() as temp:
             commands = Path(temp)
-            for name in ('awk', 'mktemp', 'rm', 'sleep'):
-                (commands / name).symlink_to(shutil.which(name))
-            calls = commands / 'calls'
+            (commands / 'awk').symlink_to(shutil.which('awk'))
             for name, body in {
                 'loginctl': '[ "$HAS_SEAT" = 1 ] && printf "c1 100000 defaultuser seat0 tty1\\n"\n',
-                'systemctl-user': 'printf "user %s\\n" "$*" >> "$CALLS"\n',
-                'update-desktop-database': 'printf "system cache\\n" >> "$CALLS"\n',
+                'systemctl-user': 'printf "user %s\\n" "$*"\n',
+                'update-desktop-database': 'printf "system cache\\n"; exit "$CACHE_STATUS"\n',
             }.items():
-                path = commands / name
-                path.write_text('#!/bin/sh\n' + body)
-                path.chmod(0o755)
-            for scriptlet, seat, installed, expected in [
-                ('posttrans', '1', '', ['system cache', 'user daemon-reload', 'user --no-block restart harbour-deejayfish-links.service']),
-                ('posttrans', '0', '', ['system cache']),
-                ('preun', '1', '0', ['user stop harbour-deejayfish-links.service']),
-                ('preun', '1', '1', []),
-                ('postun', '0', '0', ['system cache']),
-            ]:
-                with self.subTest(scriptlet=scriptlet, seat=seat, installed=installed):
-                    calls.write_text('')
-                    script = self.expand_scriptlet(spec, scriptlet, commands)
-                    subprocess.run(['/bin/sh', '-e', '-c', script, scriptlet, installed],
-                                   env=dict(os.environ, PATH=str(commands), HAS_SEAT=seat, CALLS=str(calls)),
-                                   check=True, capture_output=True, text=True, timeout=5)
-                    self.assertEqual(calls.read_text().splitlines(), expected)
-
-    def test_descendants_cannot_keep_the_install_pipe_open(self):
-        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
-        with tempfile.TemporaryDirectory() as temp:
-            commands = Path(temp)
-            for name, body in {
-                'update-desktop-database': 'sleep 30 &\n',
-                'loginctl': 'sleep 30 &\nwait\n',
-            }.items():
-                target = commands / name
-                target.write_text('#!/bin/sh\n' + body)
-                target.chmod(0o755)
-            script = self.expand_scriptlet(spec, 'posttrans', commands)
-            with subprocess.Popen(['/bin/sh', '-e', '-c', script], stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE, start_new_session=True) as process:
-                try:
-                    _, err = process.communicate(timeout=8)
-                finally:
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                self.assertEqual(process.returncode, 0, err)
+                self.stub(commands, name, body)
+            script = worker.replace('/usr/bin/', str(commands) + '/')
+            for action, seat, status, expected in (
+                ('register', '1', 0, ['system cache', 'user daemon-reload', 'user --no-block restart harbour-deejayfish-links.service']),
+                ('register', '0', 0, ['system cache']),
+                ('register', '1', 1, ['system cache', 'user daemon-reload', 'user --no-block restart harbour-deejayfish-links.service']),
+                ('unregister', '1', 0, ['user stop harbour-deejayfish-links.service']),
+                ('unregister', '0', 0, []),
+            ):
+                with self.subTest(action=action, seat=seat, status=status):
+                    run = subprocess.run(['/bin/sh', '-c', script, 'worker', action],
+                                         env=dict(os.environ, PATH=str(commands), HAS_SEAT=seat, CACHE_STATUS=str(status)),
+                                         capture_output=True, text=True, timeout=5)
+                    self.assertEqual(run.returncode, status, run.stderr)
+                    self.assertEqual(run.stdout.splitlines(), expected)
 
 
 if __name__=='__main__':unittest.main()

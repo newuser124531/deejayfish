@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.12
+
+- Run the Sailfish application cache refresh and chooser setup in systemd-managed jobs so RPM upgrades and reinstalls can finish.
+
 ## 1.1.11
 
 - Refresh the Sailfish application cache and chooser registration with portable deadlines and isolated subprocess output.

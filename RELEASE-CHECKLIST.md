@@ -1,4 +1,4 @@
-# Release acceptance — 1.1.11
+# Release acceptance — 1.1.12
 
 - [ ] Exact source archive and checksums verified.
 - [ ] Host regression suite passed; record skips and limitations.

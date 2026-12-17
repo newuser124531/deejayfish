@@ -13,6 +13,8 @@ Native ARM64 RPM targeting Sailfish OS 5.2.0.15 and Qt 5.6.3. A paid Deezer subs
 
 The RPM registers DeejayFish for Deezer links in the active Sailfish session at installation and at Sailfish login. Upgrading to 1.1.10 removes the old user launcher symlink that could give DeejayFish a second app-grid icon. From Messages, select **DeejayFish** in the Open link chooser.
 
+For the first upgrade from 1.1.11, use the supplied deploy script. It skips the outgoing package's cache hook and the new package schedules its own refresh and registration. Reinstalls of 1.1.12 can use the normal package installer.
+
 If an SSH transfer stalls, the deployment script retries over a fresh connection and checks the uploaded RPM before installation. Run the same script with `--resume` from the build directory to retry an inspected build. The install terminal prints a confirmation when developer authentication succeeds and RPM starts.
 
 ## Migration from 1.1.4 or 1.1.5 test builds

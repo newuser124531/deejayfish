@@ -1,39 +1,7 @@
-# Embed the watchdog in each scriptlet so it is available after package erasure.
-%define deejayfish_run_bounded \
-run_bounded() ( \
-    limit=$1; shift; \
-    "$@" </dev/null & command_pid=$!; \
-    ( \
-        timer_pid=; \
-        trap 'if [ -n "$timer_pid" ]; then kill "$timer_pid" 2>/dev/null || :; wait "$timer_pid" 2>/dev/null || :; fi; exit 0' TERM; \
-        sleep "$limit" & timer_pid=$!; \
-        wait "$timer_pid" || exit 0; \
-        timer_pid=; \
-        kill -TERM "$command_pid" || exit 0; \
-        sleep 2 & timer_pid=$!; \
-        wait "$timer_pid" || exit 0; \
-        timer_pid=; \
-        kill -KILL "$command_pid" || :; \
-    ) </dev/null >/dev/null 2>&1 & watchdog_pid=$!; \
-    status=0; wait "$command_pid" || status=$?; \
-    kill "$watchdog_pid" 2>/dev/null || :; \
-    wait "$watchdog_pid" 2>/dev/null || :; \
-    exit "$status"; \
-)
-
-# Read a file after the deadline so a descendant cannot keep an RPM pipe open.
-%define deejayfish_active_session \
-has_sailfish_session() ( \
-    sessions=$(mktemp /var/tmp/deejayfish-sessions.XXXXXXXX) || exit 1; \
-    trap 'rm -f "$sessions"' 0; \
-    run_bounded 4 /usr/bin/loginctl list-sessions --no-legend --no-pager >"$sessions" 2>/dev/null || exit 1; \
-    awk '$4 == "seat0" { found=1 } END { exit !found }' "$sessions"; \
-)
-
 Name: harbour-deejayfish
 Summary: DeejayFish - independent native music client for Sailfish OS
-Version: 1.1.11
-Release: 3
+Version: 1.1.12
+Release: 1
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
 ExclusiveArch: aarch64
@@ -59,12 +27,10 @@ Requires: sailfish-components-webview-qt5
 Requires: qt5-qtmultimedia
 Requires: systemd-user-session-targets
 Requires(posttrans): desktop-file-utils
-Requires(posttrans): systemd
-Requires(posttrans): coreutils
-Requires(preun): systemd
-Requires(preun): coreutils
+Requires(posttrans): %{_bindir}/systemd-run
+Requires(preun): %{_bindir}/systemd-run
 Requires(postun): desktop-file-utils
-Requires(postun): coreutils
+Requires(postun): %{_bindir}/systemd-run
 Conflicts: harbour-opendeezer
 
 %description
@@ -119,34 +85,34 @@ install -m 0644 icons/128x128/harbour-deejayfish.png %{buildroot}%{_datadir}/%{n
 install -m 0644 icons/172x172/harbour-deejayfish.png %{buildroot}%{_datadir}/%{name}/documentation/icons/172x172/
 
 install -D -m 0644 tools/repair-link-chooser.sh %{buildroot}%{_datadir}/%{name}/tools/repair-link-chooser.sh
+install -D -m 0644 tools/refresh-link-chooser.sh %{buildroot}%{_datadir}/%{name}/tools/refresh-link-chooser.sh
 install -D -m 0644 packaging/%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/%{name}-links.service
 install -d %{buildroot}%{_prefix}/lib/systemd/user/user-session.target.wants
 ln -s ../%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/user-session.target.wants/%{name}-links.service
 
 %posttrans
-# The user session can be busy while RPM is open. Queue registration and
-# leave the login target in place so it also runs for signed-out users.
- %{deejayfish_run_bounded}
- %{deejayfish_active_session}
-run_bounded 8 /usr/bin/update-desktop-database %{_datadir}/applications >/dev/null 2>&1 ||
-    echo 'DeejayFish: application MIME cache refresh did not complete.' >&2
-if has_sailfish_session; then
-    run_bounded 5 /usr/bin/systemctl-user daemon-reload >/dev/null 2>&1 &&
-        run_bounded 5 /usr/bin/systemctl-user --no-block restart %{name}-links.service >/dev/null 2>&1 ||
-        echo 'DeejayFish: chooser registration will retry at the next Sailfish login.' >&2
-fi
+# Run the cache and chooser work outside the RPM transaction.
+%{_bindir}/systemd-run --quiet --no-block --service-type=oneshot \
+    --property=TimeoutStartSec=30s --property=TimeoutStopSec=3s \
+    /bin/sh %{_datadir}/%{name}/tools/refresh-link-chooser.sh register ||
+    echo 'DeejayFish: chooser registration will retry at the next Sailfish login.' >&2
 
 %preun
- %{deejayfish_run_bounded}
- %{deejayfish_active_session}
-if [ "$1" -eq 0 ] && has_sailfish_session; then
-    run_bounded 18 /usr/bin/systemctl-user stop %{name}-links.service >/dev/null 2>&1 ||
+if [ "$1" -eq 0 ]; then
+    # The user unit's ExecStop helper must still be present during removal.
+    %{_bindir}/systemd-run --quiet --wait --service-type=oneshot \
+        --property=TimeoutStartSec=20s --property=TimeoutStopSec=3s \
+        /bin/sh %{_datadir}/%{name}/tools/refresh-link-chooser.sh unregister ||
         echo 'DeejayFish: could not remove the active session chooser registration.' >&2
 fi
 
 %postun
- %{deejayfish_run_bounded}
-run_bounded 8 /usr/bin/update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
+if [ "$1" -eq 0 ]; then
+    %{_bindir}/systemd-run --quiet --no-block --service-type=oneshot \
+        --property=TimeoutStartSec=10s --property=TimeoutStopSec=3s \
+        %{_bindir}/update-desktop-database %{_datadir}/applications ||
+        echo 'DeejayFish: application MIME cache refresh could not be queued.' >&2
+fi
 
 %files
 %license LICENSE LICENSE.bootstrap build/core/upstream-LICENSE
