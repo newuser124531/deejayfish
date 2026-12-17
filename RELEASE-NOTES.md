@@ -1,5 +1,7 @@
-# DeejayFish 1.1.10
+# DeejayFish 1.1.11
 
-Upgrading removes the old user launcher symlink so the Sailfish app grid shows one DeejayFish icon. The Deezer link chooser uses the installed launcher.
+This update smooths the transition between songs. Gapless playback fills the end of the current output buffer from the next track when it is ready. The player discards stale preloads and uses a brief fade when playback needs to pause between tracks.
 
-Close DeejayFish before upgrading. [Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.10/docs/INSTALLATION.md) · [Compatibility](https://github.com/newuser124531/deejayfish/blob/v1.1.10/docs/COMPATIBILITY.md)
+The RPM ships the Deezer link handler and registers it with the Sailfish chooser. Cache refresh and chooser commands now have portable time limits and keep subprocess output separate from the install session.
+
+Close DeejayFish before upgrading. [Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.11/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.11/tests/DEVICE-TESTS.md)

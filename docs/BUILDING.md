@@ -8,13 +8,13 @@ The source ZIP and `SOURCE-SHA256SUMS` describe the exact release. `build.sh` us
 
 ```sh
 OD_SECURITY_SCAN=1 sh build.sh
-python3 tools/curate-release.py ~/Downloads/deejayfish-1.1.10.zip release-output
+python3 tools/curate-release.py ~/Downloads/deejayfish-1.1.11-3.zip release-output
 ```
 
 Curation validates the inspected RPM, source archive inventory, embedded source checksums and scan receipt, and creates the Go dependency inventory and provenance files. Never edit the source after manifest generation or reuse an old RPM for changed source. If a build fails, extract a fresh copy into a new directory.
 
 ## Publishing
 
-Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.10.py --check /path/to/repo`, then build and curate. Run the same command without `--check` to apply the verified inventory on a clean main branch at `v1.1.9`. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.10`, push, and run `sh tools/publish-public-1.1.10-deejayfish.sh /path/to/release-output`. The publisher verifies the public repository, tag, source checksums and build audit receipt before creating the release.
+Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.11.py --check /path/to/repo`, then build and curate. Run the same command without `--check` to apply the verified inventory on a clean main branch at `v1.1.10`. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.11`, push, and run `sh tools/publish-public-1.1.11-deejayfish.sh /path/to/release-output`. The publisher verifies the public repository, tag, source checksums and build audit receipt before creating the release.
 
 See [Installation](INSTALLATION.md), [Dependencies](DEPENDENCIES.md) and [Maintenance](MAINTENANCE.md).

@@ -22,8 +22,9 @@ class SecurityResilience(unittest.TestCase):
    base=pathlib.Path(d); rpm=base/'test.rpm';rpm.touch();fake=base/'docker'
    fake.write_text('''#!/bin/sh
 case "$*" in
- *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayfish 1.1.10 aarch64 AGPL-3.0-only AND MIT';;
- *"%{RELEASE}"*) echo 1.1;;
+ *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayfish 1.1.11 aarch64 AGPL-3.0-only AND MIT';;
+ *"%{RELEASE}"*) echo 3.1;;
+ *--scripts*) printf '%s\\n' ' run_bounded() (' ' run_bounded() (' ' run_bounded() (' ' has_sailfish_session() (' ' has_sailfish_session() (';;
  *-qpl*) echo '/usr/bin/harbour-deejayfish'; if [ "$HAS_LINKS" = 1 ]; then
   printf '%s\n' /usr/share/applications/harbour-deejayfish.desktop /etc/sailjail/permissions/harbour-deejayfish.profile /usr/share/harbour-deejayfish/tools/repair-link-chooser.sh /usr/lib/systemd/user/harbour-deejayfish-links.service /usr/lib/systemd/user/user-session.target.wants/harbour-deejayfish-links.service
  fi; if [ "$HAS_RECEIPT" = 1 ]; then echo '/usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt'; fi;;

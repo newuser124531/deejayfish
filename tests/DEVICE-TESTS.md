@@ -1,4 +1,4 @@
-# Device acceptance — DeejayFish 1.1.10
+# Device acceptance — DeejayFish 1.1.11
 
 Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the saved track counts before updating. After updating, the app should open with the same account. If not, stop without deleting files.
 
@@ -8,6 +8,7 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Account and update | Same main account, saved count, settings and pending queue |
 | Linked profiles | Switch automatically both ways; separate libraries remain intact |
 | Music and album | Search keyboard stays open; album numbers, titles and durations fit; song and artist sizes match playlist, artist and Search rows; playback follows displayed order |
+| Track transitions | Play a playlist across several automatic transitions with Gapless on, then restart the same playlist with Gapless off. Try Shuffle separately. The audible track, title and queue position should agree throughout. Check for brief unexpected audio or pauses at each boundary. |
 | Playback queue | Drag across current track; overflow opens song actions; long press opens queue actions |
 | Downloads | Open at header without any visible repositioning; tabs and filter remain accessible; browse locally; queue additional tracks; skip failed tracks |
 | Appearance | Light/dark ambience, Plain, small/large text, visibly distinct Compact/Balanced/Comfortable, icon size and preview |
@@ -21,6 +22,6 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Offline | Existing saved songs play under verified main profile; account rules unchanged |
 | Sign-out | Only test with reliable reauthentication; retained data is locked, not erased |
 | Security | Run the scoped audit with Cast off; document findings |
-| Distribution | Upgrade from 1.1.9 in Harpoon. Confirm the app grid shows one DeejayFish icon after the upgrade and next login. Check that a Deezer link still opens the exact item. |
+| Distribution | Upgrade from 1.1.10 in Harpoon. Confirm the app grid shows one DeejayFish icon after the upgrade and next login. Check that a Deezer link still opens the exact item. |
 
 Record PASS, FAIL or UNVERIFIED with observed RPM version. Do not treat source tests as phone results.

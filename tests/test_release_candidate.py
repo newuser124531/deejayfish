@@ -34,7 +34,7 @@ class ReleaseCandidateTests(unittest.TestCase):
         source = (ROOT / 'src/main.cpp').read_text()
         self.assertIn('setApplicationDisplayName(QStringLiteral("DeejayFish"))', source)
         self.assertIn('setApplicationName(QStringLiteral("OpenDeezer"))', source)
-        self.assertIn('Release: 1', (ROOT / 'rpm/harbour-deejayfish.spec').read_text())
+        self.assertIn('Release: 3', (ROOT / 'rpm/harbour-deejayfish.spec').read_text())
         self.assertIn('return "DeejayFish"', (ROOT / 'src/mpris.h').read_text())
 
     def test_selected_deejayfish_svg(self):

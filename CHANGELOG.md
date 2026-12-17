@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.11
+
+- Refresh the Sailfish application cache and chooser registration with portable deadlines and isolated subprocess output.
+- Fill the end of each audio block from the next track when gapless playback has it ready. Keep the next track’s playback position through the handoff.
+- Fade the last few milliseconds before a natural break. Discard delayed preloads when their track or queue has changed.
+
 ## 1.1.10
 
 - Remove the obsolete user launcher symlink on upgrade so DeejayFish appears once in the Sailfish app grid. Deezer links use the installed launcher.

@@ -9,10 +9,10 @@ query() {
     docker run --rm --pull=never --platform linux/arm64 --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$DIR:/rpms:ro" --entrypoint /usr/bin/rpm "$IMAGE" "$@" "$FILE"
 }
 header=$(query -qp --qf '%{NAME} %{VERSION} %{ARCH} %{LICENSE}')
-[ "$header" = 'harbour-deejayfish 1.1.10 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
+[ "$header" = 'harbour-deejayfish 1.1.11 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
 printf '%s\n' "$header"
 release=$(query -qp --qf '%{RELEASE}')
-case "$release" in 1|1.*) ;; *) echo 'Unexpected RPM release; expected 1.1.10 release 1' >&2; exit 1;; esac
+case "$release" in 3|3.*) ;; *) echo 'Unexpected RPM release; expected 1.1.11 release 3' >&2; exit 1;; esac
 printf 'Release: %s\n' "$release"
 printf '\nRequirements:\n'
 requirements=$(query -qpR)
@@ -36,4 +36,13 @@ if [ "${OD_SECURITY_SCAN:-1}" = 1 ]; then
     printf '%s\n' "$payload" | grep -Fx /usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt >/dev/null || { echo 'Audited scan receipt missing; refusing deployment' >&2; exit 1; }
 fi
 printf '\nScriptlets:\n'
-query -qp --scripts
+scriptlets=$(query -qp --scripts)
+printf '%s\n' "$scriptlets"
+if ! printf '%s\n' "$scriptlets" | awk '
+    /^[[:space:]]*run_bounded\(\) \(/ { watchdog++ }
+    /^[[:space:]]*has_sailfish_session\(\) \(/ { session++ }
+    END { exit watchdog != 3 || session != 2 }
+'; then
+    echo 'Expected portable helpers are missing from the RPM scriptlets.' >&2
+    exit 1
+fi

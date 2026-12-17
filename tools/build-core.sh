@@ -52,6 +52,9 @@ git apply "$ROOT/tools/album-identity.patch"
 sha256sum -c "$ROOT/tools/no-file-export-preimages.sha256"
 git apply --check "$ROOT/tools/no-file-export.patch"
 git apply "$ROOT/tools/no-file-export.patch"
+sha256sum -c "$ROOT/tools/playback-transition-preimages.sha256"
+git apply --check "$ROOT/tools/playback-transition.patch"
+git apply "$ROOT/tools/playback-transition.patch"
 cp "$ROOT/engine-extension/album_catalog.go" internal/deezer/sailfish_album_catalog.go
 cp "$ROOT/engine-extension/album_catalog_test.go" internal/deezer/sailfish_album_catalog_test.go
 cp "$ROOT/engine-extension/family_profiles_test.go" internal/deezer/sailfish_family_test.go
@@ -80,8 +83,9 @@ test -s "$ROOT/build/core/builder-packages.tsv"
 go test -p 2 ./internal/deezer -run "^TestSF" -count=1
 go test -p 2 ./internal/mediacache -run "^TestSF" -count=1
 go test -p 2 ./internal/sfdownload ./internal/sfcast -count=1
+go test -p 2 ./internal/audio ./corelib -run '^(TestSF|TestGapless|TestEngineQueueAutoAdvance|TestRepeatShuffleToggleClearsArmedPreload)' -count=1
 printf '%s\n' '=== Security analysis (exact patched source) ==='
-go vet ./corelib ./internal/deezer ./internal/mediacache ./internal/sfdownload ./internal/sfcast
+go vet ./corelib ./internal/deezer ./internal/mediacache ./internal/sfdownload ./internal/sfcast ./internal/audio
 printf '%s\n' 'go vet: passed' > "$ROOT/build/core/security-scan-status.txt"
 if [ "${OD_SECURITY_SCAN:-1}" = 1 ]; then
     # Scanner uses a separate tool module; scan the actual patched corelib.

@@ -1,7 +1,39 @@
+# Embed the watchdog in each scriptlet so it is available after package erasure.
+%define deejayfish_run_bounded \
+run_bounded() ( \
+    limit=$1; shift; \
+    "$@" </dev/null & command_pid=$!; \
+    ( \
+        timer_pid=; \
+        trap 'if [ -n "$timer_pid" ]; then kill "$timer_pid" 2>/dev/null || :; wait "$timer_pid" 2>/dev/null || :; fi; exit 0' TERM; \
+        sleep "$limit" & timer_pid=$!; \
+        wait "$timer_pid" || exit 0; \
+        timer_pid=; \
+        kill -TERM "$command_pid" || exit 0; \
+        sleep 2 & timer_pid=$!; \
+        wait "$timer_pid" || exit 0; \
+        timer_pid=; \
+        kill -KILL "$command_pid" || :; \
+    ) </dev/null >/dev/null 2>&1 & watchdog_pid=$!; \
+    status=0; wait "$command_pid" || status=$?; \
+    kill "$watchdog_pid" 2>/dev/null || :; \
+    wait "$watchdog_pid" 2>/dev/null || :; \
+    exit "$status"; \
+)
+
+# Read a file after the deadline so a descendant cannot keep an RPM pipe open.
+%define deejayfish_active_session \
+has_sailfish_session() ( \
+    sessions=$(mktemp /var/tmp/deejayfish-sessions.XXXXXXXX) || exit 1; \
+    trap 'rm -f "$sessions"' 0; \
+    run_bounded 4 /usr/bin/loginctl list-sessions --no-legend --no-pager >"$sessions" 2>/dev/null || exit 1; \
+    awk '$4 == "seat0" { found=1 } END { exit !found }' "$sessions"; \
+)
+
 Name: harbour-deejayfish
 Summary: DeejayFish - independent native music client for Sailfish OS
-Version: 1.1.10
-Release: 1
+Version: 1.1.11
+Release: 3
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
 ExclusiveArch: aarch64
@@ -94,22 +126,27 @@ ln -s ../%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/user-sess
 %posttrans
 # The user session can be busy while RPM is open. Queue registration and
 # leave the login target in place so it also runs for signed-out users.
-timeout -k 2 8 /usr/bin/update-desktop-database %{_datadir}/applications ||
+ %{deejayfish_run_bounded}
+ %{deejayfish_active_session}
+run_bounded 8 /usr/bin/update-desktop-database %{_datadir}/applications >/dev/null 2>&1 ||
     echo 'DeejayFish: application MIME cache refresh did not complete.' >&2
-if timeout -k 2 4 /usr/bin/loginctl list-sessions --no-legend --no-pager 2>/dev/null | awk '$4 == "seat0" { found=1 } END { exit !found }'; then
-    timeout -k 2 5 /usr/bin/systemctl-user daemon-reload &&
-        timeout -k 2 5 /usr/bin/systemctl-user --no-block restart %{name}-links.service ||
+if has_sailfish_session; then
+    run_bounded 5 /usr/bin/systemctl-user daemon-reload >/dev/null 2>&1 &&
+        run_bounded 5 /usr/bin/systemctl-user --no-block restart %{name}-links.service >/dev/null 2>&1 ||
         echo 'DeejayFish: chooser registration will retry at the next Sailfish login.' >&2
 fi
 
 %preun
-if [ "$1" -eq 0 ] && timeout -k 2 4 /usr/bin/loginctl list-sessions --no-legend --no-pager 2>/dev/null | awk '$4 == "seat0" { found=1 } END { exit !found }'; then
-    timeout -k 2 18 /usr/bin/systemctl-user stop %{name}-links.service ||
+ %{deejayfish_run_bounded}
+ %{deejayfish_active_session}
+if [ "$1" -eq 0 ] && has_sailfish_session; then
+    run_bounded 18 /usr/bin/systemctl-user stop %{name}-links.service >/dev/null 2>&1 ||
         echo 'DeejayFish: could not remove the active session chooser registration.' >&2
 fi
 
 %postun
-timeout -k 2 8 /usr/bin/update-desktop-database %{_datadir}/applications || :
+ %{deejayfish_run_bounded}
+run_bounded 8 /usr/bin/update-desktop-database %{_datadir}/applications >/dev/null 2>&1 || :
 
 %files
 %license LICENSE LICENSE.bootstrap build/core/upstream-LICENSE

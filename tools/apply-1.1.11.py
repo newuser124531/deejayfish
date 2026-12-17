@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Apply the verified release inventory to an exact, clean 1.1.9 checkout."""
+"""Apply the verified release inventory to an exact, clean 1.1.10 checkout."""
 import argparse
 import hashlib
 import shutil
 import subprocess
 from pathlib import Path, PurePosixPath
 ROOT=Path(__file__).resolve().parents[1]
-BASE_MANIFEST='e65d1f78cf07000aa13d62b751b6b771ef7a4fc933f09a92aa1066189c4d29ce'
+BASE_MANIFEST='22c7273b5e1309f28a3b920197e3263f3d38e1d9703e8ca099fbfebccc2a5274'
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def git(root,*args):return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
 def inventory(root):
@@ -21,9 +21,9 @@ def inventory(root):
     return set(names)
 def apply(repo,check):
     repo=repo.resolve()
-    if Path(git(repo,'rev-parse','--show-toplevel')).resolve()!=repo or git(repo,'status','--porcelain') or git(repo,'branch','--show-current')!='main' or git(repo,'rev-parse','HEAD')!=git(repo,'rev-parse','v1.1.9^{commit}'):
-        raise ValueError('Expected clean main branch at v1.1.9')
-    if digest(repo/'SOURCE-SHA256SUMS')!=BASE_MANIFEST:raise ValueError('Expected the published 1.1.9 source manifest')
+    if Path(git(repo,'rev-parse','--show-toplevel')).resolve()!=repo or git(repo,'status','--porcelain') or git(repo,'branch','--show-current')!='main' or git(repo,'rev-parse','HEAD')!=git(repo,'rev-parse','v1.1.10^{commit}'):
+        raise ValueError('Expected clean main branch at v1.1.10')
+    if digest(repo/'SOURCE-SHA256SUMS')!=BASE_MANIFEST:raise ValueError('Expected the published 1.1.10 source manifest')
     before=inventory(repo);after=inventory(ROOT)
     if set(git(repo,'ls-files','-z').rstrip('\0').split('\0'))!=before:raise ValueError('Tracked paths differ from the base release inventory')
     # Refuse collisions with ignored files or directories, not just untracked ones.
@@ -31,12 +31,12 @@ def apply(repo,check):
         target=repo/name
         if target.exists() or target.is_symlink() or any(p.is_symlink() for p in target.parents if p!=repo):raise ValueError('Destination already exists or has a linked parent: '+name)
     changed={name for name in after if name not in before or digest(ROOT/name)!=digest(repo/name)}
-    if check:print('Verified exact 1.1.9 checkout; %d files to update, %d to remove. No changes made.'%(len(changed),len(before-after)));return
+    if check:print('Verified exact 1.1.10 checkout; %d files to update, %d to remove. No changes made.'%(len(changed),len(before-after)));return
     for name in sorted(before-after):(repo/name).unlink()
     for name in sorted(changed):
         dest=repo/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/name,dest)
     if inventory(repo)!=after:raise ValueError('Post-apply verification failed')
-    print('Applied and verified 1.1.10:',repo)
+    print('Applied and verified 1.1.11:',repo)
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');parser.add_argument('repo',type=Path);args=parser.parse_args()
     try:apply(args.repo,args.check)

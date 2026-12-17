@@ -2,7 +2,10 @@
 import configparser
 import os
 from pathlib import Path
+import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -204,12 +207,37 @@ class ChooserCacheTests(unittest.TestCase):
 
 
 class PackagedChooserTests(unittest.TestCase):
+    @staticmethod
+    def scriptlet_macro(spec, name):
+        body = spec.split(f'%define {name} \\\n', 1)[1].split('\n\n', 1)[0]
+        return body.replace(' \\\n', '\n')
+
+    def expand_scriptlet(self, spec, scriptlet, commands):
+        body = spec.split('%' + scriptlet + '\n', 1)[1].split('\n%', 1)[0]
+        for name in ('deejayfish_run_bounded', 'deejayfish_active_session'):
+            body = body.replace('%{' + name + '}', self.scriptlet_macro(spec, name))
+        return (body.replace('/usr/bin/', str(commands) + '/')
+                .replace('/var/tmp/deejayfish-sessions.', str(commands / 'sessions.'))
+                .replace('%{name}', 'harbour-deejayfish').replace('%{_datadir}', '/usr/share'))
+
     def test_rpm_bounds_session_waits_and_queues_the_chooser_restart(self):
         spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
-        posttrans = spec.split('%posttrans\n', 1)[1].split('\n%', 1)[0]
+        posttrans = self.expand_scriptlet(spec, 'posttrans', Path('/usr/bin'))
         for command in ('update-desktop-database', 'loginctl', 'systemctl-user daemon-reload',
                         'systemctl-user --no-block restart'):
-            self.assertRegex(posttrans, r'timeout -k 2 [0-9]+ /usr/bin/' + command)
+            self.assertRegex(posttrans, r'run_bounded [0-9]+ /usr/bin/' + command)
+
+    def test_watchdog_preserves_failure_and_stops_a_stuck_command(self):
+        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
+        runner = self.scriptlet_macro(spec, 'deejayfish_run_bounded')
+        quick_failure = subprocess.run(['sh', '-e', '-c', runner + "\nrun_bounded 8 sh -c 'exit 23'"],
+                                       capture_output=True, timeout=5)
+        self.assertEqual(quick_failure.returncode, 23)
+        ignore_term = 'import signal; signal.signal(signal.SIGTERM, signal.SIG_IGN); print("waiting", flush=True); signal.pause()'
+        stuck = subprocess.run(['sh', '-e', '-c', runner + '\nrun_bounded 1 "$@"', 'fixture',
+                                sys.executable, '-c', ignore_term], capture_output=True, text=True, timeout=7)
+        self.assertEqual(stuck.stdout, 'waiting\n')
+        self.assertNotEqual(stuck.returncode, 0)
 
     def test_user_session_starts_and_removes_the_packaged_registration(self):
         unit = configparser.ConfigParser()
@@ -228,10 +256,13 @@ class PackagedChooserTests(unittest.TestCase):
         spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
         with tempfile.TemporaryDirectory() as temp:
             commands = Path(temp)
+            for name in ('awk', 'mktemp', 'rm', 'sleep'):
+                (commands / name).symlink_to(shutil.which(name))
+            calls = commands / 'calls'
             for name, body in {
                 'loginctl': '[ "$HAS_SEAT" = 1 ] && printf "c1 100000 defaultuser seat0 tty1\\n"\n',
-                'systemctl-user': 'printf "user %s\\n" "$*"\n',
-                'update-desktop-database': 'printf "system cache\\n"\n',
+                'systemctl-user': 'printf "user %s\\n" "$*" >> "$CALLS"\n',
+                'update-desktop-database': 'printf "system cache\\n" >> "$CALLS"\n',
             }.items():
                 path = commands / name
                 path.write_text('#!/bin/sh\n' + body)
@@ -241,15 +272,38 @@ class PackagedChooserTests(unittest.TestCase):
                 ('posttrans', '0', '', ['system cache']),
                 ('preun', '1', '0', ['user stop harbour-deejayfish-links.service']),
                 ('preun', '1', '1', []),
+                ('postun', '0', '0', ['system cache']),
             ]:
                 with self.subTest(scriptlet=scriptlet, seat=seat, installed=installed):
-                    script = spec.split('%' + scriptlet + '\n', 1)[1].split('\n%', 1)[0]
-                    script = script.replace('/usr/bin/', str(commands) + '/')
-                    script = script.replace('%{name}', 'harbour-deejayfish').replace('%{_datadir}', '/usr/share')
-                    run = subprocess.run(['sh', '-e', '-c', script, scriptlet, installed],
-                                         env=dict(os.environ, HAS_SEAT=seat), check=True,
-                                         capture_output=True, text=True)
-                    self.assertEqual(run.stdout.splitlines(), expected)
+                    calls.write_text('')
+                    script = self.expand_scriptlet(spec, scriptlet, commands)
+                    subprocess.run(['/bin/sh', '-e', '-c', script, scriptlet, installed],
+                                   env=dict(os.environ, PATH=str(commands), HAS_SEAT=seat, CALLS=str(calls)),
+                                   check=True, capture_output=True, text=True, timeout=5)
+                    self.assertEqual(calls.read_text().splitlines(), expected)
+
+    def test_descendants_cannot_keep_the_install_pipe_open(self):
+        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
+        with tempfile.TemporaryDirectory() as temp:
+            commands = Path(temp)
+            for name, body in {
+                'update-desktop-database': 'sleep 30 &\n',
+                'loginctl': 'sleep 30 &\nwait\n',
+            }.items():
+                target = commands / name
+                target.write_text('#!/bin/sh\n' + body)
+                target.chmod(0o755)
+            script = self.expand_scriptlet(spec, 'posttrans', commands)
+            with subprocess.Popen(['/bin/sh', '-e', '-c', script], stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, start_new_session=True) as process:
+                try:
+                    _, err = process.communicate(timeout=8)
+                finally:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                self.assertEqual(process.returncode, 0, err)
 
 
 if __name__=='__main__':unittest.main()
