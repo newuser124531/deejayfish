@@ -15,7 +15,7 @@ class IntegrationSourceTests(unittest.TestCase):
                 self.assertTrue((path.parent/link).is_file(),str(path)+': '+link)
     def test_upstream_build_is_pinned(self):
         s=(ROOT/'tools/build-core.sh').read_text()
-        for fragment in ('UPSTREAM_TAG=v3.1.4','8c86ea1','GOTOOLCHAIN=local','go mod verify','-buildmode=c-archive','sha256sum -c -'):
+        for fragment in ('UPSTREAM_TAG=v3.2.1','a32bef0','GOTOOLCHAIN=local','go mod verify','-buildmode=c-archive','sha256sum -c -'):
             self.assertIn(fragment,s)
     def test_cache_and_credential_contracts(self):
         s=(ROOT/'src/engine.cpp').read_text()

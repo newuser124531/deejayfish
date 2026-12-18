@@ -25,7 +25,7 @@ class ReceiverExtensionTests(unittest.TestCase):
         self.assertIn('Host: "api.deezer.com"',e);self.assertIn('CheckRedirect',e)
         self.assertNotIn('SetCookie',e);self.assertNotIn('Authorization',e)
     def test_provenance(self):
-        s=read('tools/build-core.sh');self.assertIn('8c86ea179ac622c4ac03fc41e6dcacd228fdc492',s);self.assertIn('go mod verify',s);self.assertIn('go list -m -json all',s)
+        s=read('tools/build-core.sh');self.assertIn('a32bef06b86b0eb7b62f69ca60b2574b3c402e73',s);self.assertIn('go mod verify',s);self.assertIn('go list -m -json all',s)
         self.assertIn('build-provenance',read('rpm/harbour-deejayfish.spec'))
     def test_metrics(self):
         s=read('tools/device-metrics.sh');self.assertIn('3600',s);self.assertIn('Process restarted',s);self.assertIn('Average CPU',s)

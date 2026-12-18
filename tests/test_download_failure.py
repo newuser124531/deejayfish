@@ -68,8 +68,9 @@ int main() {
         self.assertIn('Failed - tap to retry', QML)
         self.assertIn('record.remove("downloadFailed")', NEXT)
 
-    def test_no_change_to_verified_cache_boundary(self):
+    def test_download_verifies_stream_and_cache_entry(self):
         self.assertIn('r.contains("error")?QString():cacheKey(cacheIndex(),id,r.value("key").toString())', NEXT)
-        self.assertIn('!plan.Encrypted || plan.Preview || plan.TrackID != id', GO)
-        self.assertIn('nread != size', GO)
+        self.assertIn('!plan.Encrypted || plan.Preview', GO)
+        self.assertIn('mediacache.SailfishDownloadKey(id, plan.TrackID, plan.Format)', GO)
+        self.assertIn('mc.SailfishStoreDownload(ctx, key, meta, exact, size)', GO)
         self.assertIn('if nbytes != size', GO)

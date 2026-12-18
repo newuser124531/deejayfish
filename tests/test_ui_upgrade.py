@@ -29,7 +29,7 @@ class UpgradeTests(unittest.TestCase):
         self.assertIn('c.gw("deezer.pageProfile"',p)
         self.assertIn('"user_id": c.uid()',p)
         self.assertIn('internal/deezer/sailfish_library.go',b)
-        self.assertIn('go test -p 2 ./internal/deezer -run "^TestSF"',b)
+        self.assertIn("go test -p 2 ./internal/deezer -run '^(TestSF|TestPrepareStream)'",b)
         self.assertIn('profileArtists',(ROOT/'qml/pages/HomePage.qml').read_text())
         self.assertIn('profileAlbums',(ROOT/'qml/pages/HomePage.qml').read_text())
     def test_ui_links_and_shared_components(self):

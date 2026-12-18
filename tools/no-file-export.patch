@@ -1,6 +1,8 @@
+diff --git a/corelib/deezercore.go b/corelib/deezercore.go
+index 8af9af5..df6fd18 100644
 --- a/corelib/deezercore.go
 +++ b/corelib/deezercore.go
-@@ -17,7 +17,6 @@
+@@ -17,7 +17,6 @@ package main
  import "C"
  
  import (
@@ -8,12 +10,10 @@
  	"encoding/json"
  	"errors"
  	"fmt"
-@@ -641,101 +640,8 @@
- 	}
- }
+@@ -651,99 +650,7 @@ func withPlayer(fn func(*audio.Player)) {
  
--// ---- downloads (premium-only, full track to disk) ----
--
+ // ---- downloads (premium-only, full track to disk) ----
+ 
 -// DZDownloadTrack downloads trackID to a file in destDir and returns JSON
 -// {"path":"..."} on success or {"error":"..."} on failure. Pass "" for destDir
 -// to use the shared default folder (DZDownloadDir). The filename is derived from
@@ -66,14 +66,14 @@
 -		return jsonStr(nil, errNotReady)
 -	}
 -	dir := config.LoadDownloadDir()
--	var failed int
+-	var failed atomic.Int32 // Progress runs on the batch's worker goroutines
 -	opts := deezer.DownloadOptions{Progress: func(p deezer.DownloadProgress) {
 -		if p.Err != nil {
--			failed++
+-			failed.Add(1)
 -		}
 -	}}
 -	saved, err := c.SaveAlbum(context.Background(), C.GoString(id), dir, opts)
--	return jsonStr(batchSummary(saved, failed, dir, err), nil)
+-	return jsonStr(batchSummary(saved, int(failed.Load()), dir, err), nil)
 -}
 -
 -// DZDownloadPlaylist downloads every track of playlistID to the shared download
@@ -86,14 +86,14 @@
 -		return jsonStr(nil, errNotReady)
 -	}
 -	dir := config.LoadDownloadDir()
--	var failed int
+-	var failed atomic.Int32 // Progress runs on the batch's worker goroutines
 -	opts := deezer.DownloadOptions{Progress: func(p deezer.DownloadProgress) {
 -		if p.Err != nil {
--			failed++
+-			failed.Add(1)
 -		}
 -	}}
 -	saved, err := c.SavePlaylist(context.Background(), C.GoString(id), dir, opts)
--	return jsonStr(batchSummary(saved, failed, dir, err), nil)
+-	return jsonStr(batchSummary(saved, int(failed.Load()), dir, err), nil)
 -}
 -
 -// DZDownloadDir returns the current download folder (env/config/default). The
@@ -107,12 +107,11 @@
 -//
 -//export DZSetDownloadDir
 -func DZSetDownloadDir(path *C.char) C.int { return ok(config.SaveDownloadDir(C.GoString(path))) }
-+// Remove the upstream decoded-file download and destination
-+// APIs. The Sailfish frontend uses the private encrypted offline cache only.
++// The Sailfish frontend only offers the private encrypted offline cache.
  
  // DZMediaCacheMB returns the on-disk raw-stream cache budget in megabytes
  // (media.json; 0 = cache disabled, the default).
-@@ -1534,8 +1440,8 @@
+@@ -1542,8 +1449,8 @@ func DZQueueInsertNext(js *C.char) { engineQueueInsertNext(tracksFromInsertJSON(
  // audio layer plays straight from cache). Returns {"status":...,"key":...} on
  // success ("downloaded" when freshly fetched, "cached" when already present) or
  // {"error":...}. Full encrypted tracks only — previews, podcast episodes and
@@ -123,3 +122,14 @@
  // call it off the UI thread. Release the result with DZFree.
  //
  //export DZDownloadForOffline
+@@ -1566,6 +1473,10 @@ func DZDownloadForOffline(trackID *C.char) *C.char {
+ 	if err != nil {
+ 		return jsonStr(nil, err)
+ 	}
++	// Sailfish's retained-download index is keyed by the original track.
++	if plan.TrackID != id {
++		return jsonStr(nil, errors.New("replacement track is not eligible for this offline entry"))
++	}
+ 	key := plan.TrackID + "." + plan.Format
+ 	if plan.CDNURL == "" {
+ 		return jsonStr(map[string]string{"status": "cached", "key": key}, nil)

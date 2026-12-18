@@ -21,4 +21,4 @@ class AlbumRefreshTests(unittest.TestCase):
         self.assertIn('Browse.offlineTracks(engine.offline,argument,engine.offlineAlbumCatalogs)',qml)
 
     def test_engine_and_catalogue_storage_unchanged(self):
-        verify(self, ("engine-extension/", "src/"), ("tools/build-core.sh", "tools/upgrade-go-deps.sh", "build.sh", "harbour-deejayfish.desktop"))
+        verify(self, ("engine-extension/", "src/"), ("tools/build-core.sh", "tools/verify-go-deps.sh", "build.sh", "harbour-deejayfish.desktop"))

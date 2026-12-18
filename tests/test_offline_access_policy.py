@@ -61,7 +61,7 @@ int main() {
             self.assertNotIn(term,share)
         self.assertIn('label: I18n.t(engine.uiLanguage,"Share link")', (ROOT/'qml/pages/NowPlayingPage.qml').read_text())
         download=(ROOT/'engine-extension/download_control.go').read_text()
-        self.assertIn('io.Copy(io.Discard, mc.TeeReader(key, exact))',download)
+        self.assertIn('mc.SailfishStoreDownload(ctx, key, meta, exact, size)',download)
         offline=(ROOT/'engine-extension/offline_start.go').read_text()
         self.assertIn('!meta.Encrypted || meta.Preview',offline)
         cast=ENGINE.split('void Engine::startCast(',1)[-1] if 'void Engine::startCast(' in ENGINE else ENGINE

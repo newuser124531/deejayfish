@@ -9,13 +9,13 @@ The source ZIP and `SOURCE-SHA256SUMS` describe the exact release. `build.sh` us
 ```sh
 OD_SECURITY_SCAN=1 sh build.sh
 sh tools/test-legacy-upgrade.sh "$(python3 tools/select_rpm.py)"
-python3 tools/curate-release.py ~/Downloads/deejayfish-1.1.13.zip release-output
+python3 tools/curate-release.py ~/Downloads/deejayfish-1.1.14.zip release-output
 ```
 
 Curation validates the inspected RPM, source archive inventory, embedded source checksums and scan receipt, and creates the Go dependency inventory and provenance files. Never edit the source after manifest generation or reuse an old RPM for changed source. If a build fails, extract a fresh copy into a new directory.
 
 ## Publishing
 
-Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.13.py --check /path/to/repo`, then build, test the upgrade and curate. Run the same apply command without `--check` on a clean main branch at `v1.1.12`. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.13`, push, and run `sh tools/publish-public-1.1.13-deejayfish.sh /path/to/release-output`. The publisher verifies the public repository, tag, source checksums and build audit receipt before creating the release.
+Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.14.py --check /path/to/repo`, then build, test the upgrade and curate. Run the same apply command without `--check` on a clean main branch at `v1.1.13`. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.14`, push, and run `sh tools/publish-public-1.1.14-deejayfish.sh /path/to/release-output`. The publisher verifies the public repository, tag, source checksums and build audit receipt before creating the release.
 
 See [Installation](INSTALLATION.md), [Dependencies](DEPENDENCIES.md) and [Maintenance](MAINTENANCE.md).

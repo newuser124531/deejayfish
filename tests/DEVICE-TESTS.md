@@ -1,4 +1,4 @@
-# Device acceptance — DeejayFish 1.1.13
+# Device acceptance — DeejayFish 1.1.14
 
 Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the saved track counts before updating. After updating, the app should open with the same account. If not, stop without deleting files.
 
@@ -22,6 +22,8 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Offline | Existing saved songs play under verified main profile; account rules unchanged |
 | Sign-out | Only test with reliable reauthentication; retained data is locked, not erased |
 | Security | Run the scoped audit with Cast off; document findings |
-| Distribution | On a phone with 1.1.11 installed, close DeejayFish and update directly to 1.1.13 through Harpoon. Confirm the transaction finishes, Harpoon reports the new version and the app opens with its existing settings. Reinstall 1.1.13 through Harpoon to test the regular path. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
+| Catalogue replacements | On the affected Deezer account, try the reported tracks online. Confirm playback uses an entitled replacement when Deezer supplies one. Put a confirmed unavailable track between two playable tracks and check playback resumes on the second. Repeat with an interrupted connection and verify the app stops instead of skipping. Check linked profiles still reject explicit or unverified replacements. |
+| Offline replacements | Save a track for which Deezer supplies a playable replacement. Verify Downloads shows the original song. Turn off Wi-Fi and mobile data, relaunch, and play it alongside an older download, then remove the replacement and verify the other download still plays. |
+| Distribution | On a phone with 1.1.11 installed, close DeejayFish and update directly to 1.1.14 through Harpoon. Confirm the transaction finishes, Harpoon reports the new version and the app opens with its existing settings. Reinstall 1.1.14 through Harpoon to test the regular path. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
 
 Record PASS, FAIL or UNVERIFIED with observed RPM version. Do not treat source tests as phone results.

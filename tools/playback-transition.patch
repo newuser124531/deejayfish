@@ -1,297 +1,8 @@
---- a/internal/audio/player.go
-+++ b/internal/audio/player.go
-@@ -160,10 +160,10 @@
- 	errMsg  atomic.Value // string: download/decode error, if any
- 	decoded atomic.Int64 // PCM bytes successfully decoded and written to the ring
- 
--	// xfadeConsumed counts bytes of this source's ring drained by the crossfade
--	// path while it is the incoming ("next") track, so the swap can resume it at
--	// the position already played instead of restarting from 0. RT-incremented.
--	xfadeConsumed atomic.Int64
-+	serial  uint64       // assigned before publication, unique within the player
-+	follows uint64       // preloaded for this source serial, zero for an explicit play
-+	played  atomic.Int64 // PCM position, including samples used before promotion
-+	joined  atomic.Bool  // the callback reached EOF with a ready gapless successor
- 
- 	// mu/cond let the decode goroutine park after decoder EOF and wake on a seek
- 	// or kill (so seeking back into a finished-decoding track still works).
-@@ -196,11 +196,13 @@
- 	out output
- 
- 	// cur/next are accessed lock-free from the realtime audio callback.
--	cur  atomic.Pointer[source]
--	next atomic.Pointer[source]
-+	cur       atomic.Pointer[source]
-+	next      atomic.Pointer[source]
-+	serial    atomic.Uint64
-+	rendering atomic.Bool
- 
- 	state       atomic.Int32
--	played      atomic.Int64 // PCM bytes the callback has consumed from cur (position)
-+	played      atomic.Int64 // retained PCM position after the current source is cleared
- 	totalMS     atomic.Int64
- 	lastErr     atomic.Value // string
- 	format      atomic.Value // string
-@@ -319,7 +321,12 @@
- }
- 
- // SetGapless enables/disables gapless transitions between tracks.
--func (p *Player) SetGapless(on bool) { p.gapless.Store(on) }
-+func (p *Player) SetGapless(on bool) {
-+	p.gapless.Store(on)
-+	if !on && p.crossfadeMS.Load() == 0 {
-+		p.ClearPreload()
-+	}
-+}
- 
- // Gapless reports whether gapless transitions are enabled.
- func (p *Player) Gapless() bool { return p.gapless.Load() }
-@@ -437,6 +444,8 @@
- 	for i := range out {
- 		out[i] = 0
- 	}
-+	p.rendering.Store(true)
-+	defer p.rendering.Store(false)
- 	if State(p.state.Load()) != Playing {
- 		return 0
- 	}
-@@ -446,15 +455,20 @@
- 	if cur == nil {
- 		return 0
- 	}
-+	if next != nil && (next.follows != cur.serial || (p.sleepArmed.Load() && p.sleepEOT.Load())) {
-+		next = nil
-+	}
- 
- 	n := cur.ring.read(out)
-+	cur.played.Add(int64(n))
- 	gainApplied := false
-+	tailFrames := -1
- 
- 	// Crossfade: within the crossfade window of the end, with a next source
- 	// ready, mix in next (fading in) while cur fades out.
- 	if xfadeMS > 0 && next != nil {
- 		total := cur.durMS
--		pos := p.played.Load() * 1000 / bytesPerSec
-+		pos := (cur.played.Load() - int64(n)) * 1000 / bytesPerSec
- 		if total > 0 && pos >= total-xfadeMS {
- 			// Reuse a scratch buffer instead of allocating on every RT callback.
- 			if cap(p.mix) < len(out) {
-@@ -467,7 +481,7 @@
- 			m := next.ring.read(mix)
- 			// Remember how much of next we've already played so the swap resumes
- 			// it here instead of restarting (which double-books crossfadeMS).
--			next.xfadeConsumed.Add(int64(m))
-+			next.played.Add(int64(m))
- 			fade := float64(pos-(total-xfadeMS)) / float64(xfadeMS)
- 			if fade < 0 {
- 				fade = 0
-@@ -495,6 +509,27 @@
- 
- 	if !gainApplied {
- 		applyGain(out[:n], p.effectiveVolume())
-+		if xfadeMS == 0 && cur.eof.Load() && cur.seekTo.Load() < 0 && p.cur.Load() == cur {
-+			remaining := cur.ring.buffered()
-+			if p.gapless.Load() && !p.fadeOutArmed.Load() && next != nil && p.next.Load() == next &&
-+				next.readyForBoundary(len(out)-n) {
-+				if remaining == 0 {
-+					// Fill the outgoing device block from the ready source, even
-+					// if the manager hasn't run its next tick yet.
-+					m := next.ring.read(out[n:])
-+					gain := volumeTaper(p.Volume()) * p.sleepGainClamped()
-+					if p.rgOn.Load() {
-+						gain *= next.rgFac
-+					}
-+					applyGain(out[n:n+m], gain)
-+					next.played.Add(int64(m))
-+					n += m
-+					cur.joined.Store(true)
-+				}
-+			} else {
-+				tailFrames = remaining / frameBytes
-+			}
-+		}
- 	}
- 	// Equalizer + mono downmix (no-op when both are off). Linear DSP commutes
- 	// with the scalar gains above; runs before the fade-in ramp so the ramp
-@@ -504,6 +539,9 @@
- 	// seek) so the cut into a fresh waveform doesn't pop.
- 	if fl := p.fadeLeft.Load(); fl > 0 {
- 		p.fadeLeft.Store(applyFadeIn(out[:n], fl))
-+	}
-+	if tailFrames >= 0 {
-+		fadeNaturalTail(out[:n], tailFrames)
- 	}
- 	// Anti-click (out): a control op (Pause/Stop/skip/seek) armed a down-ramp and
- 	// is blocked waiting for us to play it out before it flips state/swaps the
-@@ -518,7 +556,6 @@
- 			}
- 		}
- 	}
--	p.played.Add(int64(n))
- 
- 	// Diagnostics: a short read means the ring didn't have a full callback's
- 	// worth of PCM ready (decode/producer starvation). Counted so we can tell
-@@ -530,6 +567,26 @@
- 	return n
- }
- 
-+func (s *source) readyForBoundary(need int) bool {
-+	buffered := s.ring.buffered()
-+	return buffered > 0 && buffered >= need && (buffered >= prebufferB || s.eof.Load())
-+}
-+
-+// Fade only the final frames before a real break in the audio. The offset
-+// keeps the ramp continuous when the end falls across two device blocks.
-+func fadeNaturalTail(pcm []byte, framesAfter int) {
-+	samples := pcm16(pcm)
-+	frames := len(samples) / channels
-+	count := min(frames, fadeOutFrames-framesAfter)
-+	for i := 0; i < count; i++ {
-+		gain := float64(framesAfter+i) / float64(fadeOutFrames)
-+		for channel := 0; channel < channels; channel++ {
-+			at := (frames-1-i)*channels + channel
-+			samples[at] = int16(float64(samples[at]) * gain)
-+		}
-+	}
-+}
-+
- // ---- volume ----
- 
- func (p *Player) setVolume(v float64) {
-@@ -566,6 +623,9 @@
- func (p *Player) LastError() string { s, _ := p.lastErr.Load().(string); return s }
- func (p *Player) PositionMS() int64 {
- 	played := p.played.Load()
-+	if cur := p.cur.Load(); cur != nil {
-+		played = cur.played.Load()
-+	}
- 	var latencyBytes int64
- 	if p.out != nil {
- 		latencyBytes = int64(p.out.latencyFrames() * frameBytes)
-@@ -644,6 +704,7 @@
- 	}
- 
- 	src := newSource(plan, durationMS)
-+	src.serial = p.serial.Add(1)
- 	src.cache = p.streamCache
- 	go src.download()
- 	go src.decode()
-@@ -662,19 +723,29 @@
- 	return nil
- }
- 
--// Preload prepares the next track so the transition is gapless/crossfaded. It is
--// a no-op if gapless is disabled.
--func (p *Player) Preload(plan *deezer.StreamPlan, durationMS int64) {
--	if !p.gapless.Load() && p.crossfadeMS.Load() == 0 {
--		return
-+// PreloadTarget identifies the source a pending network resolve belongs to.
-+func (p *Player) PreloadTarget() uint64 {
-+	if cur := p.cur.Load(); cur != nil {
-+		return cur.serial
-+	}
-+	return 0
-+}
-+
-+// Preload arms the resolved stream only for the source that requested it.
-+func (p *Player) Preload(plan *deezer.StreamPlan, durationMS int64, target uint64) bool {
-+	if target == 0 || p.PreloadTarget() != target || (!p.gapless.Load() && p.crossfadeMS.Load() == 0) {
-+		return false
- 	}
- 	src := newSource(plan, durationMS)
-+	src.serial = p.serial.Add(1)
-+	src.follows = target
- 	src.cache = p.streamCache
-+	if old := p.next.Swap(src); old != nil {
-+		old.kill()
-+	}
- 	go src.download()
- 	go src.decode()
--	if old := p.next.Swap(src); old != nil {
--		old.kill()
--	}
-+	return true
- }
- 
- // ClearPreload discards any preloaded next source. Call when the upcoming track
-@@ -746,7 +817,15 @@
- 			// parked decode goroutine only clears eof after it wakes — without
- 			// the guard a tick landing in that window would skip the track,
- 			// discarding the seek.
--			if cur.eof.Load() && cur.ring.buffered() == 0 && cur.seekTo.Load() < 0 {
-+			if cur.eof.Load() && cur.ring.buffered() == 0 && cur.seekTo.Load() < 0 && !p.rendering.Load() {
-+				if next != nil && (next.follows != cur.serial || (!p.gapless.Load() && p.crossfadeMS.Load() == 0) ||
-+					(next.eof.Load() && next.decoded.Load() == 0)) {
-+					if !p.next.CompareAndSwap(next, nil) {
-+						continue
-+					}
-+					next.kill()
-+					next = nil
-+				}
- 				if cur.lastErr() != "" && cur.decoded.Load() == 0 {
- 					p.lastErr.Store(cur.lastErr())
- 					if next != nil {
-@@ -760,6 +839,7 @@
- 						}
- 						continue
- 					}
-+					p.played.Store(cur.played.Load())
- 					if next != nil {
- 						next.kill()
- 					}
-@@ -787,6 +867,7 @@
- 						}
- 						continue
- 					}
-+					p.played.Store(cur.played.Load())
- 					if next != nil {
- 						next.kill()
- 					}
-@@ -810,9 +891,11 @@
- 					cur.kill()
- 					// Re-verify p.cur == next before writing metadata and calling onFinish.
- 					if p.cur.Load() == next {
--						// Crossfade already played next.xfadeConsumed bytes at real time;
--						// resume from there (0 for a plain gapless transition).
--						p.played.Store(next.xfadeConsumed.Load())
-+						// The next source already counts any samples used to fill the
-+						// outgoing block or crossfade. Keep that position on promotion.
-+						if !cur.joined.Load() && next.played.Load() == 0 {
-+							p.fadeLeft.Store(fadeInFrames)
-+						}
- 						p.totalMS.Store(next.durMS)
- 						p.format.Store(next.format)
- 						// Recompute the per-track ReplayGain for the swapped-in track;
-@@ -832,6 +915,7 @@
- 					if !p.cur.CompareAndSwap(cur, nil) {
- 						continue
- 					}
-+					p.played.Store(cur.played.Load())
- 					cur.kill() // release the decode goroutine parked after EOF
- 					p.state.Store(int32(Stopped))
- 					if cb := p.onFinish.Load(); cb != nil && cb.fn != nil {
-@@ -867,7 +951,8 @@
- 	p.fadeOutAndWait()
- 	cur.requestSeek(off)
- 	cur.ring.flush()
--	p.played.Store(off)
-+	cur.played.Store(off)
-+	cur.joined.Store(false)
- 	p.endFadeOut()
- 	p.fadeLeft.Store(fadeInFrames) // anti-click ramp on the first post-seek PCM
- }
-@@ -914,6 +999,7 @@
- 
- func (p *Player) stopSources() {
- 	if cur := p.cur.Swap(nil); cur != nil {
-+		p.played.Store(cur.played.Load())
- 		cur.kill()
- 	}
- 	if next := p.next.Swap(nil); next != nil {
+diff --git a/corelib/deezercore.go b/corelib/deezercore.go
+index df6fd18..8ae14c7 100644
 --- a/corelib/deezercore.go
 +++ b/corelib/deezercore.go
-@@ -1209,7 +1209,14 @@
+@@ -1124,7 +1124,14 @@ func DZCurrentAudioDevice() *C.char {
  }
  
  //export DZSetGapless
@@ -307,7 +18,7 @@
  
  //export DZGapless
  func DZGapless() C.int {
-@@ -1296,17 +1303,9 @@
+@@ -1211,17 +1218,9 @@ func DZPreload(trackID *C.char, durationMS C.longlong) {
  		return
  	}
  	id := C.GoString(trackID)
@@ -328,9 +39,49 @@
  }
  
  // DZPlayEpisode resolves + plays a podcast episode (plain, unencrypted stream).
+diff --git a/corelib/sailfish_transition_test.go b/corelib/sailfish_transition_test.go
+new file mode 100644
+index 0000000..15e55a2
+--- /dev/null
++++ b/corelib/sailfish_transition_test.go
+@@ -0,0 +1,32 @@
++package main
++
++import (
++	"testing"
++
++	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
++)
++
++func TestSFLatePreloadDoesNotAdvanceToDifferentTrack(t *testing.T) {
++	resetEngineQueue()
++	t.Cleanup(resetEngineQueue)
++	t.Cleanup(func() { clearPreloadedTrack(); setCurrentTrack(deezer.Track{}) })
++	a := deezer.Track{ID: "1"}
++	b := deezer.Track{ID: "2"}
++	c := deezer.Track{ID: "3"}
++	engineQueueSet([]deezer.Track{a, b, c})
++	setCurrentTrack(a)
++	if !enginePreloadMatchesQueue(b.ID) {
++		t.Fatal("current queue rejected its next track")
++	}
++	if _, ok := engineQueueAdvance(a.ID); !ok {
++		t.Fatal("automatic advance failed")
++	}
++	setCurrentTrack(b)
++	if enginePreloadMatchesQueue(b.ID) || !enginePreloadMatchesQueue(c.ID) {
++		t.Fatal("queue did not reject the old preload")
++	}
++	setPreloadedTrack(b) // Simulate an already-promoted audio source during a queue edit.
++	if engineSyncOnGaplessPromote() || engineQueueIndex() != 1 || currentTrack().ID != b.ID {
++		t.Fatal("the cursor or metadata moved to a different track than the audio")
++	}
++}
+diff --git a/corelib/services.go b/corelib/services.go
+index 7202f94..85b5b49 100644
 --- a/corelib/services.go
 +++ b/corelib/services.go
-@@ -82,6 +82,7 @@
+@@ -83,6 +83,7 @@ var (
  	// pending preload). Guarded by preloadMu.
  	preloadMu      sync.Mutex
  	preloadedTrack deezer.Track
@@ -338,7 +89,7 @@
  
  	// engineQ is the engine-side playback queue. enginePlayPlaylist /
  	// enginePlayTrack load the full track list into it and play the current track;
-@@ -177,15 +178,67 @@
+@@ -178,15 +179,67 @@ func takePreloadedTrack() (t deezer.Track, armed bool) {
  
  // clearPreloadedTrack drops the armed-preload identity. Call wherever the
  // player's pending next source is discarded so the stash can't outlive it.
@@ -409,7 +160,7 @@
  }
  
  // ---- offline media cache (zero-network cached playback + explicit download) ----
-@@ -682,6 +735,7 @@
+@@ -691,6 +744,7 @@ func engineQueueSet(ts []deezer.Track) {
  	queueMu.Lock()
  	engineQ.Set(ts, 0)
  	queueMu.Unlock()
@@ -417,7 +168,7 @@
  	notifyControlState()
  }
  
-@@ -1046,35 +1100,24 @@
+@@ -1097,35 +1151,24 @@ func engineAdvanceOnFinish() bool {
  // a live audio device. Returns whether the engine queue owned the finished
  // track (the caller uses that to keep exactly one queue mechanism advancing).
  //
@@ -466,6 +217,301 @@
  		return false // still not the engine queue's finish; the GUI's own queue advances
  	}
  	setCurrentTrack(next)
+diff --git a/internal/audio/player.go b/internal/audio/player.go
+index 12fd969..91f37e0 100644
+--- a/internal/audio/player.go
++++ b/internal/audio/player.go
+@@ -160,10 +160,10 @@ type source struct {
+ 	errMsg  atomic.Value // string: download/decode error, if any
+ 	decoded atomic.Int64 // PCM bytes successfully decoded and written to the ring
+ 
+-	// xfadeConsumed counts bytes of this source's ring drained by the crossfade
+-	// path while it is the incoming ("next") track, so the swap can resume it at
+-	// the position already played instead of restarting from 0. RT-incremented.
+-	xfadeConsumed atomic.Int64
++	serial  uint64       // assigned before publication, unique within the player
++	follows uint64       // preloaded for this source serial, zero for an explicit play
++	played  atomic.Int64 // PCM position, including samples used before promotion
++	joined  atomic.Bool  // the callback reached EOF with a ready gapless successor
+ 
+ 	// mu/cond let the decode goroutine park after decoder EOF and wake on a seek
+ 	// or kill (so seeking back into a finished-decoding track still works).
+@@ -196,11 +196,13 @@ type Player struct {
+ 	out output
+ 
+ 	// cur/next are accessed lock-free from the realtime audio callback.
+-	cur  atomic.Pointer[source]
+-	next atomic.Pointer[source]
++	cur       atomic.Pointer[source]
++	next      atomic.Pointer[source]
++	serial    atomic.Uint64
++	rendering atomic.Bool
+ 
+ 	state       atomic.Int32
+-	played      atomic.Int64 // PCM bytes the callback has consumed from cur (position)
++	played      atomic.Int64 // retained PCM position after the current source is cleared
+ 	totalMS     atomic.Int64
+ 	lastErr     atomic.Value // string
+ 	format      atomic.Value // string
+@@ -323,7 +325,12 @@ func (p *Player) effectiveVolume() float64 {
+ }
+ 
+ // SetGapless enables/disables gapless transitions between tracks.
+-func (p *Player) SetGapless(on bool) { p.gapless.Store(on) }
++func (p *Player) SetGapless(on bool) {
++	p.gapless.Store(on)
++	if !on && p.crossfadeMS.Load() == 0 {
++		p.ClearPreload()
++	}
++}
+ 
+ // Gapless reports whether gapless transitions are enabled.
+ func (p *Player) Gapless() bool { return p.gapless.Load() }
+@@ -441,6 +448,8 @@ func (p *Player) readPCM(out []byte) int {
+ 	for i := range out {
+ 		out[i] = 0
+ 	}
++	p.rendering.Store(true)
++	defer p.rendering.Store(false)
+ 	if State(p.state.Load()) != Playing {
+ 		return 0
+ 	}
+@@ -450,15 +459,20 @@ func (p *Player) readPCM(out []byte) int {
+ 	if cur == nil {
+ 		return 0
+ 	}
++	if next != nil && (next.follows != cur.serial || (p.sleepArmed.Load() && p.sleepEOT.Load())) {
++		next = nil
++	}
+ 
+ 	n := cur.ring.read(out)
++	cur.played.Add(int64(n))
+ 	gainApplied := false
++	tailFrames := -1
+ 
+ 	// Crossfade: within the crossfade window of the end, with a next source
+ 	// ready, mix in next (fading in) while cur fades out.
+ 	if xfadeMS > 0 && next != nil {
+ 		total := cur.durMS
+-		pos := p.played.Load() * 1000 / bytesPerSec
++		pos := (cur.played.Load() - int64(n)) * 1000 / bytesPerSec
+ 		if total > 0 && pos >= total-xfadeMS {
+ 			// Reuse a scratch buffer instead of allocating on every RT callback.
+ 			if cap(p.mix) < len(out) {
+@@ -471,7 +485,7 @@ func (p *Player) readPCM(out []byte) int {
+ 			m := next.ring.read(mix)
+ 			// Remember how much of next we've already played so the swap resumes
+ 			// it here instead of restarting (which double-books crossfadeMS).
+-			next.xfadeConsumed.Add(int64(m))
++			next.played.Add(int64(m))
+ 			fade := float64(pos-(total-xfadeMS)) / float64(xfadeMS)
+ 			if fade < 0 {
+ 				fade = 0
+@@ -499,6 +513,27 @@ func (p *Player) readPCM(out []byte) int {
+ 
+ 	if !gainApplied {
+ 		applyGain(out[:n], p.effectiveVolume())
++		if xfadeMS == 0 && cur.eof.Load() && cur.seekTo.Load() < 0 && p.cur.Load() == cur {
++			remaining := cur.ring.buffered()
++			if p.gapless.Load() && !p.fadeOutArmed.Load() && next != nil && p.next.Load() == next &&
++				next.readyForBoundary(len(out)-n) {
++				if remaining == 0 {
++					// Fill the outgoing device block from the ready source, even
++					// if the manager hasn't run its next tick yet.
++					m := next.ring.read(out[n:])
++					gain := volumeTaper(p.Volume()) * p.sleepGainClamped()
++					if p.rgOn.Load() {
++						gain *= next.rgFac
++					}
++					applyGain(out[n:n+m], gain)
++					next.played.Add(int64(m))
++					n += m
++					cur.joined.Store(true)
++				}
++			} else {
++				tailFrames = remaining / frameBytes
++			}
++		}
+ 	}
+ 	// Equalizer + mono downmix (no-op when both are off). Linear DSP commutes
+ 	// with the scalar gains above; runs before the fade-in ramp so the ramp
+@@ -509,6 +544,9 @@ func (p *Player) readPCM(out []byte) int {
+ 	if fl := p.fadeLeft.Load(); fl > 0 {
+ 		p.fadeLeft.Store(applyFadeIn(out[:n], fl))
+ 	}
++	if tailFrames >= 0 {
++		fadeNaturalTail(out[:n], tailFrames)
++	}
+ 	// Anti-click (out): a control op (Pause/Stop/skip/seek) armed a down-ramp and
+ 	// is blocked waiting for us to play it out before it flips state/swaps the
+ 	// source. Ramp toward zero; once the ramp is spent keep muting so no
+@@ -522,7 +560,6 @@ func (p *Player) readPCM(out []byte) int {
+ 			}
+ 		}
+ 	}
+-	p.played.Add(int64(n))
+ 
+ 	// Diagnostics: a short read means the ring didn't have a full callback's
+ 	// worth of PCM ready (decode/producer starvation). Counted so we can tell
+@@ -534,6 +571,26 @@ func (p *Player) readPCM(out []byte) int {
+ 	return n
+ }
+ 
++func (s *source) readyForBoundary(need int) bool {
++	buffered := s.ring.buffered()
++	return buffered > 0 && buffered >= need && (buffered >= prebufferB || s.eof.Load())
++}
++
++// Fade only the final frames before a real break in the audio. The offset
++// keeps the ramp continuous when the end falls across two device blocks.
++func fadeNaturalTail(pcm []byte, framesAfter int) {
++	samples := pcm16(pcm)
++	frames := len(samples) / channels
++	count := min(frames, fadeOutFrames-framesAfter)
++	for i := 0; i < count; i++ {
++		gain := float64(framesAfter+i) / float64(fadeOutFrames)
++		for channel := 0; channel < channels; channel++ {
++			at := (frames-1-i)*channels + channel
++			samples[at] = int16(float64(samples[at]) * gain)
++		}
++	}
++}
++
+ // ---- volume ----
+ 
+ func (p *Player) setVolume(v float64) {
+@@ -578,6 +635,9 @@ func (p *Player) State() State      { return State(p.state.Load()) }
+ func (p *Player) LastError() string { s, _ := p.lastErr.Load().(string); return s }
+ func (p *Player) PositionMS() int64 {
+ 	played := p.played.Load()
++	if cur := p.cur.Load(); cur != nil {
++		played = cur.played.Load()
++	}
+ 	var latencyBytes int64
+ 	if p.out != nil {
+ 		latencyBytes = int64(p.out.latencyFrames() * frameBytes)
+@@ -656,6 +716,7 @@ func (p *Player) Play(plan *deezer.StreamPlan, durationMS int64) error {
+ 	}
+ 
+ 	src := newSource(plan, durationMS)
++	src.serial = p.serial.Add(1)
+ 	src.cache = p.streamCache
+ 	go src.download()
+ 	go src.decode()
+@@ -674,19 +735,29 @@ func (p *Player) Play(plan *deezer.StreamPlan, durationMS int64) error {
+ 	return nil
+ }
+ 
+-// Preload prepares the next track so the transition is gapless/crossfaded. It is
+-// a no-op if gapless is disabled.
+-func (p *Player) Preload(plan *deezer.StreamPlan, durationMS int64) {
+-	if !p.gapless.Load() && p.crossfadeMS.Load() == 0 {
+-		return
++// PreloadTarget identifies the source a pending network resolve belongs to.
++func (p *Player) PreloadTarget() uint64 {
++	if cur := p.cur.Load(); cur != nil {
++		return cur.serial
++	}
++	return 0
++}
++
++// Preload arms the resolved stream only for the source that requested it.
++func (p *Player) Preload(plan *deezer.StreamPlan, durationMS int64, target uint64) bool {
++	if target == 0 || p.PreloadTarget() != target || (!p.gapless.Load() && p.crossfadeMS.Load() == 0) {
++		return false
+ 	}
+ 	src := newSource(plan, durationMS)
++	src.serial = p.serial.Add(1)
++	src.follows = target
+ 	src.cache = p.streamCache
+-	go src.download()
+-	go src.decode()
+ 	if old := p.next.Swap(src); old != nil {
+ 		old.kill()
+ 	}
++	go src.download()
++	go src.decode()
++	return true
+ }
+ 
+ // ClearPreload discards any preloaded next source. Call when the upcoming track
+@@ -758,7 +829,15 @@ func (p *Player) manage() {
+ 			// parked decode goroutine only clears eof after it wakes — without
+ 			// the guard a tick landing in that window would skip the track,
+ 			// discarding the seek.
+-			if cur.eof.Load() && cur.ring.buffered() == 0 && cur.seekTo.Load() < 0 {
++			if cur.eof.Load() && cur.ring.buffered() == 0 && cur.seekTo.Load() < 0 && !p.rendering.Load() {
++				if next != nil && (next.follows != cur.serial || (!p.gapless.Load() && p.crossfadeMS.Load() == 0) ||
++					(next.eof.Load() && next.decoded.Load() == 0)) {
++					if !p.next.CompareAndSwap(next, nil) {
++						continue
++					}
++					next.kill()
++					next = nil
++				}
+ 				if cur.lastErr() != "" && cur.decoded.Load() == 0 {
+ 					p.lastErr.Store(cur.lastErr())
+ 					if next != nil {
+@@ -772,6 +851,7 @@ func (p *Player) manage() {
+ 						}
+ 						continue
+ 					}
++					p.played.Store(cur.played.Load())
+ 					if next != nil {
+ 						next.kill()
+ 					}
+@@ -799,6 +879,7 @@ func (p *Player) manage() {
+ 						}
+ 						continue
+ 					}
++					p.played.Store(cur.played.Load())
+ 					if next != nil {
+ 						next.kill()
+ 					}
+@@ -822,9 +903,11 @@ func (p *Player) manage() {
+ 					cur.kill()
+ 					// Re-verify p.cur == next before writing metadata and calling onFinish.
+ 					if p.cur.Load() == next {
+-						// Crossfade already played next.xfadeConsumed bytes at real time;
+-						// resume from there (0 for a plain gapless transition).
+-						p.played.Store(next.xfadeConsumed.Load())
++						// The next source already counts any samples used to fill the
++						// outgoing block or crossfade. Keep that position on promotion.
++						if !cur.joined.Load() && next.played.Load() == 0 {
++							p.fadeLeft.Store(fadeInFrames)
++						}
+ 						p.totalMS.Store(next.durMS)
+ 						p.format.Store(next.format)
+ 						// Recompute the per-track ReplayGain for the swapped-in track;
+@@ -844,6 +927,7 @@ func (p *Player) manage() {
+ 					if !p.cur.CompareAndSwap(cur, nil) {
+ 						continue
+ 					}
++					p.played.Store(cur.played.Load())
+ 					cur.kill() // release the decode goroutine parked after EOF
+ 					p.state.Store(int32(Stopped))
+ 					if cb := p.onFinish.Load(); cb != nil && cb.fn != nil {
+@@ -879,7 +963,8 @@ func (p *Player) SeekMS(ms int64) {
+ 	p.fadeOutAndWait()
+ 	cur.requestSeek(off)
+ 	cur.ring.flush()
+-	p.played.Store(off)
++	cur.played.Store(off)
++	cur.joined.Store(false)
+ 	p.endFadeOut()
+ 	p.fadeLeft.Store(fadeInFrames) // anti-click ramp on the first post-seek PCM
+ }
+@@ -926,6 +1011,7 @@ func (p *Player) Stop() {
+ 
+ func (p *Player) stopSources() {
+ 	if cur := p.cur.Swap(nil); cur != nil {
++		p.played.Store(cur.played.Load())
+ 		cur.kill()
+ 	}
+ 	if next := p.next.Swap(nil); next != nil {
+diff --git a/internal/audio/sailfish_transition_test.go b/internal/audio/sailfish_transition_test.go
+new file mode 100644
+index 0000000..6f85257
 --- /dev/null
 +++ b/internal/audio/sailfish_transition_test.go
 @@ -0,0 +1,107 @@
@@ -574,40 +620,5 @@
 +	p.cur.Store(b)
 +	if p.Preload(nil, 0, target) || p.next.Load() != nil {
 +		t.Fatal("a resolve for the old source was armed after a track change")
-+	}
-+}
---- /dev/null
-+++ b/corelib/sailfish_transition_test.go
-@@ -0,0 +1,32 @@
-+package main
-+
-+import (
-+	"testing"
-+
-+	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
-+)
-+
-+func TestSFLatePreloadDoesNotAdvanceToDifferentTrack(t *testing.T) {
-+	resetEngineQueue()
-+	t.Cleanup(resetEngineQueue)
-+	t.Cleanup(func() { clearPreloadedTrack(); setCurrentTrack(deezer.Track{}) })
-+	a := deezer.Track{ID: "1"}
-+	b := deezer.Track{ID: "2"}
-+	c := deezer.Track{ID: "3"}
-+	engineQueueSet([]deezer.Track{a, b, c})
-+	setCurrentTrack(a)
-+	if !enginePreloadMatchesQueue(b.ID) {
-+		t.Fatal("current queue rejected its next track")
-+	}
-+	if _, ok := engineQueueAdvance(a.ID); !ok {
-+		t.Fatal("automatic advance failed")
-+	}
-+	setCurrentTrack(b)
-+	if enginePreloadMatchesQueue(b.ID) || !enginePreloadMatchesQueue(c.ID) {
-+		t.Fatal("queue did not reject the old preload")
-+	}
-+	setPreloadedTrack(b) // Simulate an already-promoted audio source during a queue edit.
-+	if engineSyncOnGaplessPromote() || engineQueueIndex() != 1 || currentTrack().ID != b.ID {
-+		t.Fatal("the cursor or metadata moved to a different track than the audio")
 +	}
 +}

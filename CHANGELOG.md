@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.14
+
+- Upgrade the playback engine to OpenDeezer 3.2.1. Online playback follows entitled track replacements supplied by Deezer and advances past unavailable tracks.
+- Save entitled Deezer replacements for offline playback under the original library track.
+
 ## 1.1.13
 
 - Add a versioned RPM trigger for Harpoon upgrades from 1.1.11. It releases the stalled legacy cache watchdog so the original RPM transaction can finish.

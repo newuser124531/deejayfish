@@ -47,7 +47,7 @@ class FinalLayout(unittest.TestCase):
         self.assertIn('if(savedIdsDirty_)',s);self.assertIn('return savedIds_.contains(id);',s)
         self.assertIn('connect(this,&Engine::offlineChanged,this,[this]{savedIdsDirty_=true;});',s)
         lookup=s.split('QString Engine::cacheKey',1)[1].split('void Engine::refreshOffline',1)[0]
-        for guard in ('!validID(id)','entries.constFind(key)','!meta.value("Encrypted").toBool()','meta.value("Preview").toBool()','it.key()!=id+"."+fmt','!f.isSymLink()','f.size()==size'):
+        for guard in ('!validID(id)','entries.constFind(key)','!meta.value("Encrypted").toBool()','meta.value("Preview").toBool()','parts[0]!=id||parts[1]!=fmt','!validID(parts[2])||parts[2]==id','!f.isSymLink()','f.size()==size'):
             self.assertIn(guard,lookup)
         self.assertIn('typeof r.libraryVersion==="number"',q)
         self.assertIn('if(acceptLibrary(kind,r))result["libraryVersion"]',s)

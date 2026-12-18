@@ -47,4 +47,4 @@ for(const viewport of [250,320,360,465,720]) for(const textWidth of [55,72,110])
         subprocess.run(['node','-e',js],check=True)
 
     def test_backend_and_other_ui_unchanged(self):
-        verify(self, ("src/", "engine-extension/", "qml/"), ("build.sh", "tools/build-core.sh", "tools/upgrade-go-deps.sh", "harbour-deejayfish.desktop"))
+        verify(self, ("src/", "engine-extension/", "qml/"), ("build.sh", "tools/build-core.sh", "tools/verify-go-deps.sh", "harbour-deejayfish.desktop"))

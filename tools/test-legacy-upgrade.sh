@@ -21,7 +21,7 @@ curl -fLSs --retry 2 --max-time 60 "$origin/$old" -o "$work/$old"
 (cd "$work" && printf '%s  %s\n' 1a7b5d71bc7909c255d12f271c03ea954f58b8e86f179279386cf7f1fb669f9e "$old" | shasum -a 256 -c)
 cat >"$work/test.sh" <<'CONTAINER'
 set -eu
-test "$(rpm -qp --qf '%{VERSION}' /upgrade-new.rpm)" = 1.1.13
+test "$(rpm -qp --qf '%{VERSION}' /upgrade-new.rpm)" = 1.1.14
 test "$(rpm -qp --qf '%{VERSION}' /upgrade-old.rpm)" = 1.1.11
 # Nothing installed outside this container is touched. Install the original
 # header so RPM itself runs the exact outgoing scriptlet during the upgrade.
@@ -43,10 +43,10 @@ done
 SYSTEMD
 chmod 0755 /usr/bin/systemd-run
 rpm -Uvh --nodeps --noposttrans /upgrade-new.rpm
-test "$(rpm -q --qf '%{VERSION}\n' harbour-deejayfish)" = 1.1.13
+test "$(rpm -q --qf '%{VERSION}\n' harbour-deejayfish)" = 1.1.14
 grep -Eq '^--quiet --no-block .*finish-legacy-cleanup [0-9]+ [0-9]+$' /tmp/deejayfish-systemd-jobs
 test "$(grep -c 'finish-legacy-cleanup' /tmp/deejayfish-systemd-jobs)" -eq 1
-echo 'Published 1.1.11 header → 1.1.13 RPM: upgrade succeeded and the migration trigger queued exactly once.'
+echo 'Published 1.1.11 header → 1.1.14 RPM: upgrade succeeded and the migration trigger queued exactly once.'
 CONTAINER
 python3 - "$container" "$work" "$old" "$rpm_path" "$image" <<'PY'
 import pathlib

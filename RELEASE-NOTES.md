@@ -1,7 +1,5 @@
-# DeejayFish 1.1.13
+# DeejayFish 1.1.14
 
-This release adds an automatic migration for the 1.1.11 cleanup stall during Harpoon updates. Close DeejayFish and select **Update** in Harpoon. The RPM handles the outgoing 1.1.11 watchdog on kernels that support process-descriptor signalling.
+DeejayFish now uses OpenDeezer 3.2.1. Playback and offline downloads can use a replacement supplied by Deezer when an older catalogue entry is unavailable. Offline downloads retain the original library entry and stay encrypted. Automatic playlist playback skips tracks Deezer reports as unavailable.
 
-For devices that lack process-descriptor signalling, the supplied deploy script can migrate 1.1.11. The RPM includes Deezer link registration and preserves the existing app data.
-
-[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.13/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.13/tests/DEVICE-TESTS.md)
+[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.14/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.14/tests/DEVICE-TESTS.md)

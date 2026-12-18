@@ -869,13 +869,24 @@ QVariantMap Engine::cacheIndex()const{
 }
 QString Engine::cacheKey(const QVariantMap&idx,const QString&id,const QString&hint)const{
     if(!validID(id))return {};
-    auto entries=idx.value("entries").toMap(), metas=idx.value("metas").toMap();
-    const QStringList keys=hint.isEmpty()?QStringList{id+".FLAC",id+".MP3_128",id+".MP3_320"}:QStringList{hint};
+    const auto entries=idx.value("entries").toMap(), metas=idx.value("metas").toMap();
+    QStringList keys{hint};
+    if(hint.isEmpty()){
+        const QString prefix=id+".";
+        keys=QStringList{id+".FLAC",id+".MP3_128",id+".MP3_320"};
+        // Replacement keys carry both IDs. Search only this track's entries.
+        for(auto it=entries.lowerBound(prefix);it!=entries.cend()&&it.key().startsWith(prefix);++it){
+            if(it.key().count('.')==2)keys.append(it.key());
+        }
+    }
     for(const auto &key:keys){
         const auto it=entries.constFind(key);if(it==entries.cend())continue;
         auto meta=metas.value(it.key()).toMap();if(!meta.value("Encrypted").toBool()||meta.value("Preview").toBool())continue;
         const QString fmt=meta.value("Format").toString();
-        if((fmt!="MP3_128"&&fmt!="MP3_320"&&fmt!="FLAC")||it.key()!=id+"."+fmt)continue;
+        if(fmt!="MP3_128"&&fmt!="MP3_320"&&fmt!="FLAC")continue;
+        const auto parts=key.split('.');
+        if(parts.size()<2||parts.size()>3||parts[0]!=id||parts[1]!=fmt)continue;
+        if(parts.size()==3&&(!validID(parts[2])||parts[2]==id))continue;
         auto entry=it.value().toMap();QString name=entry.value("file").toString();
         if(name.isEmpty()||name=="."||name==".."||name.contains('/')||name.contains('\\'))continue;
         QFileInfo f(configDir_+"/mediacache/"+name);auto size=entry.value("size").toLongLong();

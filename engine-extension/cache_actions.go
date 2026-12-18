@@ -2,14 +2,111 @@
 package mediacache
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
 )
+
+func validTrackID(id string) bool {
+	n, err := strconv.ParseUint(id, 10, 64)
+	return err == nil && n > 0 && strconv.FormatUint(n, 10) == id
+}
+
+// Keep the saved file under the library track, with a separate key for each
+// replacement. The ciphertext for one media ID can never overwrite another's.
+func SailfishDownloadKey(trackID, mediaID, format string) string {
+	if !validTrackID(trackID) || !validTrackID(mediaID) {
+		return ""
+	}
+	switch format {
+	case "MP3_128", "MP3_320", "FLAC":
+	default:
+		return ""
+	}
+	key := trackID + "." + format
+	if mediaID != trackID {
+		key += "." + mediaID
+	}
+	return key
+}
+
+func SailfishCachedMediaID(trackID, key, format string) string {
+	parts := strings.Split(key, ".")
+	mediaID := trackID
+	if len(parts) == 3 {
+		mediaID = parts[2]
+	}
+	if expected := SailfishDownloadKey(trackID, mediaID, format); expected != "" && expected == key {
+		return mediaID
+	}
+	return ""
+}
+
+// Use the most recently accessed complete replacement when ordinary playback
+// has no cached copy of the original. Downloads and look-ahead share this cache.
+func (c *Cache) SailfishCachedReplacement(trackID string) (key, mediaID string, meta StreamMeta) {
+	if !validTrackID(trackID) {
+		return "", "", StreamMeta{}
+	}
+	prefix := trackID + "."
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var newest uint64
+	for k, m := range c.metas {
+		if !strings.HasPrefix(k, prefix) || !m.Encrypted || m.Preview {
+			continue
+		}
+		entry, ok := c.entries[k]
+		if !ok || entry.size <= 0 || (key != "" && entry.accessSeq <= newest) {
+			continue
+		}
+		id := SailfishCachedMediaID(trackID, k, m.Format)
+		if id == "" || id == trackID {
+			continue
+		}
+		key, mediaID, meta, newest = k, id, m, entry.accessSeq
+	}
+	return
+}
+
+// Publish the ciphertext and its metadata together after a complete transfer.
+// A cancelled transfer, truncated response or busy writer leaves prior data intact.
+func (c *Cache) SailfishStoreDownload(ctx context.Context, key string, meta StreamMeta, src io.Reader, size int64) error {
+	if !meta.Encrypted || meta.Preview || size <= 0 {
+		return errors.New("mediacache: invalid offline download")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	w, err := c.Put(key)
+	if err != nil {
+		return err
+	}
+	writer := w.(*putWriter)
+	defer func() {
+		if !writer.closed {
+			writer.abort = true
+			_ = writer.Close()
+		}
+	}()
+	if n, err := io.Copy(writer, src); err != nil || n != size {
+		if err != nil {
+			return err
+		}
+		return io.ErrUnexpectedEOF
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	writer.meta = &meta
+	return writer.Close()
+}
 
 // Register the actual cache object when upstream constructs it. Do not open a
 // second cache or rewrite its index independently while the player owns it.

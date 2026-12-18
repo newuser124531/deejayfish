@@ -1,0 +1,99 @@
+diff --git a/internal/audio/player.go b/internal/audio/player.go
+index 91f37e0..ebbe3b5 100644
+--- a/internal/audio/player.go
++++ b/internal/audio/player.go
+@@ -1122,6 +1122,9 @@ func (s *source) download() {
+ 	var cacheKey string
+ 	if s.cache != nil && s.plan.Encrypted && !s.plan.Preview {
+ 		cacheKey = s.plan.TrackID + "." + s.plan.Format
++		if s.plan.CDNURL == "" && s.plan.CacheKey != "" {
++			cacheKey = s.plan.CacheKey
++		}
+ 	}
+ 
+ 	// Cache hit: feed the cached ciphertext through the normal decrypt path,
+diff --git a/internal/deezer/client.go b/internal/deezer/client.go
+index faa1980..6dfd6e0 100644
+--- a/internal/deezer/client.go
++++ b/internal/deezer/client.go
+@@ -1176,7 +1176,11 @@ type StreamPlan struct {
+ 	// replacement (song.getData FALLBACK), which PrepareStream plays instead.
+ 	// Library identity (likes, history, now-playing) stays with the requested
+ 	// track; only the media comes from the replacement.
+-	TrackID   string
++	TrackID string
++	// CacheKey is the exact ciphertext entry for cached playback.
++	// For replacements the key belongs to the original library track, while
++	// TrackID identifies the media used for decryption.
++	CacheKey  string `json:"-"`
+ 	Format    string
+ 	GainDB    float64 // track ReplayGain in dB (0 if unknown)
+ 	Encrypted bool    // false for plain CDN streams (e.g. podcast episodes)
+@@ -1475,6 +1479,11 @@ func (c *Client) PrepareStreamCached(trackID string, cache *mediacache.Cache) (*
+ 				// Refresh remains nil for cached plans.
+ 			}, nil
+ 		}
++		if key, mediaID, m := cache.SailfishCachedReplacement(trackID); key != "" {
++			return &StreamPlan{
++				TrackID: mediaID, CacheKey: key, Format: m.Format, GainDB: m.GainDB, Encrypted: true,
++			}, nil
++		}
+ 	}
+ 	// Miss or no cache: normal path (requires login).
+ 	return c.PrepareStream(trackID)
+diff --git a/internal/mediacache/cache.go b/internal/mediacache/cache.go
+index 540c4bc..c872f5c 100644
+--- a/internal/mediacache/cache.go
++++ b/internal/mediacache/cache.go
+@@ -513,6 +513,7 @@ type putWriter struct {
+ 	c       *Cache
+ 	key     string
+ 	tmp     *os.File
++	meta    *StreamMeta
+ 	abort   bool
+ 	closed  bool
+ 	written int64
+@@ -535,7 +536,10 @@ func (w *putWriter) Close() error {
+ 	defer w.c.unmarkWriting(w.key)
+ 
+ 	name := w.tmp.Name()
+-	_ = w.tmp.Close()
++	if err := w.tmp.Close(); err != nil {
++		_ = os.Remove(name)
++		return err
++	}
+ 
+ 	if w.abort || w.written == 0 {
+ 		_ = os.Remove(name)
+@@ -564,6 +568,9 @@ func (w *putWriter) Close() error {
+ 		size:      w.written,
+ 		accessSeq: w.c.nextSeq,
+ 	}
++	if w.meta != nil {
++		w.c.metas[w.key] = *w.meta
++	}
+ 	w.c.mu.Unlock()
+ 
+ 	// Best-effort remove the OLD file now that no live entry references it. A
+@@ -741,9 +748,9 @@ func (c *Cache) GetMeta(key string) (StreamMeta, bool) {
+ 	return m, ok
+ }
+ 
+-// GetMetaForTrack returns metadata for the first key with the prefix
+-// "<trackID>." (so callers do not need to know the exact format under which a
+-// track was cached). Returns ok=false when absent.
++// GetMetaForTrack finds an entry whose ciphertext belongs to trackID, at any
++// cached format. Explicit offline replacements use a distinct key and must be
++// played with their replacement media ID instead.
+ func (c *Cache) GetMetaForTrack(trackID string) (StreamMeta, bool) {
+ 	if trackID == "" {
+ 		return StreamMeta{}, false
+@@ -752,7 +759,7 @@ func (c *Cache) GetMetaForTrack(trackID string) (StreamMeta, bool) {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	for k, m := range c.metas {
+-		if strings.HasPrefix(k, pref) {
++		if k == pref+m.Format {
+ 			return m, true
+ 		}
+ 	}

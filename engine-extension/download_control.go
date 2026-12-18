@@ -11,7 +11,6 @@ import (
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/mediacache"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/sfdownload"
-	"io"
 	"strconv"
 	"sync"
 	"time"
@@ -93,15 +92,13 @@ func SFDownloadEncrypted(session, expected, track *C.char, duration C.longlong, 
 	}
 	c.SetQuality(int(quality))
 	plan, e := c.PrepareStream(id)
-	if e != nil || ctx.Err() != nil || plan == nil || !plan.Encrypted || plan.Preview || plan.TrackID != id {
+	if e != nil || ctx.Err() != nil || plan == nil || !plan.Encrypted || plan.Preview {
 		return failure()
 	}
-	switch plan.Format {
-	case "MP3_128", "MP3_320", "FLAC":
-	default:
+	key := mediacache.SailfishDownloadKey(id, plan.TrackID, plan.Format)
+	if key == "" {
 		return failure()
 	}
-	key := id + "." + plan.Format
 	result := func() *C.char {
 		b, _ := json.Marshal(map[string]string{"key": key, "format": plan.Format})
 		return C.CString(string(b))
@@ -119,11 +116,13 @@ func SFDownloadEncrypted(session, expected, track *C.char, duration C.longlong, 
 		return failure()
 	}
 	defer r.Close()
-	// Never decrypt into the offline cache. Existing cache writer owns atomic
-	// commit, abort and writer locking; ExactReader prevents short-file commits.
+	// Store only ciphertext. Use the original ID for library operations and
+	// the media ID encoded in the key to decrypt the complete saved stream.
 	exact := &sfdownload.ExactReader{Ctx: ctx, Src: r, Remaining: size}
-	nread, e := io.Copy(io.Discard, mc.TeeReader(key, exact))
-	if e != nil || nread != size {
+	meta := mediacache.StreamMeta{
+		Format: plan.Format, Encrypted: true, GainDB: plan.GainDB, DurationMS: int64(duration),
+	}
+	if e := mc.SailfishStoreDownload(ctx, key, meta, exact, size); e != nil {
 		return failure()
 	}
 	actual, nbytes, ok := mc.Get(key)
@@ -133,9 +132,6 @@ func SFDownloadEncrypted(session, expected, track *C.char, duration C.longlong, 
 	actual.Close()
 	if nbytes != size {
 		return failure()
-	}
-	if mc.PutMeta(key, mediacache.StreamMeta{Format: plan.Format, Encrypted: true, Preview: false, GainDB: plan.GainDB, DurationMS: int64(duration)}) != nil {
-		return queueFailure()
 	}
 	return result()
 }

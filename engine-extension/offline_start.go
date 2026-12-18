@@ -12,7 +12,6 @@ import (
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/mediacache"
 	"path/filepath"
-	"strconv"
 )
 
 // Local audio initialisation only. The frontend checks its previous paid-account
@@ -50,39 +49,47 @@ func SFInitCacheOnly() C.int {
 	return 1
 }
 
+func sfCachedPlan(mc *mediacache.Cache, id, key string) (*deezer.StreamPlan, int64) {
+	meta, ok := mc.GetMeta(key)
+	if !ok || !meta.Encrypted || meta.Preview {
+		return nil, 0
+	}
+	mediaID := mediacache.SailfishCachedMediaID(id, key, meta.Format)
+	if mediaID == "" {
+		return nil, 0
+	}
+	r, size, ok := mc.Get(key)
+	if !ok {
+		return nil, 0
+	}
+	r.Close()
+	if size <= 0 {
+		return nil, 0
+	}
+	return &deezer.StreamPlan{
+		TrackID: mediaID, CacheKey: key, Format: meta.Format, GainDB: meta.GainDB, Encrypted: true,
+	}, meta.DurationMS
+}
+
 // Explicit, complete cache entry only. No URL resolution or fallback to streaming.
-// The UI supplies the track ID and exact saved format; use the existing audio pipeline.
 //
 //export SFPlayCached
 func SFPlayCached(trackID, cacheKey *C.char, durationMS C.longlong) C.int {
 	id, key := C.GoString(trackID), C.GoString(cacheKey)
-	n, err := strconv.ParseUint(id, 10, 64)
-	if err != nil || n == 0 || strconv.FormatUint(n, 10) != id {
-		return 0
-	}
 	p, mc := curPlayer(), curMediaCache()
 	if p == nil || mc == nil {
 		return 0
 	}
-	meta, ok := mc.GetMeta(key)
-	if !ok || !meta.Encrypted || meta.Preview || meta.Format == "" || key != id+"."+meta.Format {
-		return 0
-	}
-	r, size, ok := mc.Get(key)
-	if !ok {
-		return 0
-	}
-	r.Close()
-	if size <= 0 {
+	plan, cachedDuration := sfCachedPlan(mc, id, key)
+	if plan == nil {
 		return 0
 	}
 	playSeq.Add(1)
 	clearEnginePreload()
 	ms := int64(durationMS)
 	if ms <= 0 {
-		ms = meta.DurationMS
+		ms = cachedDuration
 	}
-	plan := &deezer.StreamPlan{TrackID: id, Format: meta.Format, GainDB: meta.GainDB, Encrypted: true}
 	noteTrackTransition(p)
 	if p.Play(plan, ms) != nil {
 		return 0

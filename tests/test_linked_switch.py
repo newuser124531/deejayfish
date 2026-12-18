@@ -40,6 +40,7 @@ class LinkedSwitchTests(unittest.TestCase):
             (p/'client.go').write_text('package deezer\nimport("context";"encoding/json";"errors";"fmt";"io";"net";"net/http";"net/url";"strings";"sync";"sync/atomic";"syscall";"time")\n'+auth+'\n'+cadence)
             ext=ROOT/'engine-extension'
             for name in ('family_profiles.go','family_profiles_test.go','profile_context.go','profile_context_test.go'):shutil.copy2(ext/name,p/name)
+            shutil.copy2(upstream/'internal/deezer/family.go', p/'upstream_family.go')
             pipe=(ext/'pipe_features.go').read_text();lib=(ext/'library_actions.go').read_text();a=pipe[pipe.index('const sfAuthURL'):pipe.index('func sfSafeHTTPS')];b=pipe[pipe.index('func sfHTTP('):pipe.index('func sfStationID(')];valid='func sfValidID('+lib.split('func sfValidID(',1)[1].split('\n}',1)[0]+'\n}'
             (p/'helpers.go').write_text('package deezer\nimport("bytes";"context";"encoding/json";"errors";"io";"net/http";"strconv";"strings";"time")\n'+a+b+valid+'\n')
-            subprocess.run(['go','test','-count=1','client.go','helpers.go','family_profiles.go','family_profiles_test.go','profile_context.go','profile_context_test.go'],cwd=p,check=True,timeout=120)
+            subprocess.run(['go','test','-count=1','client.go','helpers.go','upstream_family.go','family_profiles.go','family_profiles_test.go','profile_context.go','profile_context_test.go'],cwd=p,check=True,timeout=120)

@@ -67,4 +67,4 @@ datesToken=-1;datesLoaded=true;chooseSort(1);assert.strictEqual(requests,1);
         self.assertIn('tile.featured&&engine.purpleAccent',tile)
 
     def test_engine_and_dependency_bytes_match_previous_release(self):
-        verify(self, ("engine-extension/", "src/", "tools/profile-client", "tools/album-identity"), ("harbour-deejayfish.desktop", "tools/build-core.sh", "tools/upgrade-go-deps.sh", "build.sh"))
+        verify(self, ("engine-extension/", "src/", "tools/profile-client", "tools/album-identity"), ("harbour-deejayfish.desktop", "tools/build-core.sh", "tools/verify-go-deps.sh", "build.sh"))

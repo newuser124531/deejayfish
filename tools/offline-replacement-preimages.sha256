@@ -1,0 +1,3 @@
+38019f9585eec827e75a1b24fb00230a8c822594bb36ff668528721001361b0a  internal/mediacache/cache.go
+a06336a8389962cb0b215af1eedb9702046c18b8287f06c5f2f3f790c3f5ec6c  internal/audio/player.go
+ebd847dac9e78da0509530118ec3fbf18b8e301aaf4ab1273ac32a7734c8eec2  internal/deezer/client.go

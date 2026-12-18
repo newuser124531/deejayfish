@@ -21,7 +21,7 @@ static int runApplication(int argc, char *argv[], bool &restart)
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     app->setOrganizationName(QStringLiteral("org.opendeezer.sailfish"));
     app->setApplicationName(QStringLiteral("OpenDeezer"));
-    app->setApplicationVersion(QStringLiteral("1.1.13"));
+    app->setApplicationVersion(QStringLiteral("1.1.14"));
     app->setApplicationDisplayName(QStringLiteral("DeejayFish"));
     qmlRegisterType<Player>("OpenDeezer.Diagnostics", 1, 0, "DiagnosticPlayer");
 

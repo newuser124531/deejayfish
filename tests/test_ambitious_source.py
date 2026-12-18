@@ -11,7 +11,7 @@ class AmbitiousContracts(unittest.TestCase):
   self.assertIn('download-queue.json',cpp)
   self.assertIn('SFInterruptDownload()',cpp)
   self.assertIn('c.SetQuality(int(quality))',go)
-  self.assertIn('mc.TeeReader(key, exact)',go)
+  self.assertIn('mc.SailfishStoreDownload(ctx, key, meta, exact, size)',go)
   self.assertNotIn('DownloadTrackContext',go)
  def test_cast_requires_consent_and_no_cache(self):
   g=(ROOT/'engine-extension/cast_control.go').read_text();c=(ROOT/'engine-extension/sfcast/cast.go').read_text();ui=(ROOT/'qml/pages/CastPage.qml').read_text()

@@ -66,7 +66,7 @@ type body struct {
 func (b *body) Close() error { e := b.ReadCloser.Close(); b.transport.CloseIdleConnections(); return e }
 
 // ExactReader produces clean EOF ONLY after receiving exactly the declared
-// number of bytes; cache.TeeReader aborts its temporary write on other errors.
+// number of bytes; the offline cache discards its temporary write on other errors.
 // Cancellation is also checked after the final underlying read.
 type ExactReader struct {
 	Ctx       context.Context
