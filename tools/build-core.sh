@@ -61,6 +61,11 @@ sha256sum -c "$ROOT/tools/offline-replacement-preimages.sha256"
 git apply --check "$ROOT/tools/offline-replacement.patch"
 git apply "$ROOT/tools/offline-replacement.patch"
 cp "$ROOT/engine-extension/offline_audio_test.go" internal/audio/sailfish_offline_audio_test.go
+sha256sum -c "$ROOT/tools/idle-output-preimages.sha256"
+git apply --check "$ROOT/tools/idle-output.patch"
+git apply "$ROOT/tools/idle-output.patch"
+cp "$ROOT/engine-extension/idle_output.go" internal/audio/sailfish_idle_output.go
+cp "$ROOT/engine-extension/idle_output_test.go" internal/audio/sailfish_idle_output_test.go
 cp "$ROOT/engine-extension/album_catalog.go" internal/deezer/sailfish_album_catalog.go
 cp "$ROOT/engine-extension/album_catalog_test.go" internal/deezer/sailfish_album_catalog_test.go
 cp "$ROOT/engine-extension/family_profiles_test.go" internal/deezer/sailfish_family_test.go

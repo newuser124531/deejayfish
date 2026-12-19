@@ -1,0 +1,56 @@
+diff --git a/internal/audio/player.go b/internal/audio/player.go
+index ebbe3b5..95c41fe 100644
+--- a/internal/audio/player.go
++++ b/internal/audio/player.go
+@@ -259,6 +259,9 @@ type Player struct {
+ 
+ 	stopMgr chan struct{}
+ 	mgrOnce sync.Once
++
++	// Sailfish: releases the OS output while nothing plays (sailfish_idle_output.go).
++	sfIdle sfIdleOutput
+ }
+ 
+ // ---- ReplayGain / volume ----
+@@ -424,6 +427,7 @@ func NewPlayer() (*Player, error) {
+ 		return nil, err
+ 	}
+ 	go p.manage()
++	go p.sfWatchIdleOutput()
+ 	return p, nil
+ }
+ 
+@@ -693,12 +697,10 @@ func (p *Player) endFadeOut() {
+ 
+ // Play starts a track immediately, replacing anything current.
+ func (p *Player) Play(plan *deezer.StreamPlan, durationMS int64) error {
+-	if p.out.deviceDown() {
+-		if err := p.out.setDevice(p.out.currentDevice()); err != nil {
+-			p.state.Store(int32(Errored))
+-			p.lastErr.Store(err.Error())
+-			return err
+-		}
++	if err := p.sfWakeOutput(); err != nil {
++		p.state.Store(int32(Errored))
++		p.lastErr.Store(err.Error())
++		return err
+ 	}
+ 	p.fadeOutAndWait() // ramp the outgoing track out before the swap (anti-click)
+ 	p.stopSources()
+@@ -980,12 +982,10 @@ func (p *Player) Pause() {
+ func (p *Player) Resume() {
+ 	state := p.State()
+ 	if state == Paused || state == Errored {
+-		if p.out.deviceDown() {
+-			if err := p.out.setDevice(p.out.currentDevice()); err != nil {
+-				p.state.Store(int32(Errored))
+-				p.lastErr.Store(err.Error())
+-				return
+-			}
++		if err := p.sfWakeOutput(); err != nil {
++			p.state.Store(int32(Errored))
++			p.lastErr.Store(err.Error())
++			return
+ 		}
+ 		p.endFadeOut()
+ 		p.fadeLeft.Store(fadeInFrames) // anti-click ramp on resume
