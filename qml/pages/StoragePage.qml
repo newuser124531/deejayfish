@@ -15,7 +15,14 @@ DeejayPage {
         anchors.fill:parent
         anchors.topMargin:Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0
         contentHeight:col.height+Theme.paddingLarge;clip:true
-        MusicMenu {onRefreshRequested:{refreshStorage();engine.refreshOffline()};onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
+        MusicMenu {
+            canRefresh: true
+            onRefreshRequested: {
+                refreshStorage()
+                engine.refreshOffline()
+            }
+            onActionsRequested: pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))
+        }
         Column {id:col;width:parent.width;spacing:Theme.paddingMedium
             PageHeader {title:I18n.t(engine.uiLanguage,"Download storage")}
             SectionHeader {text:I18n.t(engine.uiLanguage,"Storage location")}

@@ -4,6 +4,7 @@
 
 - Add a per-profile choice of phone storage or a mounted ext4 microSD card for the encrypted audio cache.
 - Move downloaded music locally and verify the copy before changing the storage location.
+- Fix a QML syntax error that prevented Manage storage from opening in the first test build.
 
 ## 1.1.15
 

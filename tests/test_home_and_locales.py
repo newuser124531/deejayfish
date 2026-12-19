@@ -37,6 +37,15 @@ class HomeAndLocalesTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'),'Node optional')
     def test_actual_shelf_and_locale_javascript(self):
         subprocess.run(['node',str(ROOT/'tests/test_home_and_locales.js')],check=True)
+    def test_qml_syntax(self):
+        linter = shutil.which('qmllint')
+        if linter is None:
+            self.skipTest('Qt 5 qmllint is unavailable')
+        help_text = subprocess.run([linter, '--help'], capture_output=True, text=True)
+        if help_text.returncode or 'QML syntax verifier' not in help_text.stdout:
+            self.skipTest('Qt 5 qmllint is unavailable')
+        pages = sorted((ROOT / 'qml').rglob('*.qml'))
+        subprocess.run([linter, *(str(page) for page in pages)], check=True)
     def test_library_open_does_not_show_sort_hint(self):
         source=(ROOT/'qml/pages/BrowsePage.qml').read_text()
         self.assertNotIn('Using library order where added dates are unavailable',source)
