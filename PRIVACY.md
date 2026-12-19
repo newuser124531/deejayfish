@@ -4,11 +4,11 @@ DeejayFish adds no analytics SDK, advertising service or independent telemetry e
 
 ## Private device data
 
-The Qt and Sailjail storage identities are `org.opendeezer.sailfish` / `OpenDeezer`. Session credentials, saved tracks, queues, preferences, library snapshots, listening history, artwork and account metadata remain in private application storage. An exclusive engine lock prevents simultaneous engine access to the same private storage. File creation uses restrictive permissions; metadata is not additionally encrypted.
+The Qt and Sailjail storage identities are `org.opendeezer.sailfish` / `OpenDeezer`. Session credentials, saved-track records, queues, preferences, library snapshots, listening history, artwork and account metadata remain in private application storage. An exclusive engine lock prevents simultaneous engine access to the same private storage. File creation uses restrictive permissions; metadata is not additionally encrypted.
 
 The primary credential stays in the root private directory. Linked profiles use their own account-bound data directories, with the selected profile context held in memory and a private selection record. Text, icon, density and plain-background preferences are device-wide. Sign-out removes the shared credential and revokes offline access, not the retained library; only the same verified account can unlock it. This is not cryptographic erasure or remote revocation of all service sessions.
 
-Saved audio retains service encryption. The local main-profile verification receipt is valid for up to 30 days; linked profile cold starts require online verification. Sharing copies a public Deezer URL. No saved audio export is provided. Privileged filesystem access and audio recording are outside the app's control.
+Saved audio retains service encryption. When microSD is selected, encrypted audio and its cache index are placed in a profile-specific directory on that card. The index includes media identifiers, sizes and formats. Credentials, settings and personal library records stay in the phone’s private application storage. The local main-profile verification receipt is valid for up to 30 days; linked profile cold starts require online verification. Sharing copies a public Deezer URL. No saved audio export is provided. Privileged filesystem access and audio recording are outside the app's control.
 
 ## Privacy and local data
 

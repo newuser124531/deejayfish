@@ -21,7 +21,14 @@ class ProfileLifecycleTests(unittest.TestCase):
         self.assertLess(launch.start(),
                         main.index('DeejayFishLifecycle::replaceImage("/usr/bin/harbour-deejayfish")'))
         self.assertRegex(main, r'if\s*\(restart\)\s*\{')
-        self.assertEqual(CPP.count('restartApplication();'), 2)
+        self.assertEqual(CPP.count('restartApplication();'), 4)
+        move = CPP.split('void Engine::moveOfflineStorage(', 1)[1].split('void Engine::reconnectOfflineStorage(', 1)[0]
+        reconnect = CPP.split('void Engine::reconnectOfflineStorage(', 1)[1].split('bool Engine::isSaved(', 1)[0]
+        for transition in (move, reconnect):
+            for guard in ('!profileIdle()', 'signingOut_=true', 'if(ready())DZStop()'):
+                self.assertLess(transition.index(guard), transition.index('restartApplication();'))
+        self.assertLess(move.index('OfflineStorage::scheduleMove('), move.index('restartApplication();'))
+        self.assertLess(reconnect.index('OfflineStorage::resolve('), reconnect.index('restartApplication();'))
         self.assertIn('restartRequested_=true;\n    QCoreApplication::quit();', CPP)
         self.assertIn('QCoreApplication::quit()', CPP.split('bool Engine::resetCacheOnNextLaunch()',1)[1].split('void Engine::forgetSession',1)[0])
         helper = (ROOT/'src/relaunch.h').read_text()

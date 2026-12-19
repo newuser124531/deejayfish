@@ -1,7 +1,7 @@
-# DeejayFish 1.1.15
+# DeejayFish 1.1.16
 
-DeejayFish releases its local audio output after about five seconds of idle time, allowing Sailfish to suspend the audio sink. Playback restores the output on play or resume. If the audio device fails to reopen, the next playback attempt retries recovery. Thanks to @solboki for the idle audio contribution.
+Choose phone storage or a mounted ext4 microSD card in **Settings → Downloads → Manage storage**. DeejayFish copies your existing encrypted audio and verifies the copy before switching. The choice applies to the current profile.
 
-Close DeejayFish before updating through Harpoon. The ARM64 RPM is the installable update. The supplemental merge ZIP contains the Git commit for the tested audio changes.
+Sailfish asks for permission to access removable media. Account credentials, settings and library records stay on the phone. If the card is removed, reconnect it through **Manage storage** to use the saved music again.
 
-[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.15/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.15/tests/DEVICE-TESTS.md)
+[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.16/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.16/tests/DEVICE-TESTS.md)

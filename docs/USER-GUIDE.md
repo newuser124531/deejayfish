@@ -32,6 +32,8 @@ Choose **Download for offline listening** from a song, album or playlist’s act
 
 The main profile can use previously saved music offline for up to 30 days after successful verification of the paid account. **Share Deezer link** shares the URL for the item. Playback of downloaded music takes place inside DeejayFish.
 
+With playback stopped and downloads paused, open **Settings → Downloads → Manage storage**. Choose the mounted ext4 card or **Phone storage**. The app restarts and verifies a local copy of the current profile’s encrypted audio. Its sign-in and library files stay on your phone. Close DeejayFish before ejecting the card in Sailfish. If it was removed while the app was open, insert the same card and choose **Reconnect microSD card** in Manage storage.
+
 ## Open a Deezer link
 
 In Sailfish’s **Open link** chooser, select **DeejayFish**. The app opens the linked song, album, artist, playlist or supported podcast. A song opens on its own page. Tap **Play** to listen. If sign-in is needed, the app keeps the link and opens it after restoring the session.

@@ -52,7 +52,7 @@ int main() {
     def test_shared_failures_preserve_global_guard(self):
         self.assertIn('if(action==DownloadFailure::Action::PauseQueue){\n                pauseDownloads()', NEXT)
         self.assertIn('if(!replaceDownloads(next)){pauseDownloads();setMessage("Could not save failed track state; queue paused")', NEXT)
-        self.assertIn('QStorageInfo(dir_).bytesAvailable()<512LL*1024*1024', NEXT)
+        self.assertIn('QStorageInfo(cacheDirectory_).bytesAvailable()<512LL*1024*1024', NEXT)
         self.assertIn('failure["queueBlocked"]=true', NEXT)
         self.assertIn('"queueBlocked":true', GO)
         self.assertIn('if mc == nil {\n\t\treturn queueFailure()', GO)

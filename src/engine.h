@@ -30,7 +30,10 @@ class Engine : public QObject {
     Q_PROPERTY(QVariantList pinned READ pinned NOTIFY pinsChanged)
     Q_PROPERTY(int sleepSeconds READ sleepSeconds NOTIFY sleepChanged)
     Q_PROPERTY(QString storageSummary READ storageSummary NOTIFY offlineChanged)
-    Q_PROPERTY(bool configured READ configured CONSTANT)
+    Q_PROPERTY(bool configured READ configured NOTIFY accountChanged)
+    Q_PROPERTY(bool offlineStorageOnCard READ offlineStorageOnCard NOTIFY offlineStorageChanged)
+    Q_PROPERTY(bool offlineStorageAvailable READ offlineStorageAvailable NOTIFY offlineStorageChanged)
+    Q_PROPERTY(bool offlineStorageMoving READ offlineStorageMoving NOTIFY offlineStorageChanged)
     Q_PROPERTY(bool mprisAvailable READ mprisAvailable NOTIFY settingsChanged)
     Q_PROPERTY(bool localDataUnlocked READ localDataUnlocked NOTIFY accountChanged)
     Q_PROPERTY(bool savedSession READ savedSession NOTIFY accountChanged)
@@ -118,6 +121,9 @@ public:
     Q_INVOKABLE void movePlaylistTrack(const QString &id,const QString &track,int direction,const QVariantList &tracks);
     Q_INVOKABLE void updatePlaylistDetails(const QString &id,const QString &title,const QString &description,bool privacy);
     bool configured() const { return configured_; }
+    bool offlineStorageOnCard() const { return storageOnCard_; }
+    bool offlineStorageAvailable() const;
+    bool offlineStorageMoving() const { return storageMoving_; }
     bool mprisAvailable() const { return mprisAvailable_; }
     bool savedSession() const;
     bool linkedProfile() const { return !profileId_.isEmpty(); }
@@ -243,6 +249,9 @@ public:
     Q_INVOKABLE void saveOffline(const QVariantList &tracks);
     Q_INVOKABLE void cancelDownload();
     Q_INVOKABLE void clearOffline();
+    Q_INVOKABLE QVariantList offlineStorageChoices() const;
+    Q_INVOKABLE void moveOfflineStorage(const QString &card);
+    Q_INVOKABLE void reconnectOfflineStorage();
     Q_INVOKABLE void refreshOffline();
     Q_INVOKABLE void openLoginWebsite();
     Q_INVOKABLE bool isSaved(const QString &id) const;
@@ -252,6 +261,7 @@ public:
     void raiseWindow();
     void setRaiseHandler(std::function<void()> handler) { raiseHandler_=handler; }
 signals:
+    void offlineStorageChanged();
     void bufferChanged();
     void accountChanged(); void busyChanged(); void messageChanged();
     void playbackChanged(); void currentChanged(); void positionChanged(); void queueChanged(); void offlineChanged();
@@ -308,6 +318,7 @@ private:
     bool readRetainedOwner(QString &owner) const;
     QString verifiedCacheOwner() const;
     bool ensurePrivateStorage();
+    void initialise();
     QString sessionPath() const { return rootDir_+"/session"; }
     void restartApplication();
     bool profileIdle() const;
@@ -324,7 +335,9 @@ private:
     void pollRadio();
     QVariantMap pipeRequest(const QString &kind,const QString &arg,const QString &userId,const QString &path) const;
     QString rootDir_, rootOwner_, profileId_;
-    QString dir_, configDir_, message_, status_="Stopped", format_, downloadStatus_;
+    QString dir_, configDir_, cacheDirectory_, cachePath_, message_, status_="Stopped", format_, downloadStatus_;
+    int cacheFd_=-1;
+    bool storageOnCard_=false, storageMoving_=false, storageWasAvailable_=false;
     QVariantMap account_, current_, albumCatalogs_;
     bool offlineCacheVerified_=false;
     mutable bool savedIdsDirty_=true;

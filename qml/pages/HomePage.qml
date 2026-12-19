@@ -189,7 +189,7 @@ DeejayPage {
                 }
             }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; color: Theme.secondaryColor; visible: !engine.connected && engine.message.length>0; text: engine.message }
-            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: engine.connecting; visible: running; size: BusyIndicatorSize.Medium }
+            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: engine.connecting || engine.offlineStorageMoving; visible: running; size: BusyIndicatorSize.Medium }
             Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !engine.connected && (!engine.linkedProfile||engine.savedSession); text: I18n.t(engine.uiLanguage,engine.savedSession?"Connect to Deezer":"Sign in to Deezer"); enabled: engine.configured&&!engine.connecting; onClicked: { if(engine.savedSession) engine.restoreSession(); else pageStack.push(Qt.resolvedUrl("LoginPage.qml")) } }
             BackgroundItem {
                 id: searchTile; x: Theme.horizontalPageMargin; width: parent.width-2*x; height: Math.max(Theme.itemSizeSmall,Theme.itemSizeMedium*0.86*engine.uiDensityScale); visible: engine.connected

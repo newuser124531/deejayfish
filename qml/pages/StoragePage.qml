@@ -6,13 +6,40 @@ import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
     property var collections: Browse.offlineCollections(engine.offline)
+    property var locations: []
+    function refreshStorage() { locations = engine.offlineStorageChoices() }
+    Component.onCompleted: refreshStorage()
+    onStatusChanged: if (status === PageStatus.Active) refreshStorage()
+    Connections { target: engine; onOfflineStorageChanged: refreshStorage() }
     SilicaFlickable {
         anchors.fill:parent
         anchors.topMargin:Screen.hasCutouts && parent.height>=parent.width ? Math.max(Theme.itemSizeSmall/2, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall) : 0
         contentHeight:col.height+Theme.paddingLarge;clip:true
-        MusicMenu {onRefreshRequested:engine.refreshOffline();onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
+        MusicMenu {onRefreshRequested:{refreshStorage();engine.refreshOffline()};onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
         Column {id:col;width:parent.width;spacing:Theme.paddingMedium
             PageHeader {title:I18n.t(engine.uiLanguage,"Download storage")}
+            SectionHeader {text:I18n.t(engine.uiLanguage,"Storage location")}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:I18n.t(engine.uiLanguage,"Moving storage copies your offline audio. DeejayFish restarts during the move.")}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:locations.length===1&&!engine.offlineStorageOnCard;text:I18n.t(engine.uiLanguage,"Insert a writable ext4 microSD card to use it for downloads.")}
+            Repeater {
+                model: locations
+                ActionRow {
+                    title:I18n.t(engine.uiLanguage,modelData.name)
+                    subtitle:modelData.selected?I18n.t(engine.uiLanguage,"In use"):""
+                    glyph:"icon-m-storage"
+                    navigate:false
+                    enabled:engine.offlineStorageAvailable&&!modelData.selected
+                    onClicked:engine.moveOfflineStorage(modelData.path)
+                }
+            }
+            ActionRow {
+                title:I18n.t(engine.uiLanguage,"Reconnect microSD card")
+                glyph:"icon-m-refresh"
+                navigate:false
+                visible:engine.offlineStorageOnCard&&!engine.offlineStorageAvailable
+                onClicked:engine.reconnectOfflineStorage()
+            }
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;visible:engine.message.length>0;text:engine.message}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:engine.storageSummary}
             Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;color:Theme.secondaryColor;text:"Audio bytes retained per collection. A track in more than one collection is counted in each; the totals are not additive. Artwork and database overhead are excluded."}
             SectionHeader {text:I18n.t(engine.uiLanguage,"Albums")}

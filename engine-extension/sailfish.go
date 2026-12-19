@@ -9,6 +9,7 @@ import "C"
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/bridge"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/config"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
@@ -17,16 +18,32 @@ import (
 	"path/filepath"
 )
 
+// Configured once before the player or its cache is created.
+var sfMediaPath *string
+
+func sfOpenMediaCache(configDir string, limit int64) (*mediacache.Cache, error) {
+	path := filepath.Join(configDir, "mediacache")
+	if sfMediaPath != nil {
+		path = *sfMediaPath
+	}
+	if path == "" {
+		return nil, errors.New("offline storage unavailable")
+	}
+	return mediacache.New(path, limit)
+}
+
 //export SFConfigure
-func SFConfigure(dir *C.char, cacheMB C.int) C.int {
+func SFConfigure(dir, mediaDir *C.char, cacheMB C.int) C.int {
 	path := C.GoString(dir)
-	if !filepath.IsAbs(path) || path == "/" || cacheMB < 256 || cacheMB > 32768 {
+	media := C.GoString(mediaDir)
+	if !filepath.IsAbs(path) || path == "/" || (media != "" && (!filepath.IsAbs(media) || media == "/")) || cacheMB < 256 || cacheMB > 32768 {
 		return 0
 	}
 	if err := os.MkdirAll(path, 0700); err != nil {
 		return 0
 	}
 	config.SetBaseDir(path)
+	sfMediaPath = &media
 	// Go has its own environment snapshot; set these inside the Go runtime.
 	if os.Setenv("OPENDEEZER_CONTROL", "0") != nil {
 		return 0
@@ -143,7 +160,7 @@ func SFRemoveDownloads(dir, ids *C.char) *C.char {
 	if json.Unmarshal([]byte(C.GoString(ids)), &selection) != nil {
 		return C.CString(`{"error":"Invalid download selection"}`)
 	}
-	if mediacache.SailfishRemoveTracks(filepath.Join(C.GoString(dir), "mediacache"), selection) != nil {
+	if mediacache.SailfishRemoveTracks(C.GoString(dir), selection) != nil {
 		return C.CString(`{"error":"Could not remove downloads"}`)
 	}
 	return C.CString(`{"ok":true}`)
@@ -168,7 +185,7 @@ func SFSetPins(dir, ids *C.char) C.int {
 	if json.Unmarshal([]byte(C.GoString(ids)), &selection) != nil {
 		return 0
 	}
-	if mediacache.SailfishSetPins(filepath.Join(C.GoString(dir), "mediacache"), selection) != nil {
+	if mediacache.SailfishSetPins(C.GoString(dir), selection) != nil {
 		return 0
 	}
 	return 1

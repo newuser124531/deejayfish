@@ -60,6 +60,6 @@ class DownloadQueueTests(unittest.TestCase):
         for name in ('downloadQueue','downloadEstimate','moveDownload','setDownloadItemPaused','cancelDownloadItem','pauseDownloads','resumeDownloads'):
             self.assertIn('engine.'+name,q);self.assertIn(name,H)
         self.assertIn('if(!localDataUnlocked_)return {};',body('downloadQueue','downloadEstimate'))
-    def test_no_new_permissions_or_storage_identity(self):
+    def test_removable_media_permission_and_storage_identity(self):
         d=(ROOT/'harbour-deejayfish.desktop').read_text()
-        self.assertIn('Permissions=Audio;Internet;WebView',d);self.assertIn('ApplicationName=OpenDeezer',d)
+        self.assertIn('Permissions=Audio;Internet;RemovableMedia;WebView',d);self.assertIn('ApplicationName=OpenDeezer',d)

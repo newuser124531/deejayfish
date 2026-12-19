@@ -14,4 +14,4 @@ X-Nemo-Application-Type=silica-qt5
 OrganizationName=org.opendeezer.sailfish
 ApplicationName=OpenDeezer
 ExecDBus=/usr/bin/harbour-deejayfish
-Permissions=Audio;Internet;WebView
+Permissions=Audio;Internet;RemovableMedia;WebView

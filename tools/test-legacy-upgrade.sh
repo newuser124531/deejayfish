@@ -17,19 +17,19 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 origin=https://github.com/newuser124531/deejayfish/releases/download
 legacy=harbour-deejayfish-1.1.11-3.2612171454.aarch64.rpm
-stable=harbour-deejayfish-1.1.14-1.2612180057.aarch64.rpm
+stable=harbour-deejayfish-1.1.15-1.2612191055.aarch64.rpm
 rm -f "$rpm_dir/.verified-upgrades-sha256"
 fetch_old() {
     curl -fLSs --retry 2 --max-time 60 "$origin/v$1/$2" -o "$work/$2"
     (cd "$work" && printf '%s  %s\n' "$3" "$2" | shasum -a 256 -c)
 }
 fetch_old 1.1.11 "$legacy" 1a7b5d71bc7909c255d12f271c03ea954f58b8e86f179279386cf7f1fb669f9e
-fetch_old 1.1.14 "$stable" 7eb12dff0e6625f69c7bc389f9193043571d21ee7c151c49bdc92b906ce366fd
+fetch_old 1.1.15 "$stable" c33d2d68baac40fd49ace6fb65c1802fbd2ce6618b88fa01d6efa07bf057167d
 cat >"$work/test.sh" <<'CONTAINER'
 set -eu
 old_version=$1
 expected_triggers=$2
-test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-new.rpm)" = "harbour-deejayfish 1.1.15 aarch64"
+test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-new.rpm)" = "harbour-deejayfish 1.1.16 aarch64"
 test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-old.rpm)" = "harbour-deejayfish $old_version aarch64"
 # Nothing installed outside this container is touched. Install the original
 # header so RPM itself runs the exact outgoing scriptlet during the upgrade.
@@ -51,11 +51,11 @@ done
 SYSTEMD
 chmod 0755 /usr/bin/systemd-run
 rpm -Uvh --nodeps /upgrade-new.rpm
-test "$(rpm -q --qf '%{VERSION}\n' harbour-deejayfish)" = 1.1.15
+test "$(rpm -q --qf '%{VERSION}\n' harbour-deejayfish)" = 1.1.16
 test "$(grep -Ec '^--quiet --no-block .*finish-legacy-cleanup [0-9]+ [0-9]+$' /tmp/deejayfish-systemd-jobs || :)" -eq "$expected_triggers"
 test "$(grep -c 'finish-legacy-cleanup' /tmp/deejayfish-systemd-jobs || :)" -eq "$expected_triggers"
 test "$(grep -Ec '^--quiet --no-block .*refresh-link-chooser.sh register$' /tmp/deejayfish-systemd-jobs || :)" -eq 1
-printf 'Published %s header → 1.1.15 RPM: upgrade passed with %s legacy migration job(s).\n' "$old_version" "$expected_triggers"
+printf 'Published %s header → 1.1.16 RPM: upgrade passed with %s legacy migration job(s).\n' "$old_version" "$expected_triggers"
 CONTAINER
 python3 - "$container" "$work" "$legacy" "$stable" "$rpm_path" "$image" <<'PY'
 import hashlib
@@ -68,7 +68,7 @@ container, directory, legacy, stable, rpm_path, image = sys.argv[1:]
 base = pathlib.Path(directory).resolve()
 rpm = pathlib.Path(rpm_path)
 digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
-for old, version, triggers in ((legacy, '1.1.11', '1'), (stable, '1.1.14', '0')):
+for old, version, triggers in ((legacy, '1.1.11', '1'), (stable, '1.1.15', '0')):
     command = [
         'docker', 'run', '--rm', '--pull=never', '--platform', 'linux/arm64',
         '--name', container, '--network', 'none',

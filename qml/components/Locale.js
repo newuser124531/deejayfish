@@ -420,7 +420,14 @@ var messages = {
     "Nothing playing": "Nada em reprodução",
     "Cache capacity": "Capacidade da cache",
     "Set cache capacity": "Definir capacidade da cache",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Eliminar o histórico de audição guardado neste dispositivo? O histórico da conta Deezer não será alterado."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Eliminar o histórico de audição guardado neste dispositivo? O histórico da conta Deezer não será alterado.",
+    "Storage location": "Local de armazenamento",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Ao mudar de local, o áudio descarregado é copiado. O DeejayFish reinicia durante a transferência.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insira um cartão microSD gravável em ext4 para guardar as transferências.",
+    "Phone storage": "Armazenamento do telefone",
+    "microSD card": "Cartão microSD",
+    "In use": "Em uso",
+    "Reconnect microSD card": "Voltar a ligar o cartão microSD"
   },
   "ca": {
     "Music": "Música",
@@ -651,7 +658,14 @@ var messages = {
     "Nothing playing": "No es reprodueix res",
     "Cache capacity": "Capacitat de la memòria cau",
     "Set cache capacity": "Defineix la capacitat de la memòria cau",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vols eliminar l'historial d'escolta desat en aquest dispositiu? L'historial del compte de Deezer no canviarà."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vols eliminar l'historial d'escolta desat en aquest dispositiu? L'historial del compte de Deezer no canviarà.",
+    "Storage location": "Ubicació de l’emmagatzematge",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "En canviar d’ubicació, es copia l’àudio descarregat. El DeejayFish es reinicia durant el trasllat.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Inseriu una targeta microSD en format ext4 amb permís d’escriptura per desar les baixades.",
+    "Phone storage": "Emmagatzematge del telèfon",
+    "microSD card": "Targeta microSD",
+    "In use": "En ús",
+    "Reconnect microSD card": "Torna a connectar la targeta microSD"
   },
   "es": {
     "Music": "Música",
@@ -882,7 +896,14 @@ var messages = {
     "Nothing playing": "No se está reproduciendo nada",
     "Cache capacity": "Capacidad de la caché",
     "Set cache capacity": "Establecer la capacidad de la caché",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "¿Eliminar el historial de escucha guardado en este dispositivo? El historial de la cuenta de Deezer no cambiará."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "¿Eliminar el historial de escucha guardado en este dispositivo? El historial de la cuenta de Deezer no cambiará.",
+    "Storage location": "Ubicación de almacenamiento",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Al cambiar de ubicación se copia el audio descargado. DeejayFish se reinicia durante el traslado.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Inserta una tarjeta microSD con formato ext4 y permiso de escritura para guardar las descargas.",
+    "Phone storage": "Almacenamiento del teléfono",
+    "microSD card": "Tarjeta microSD",
+    "In use": "En uso",
+    "Reconnect microSD card": "Volver a conectar la tarjeta microSD"
   },
   "fr": {
     "Music": "Musique",
@@ -1113,7 +1134,14 @@ var messages = {
     "Nothing playing": "Aucune lecture en cours",
     "Cache capacity": "Capacité du cache",
     "Set cache capacity": "Définir la capacité du cache",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Supprimer l’historique d’écoute enregistré sur cet appareil ? L’historique du compte Deezer reste inchangé."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Supprimer l’historique d’écoute enregistré sur cet appareil ? L’historique du compte Deezer reste inchangé.",
+    "Storage location": "Emplacement de stockage",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Changer d’emplacement copie votre audio téléchargé. DeejayFish redémarre pendant le transfert.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insérez une carte microSD au format ext4 accessible en écriture pour y stocker les téléchargements.",
+    "Phone storage": "Stockage du téléphone",
+    "microSD card": "Carte microSD",
+    "In use": "En cours d’utilisation",
+    "Reconnect microSD card": "Reconnecter la carte microSD"
   },
   "de": {
     "Music": "Musik",
@@ -1344,7 +1372,14 @@ var messages = {
     "Nothing playing": "Keine Wiedergabe",
     "Cache capacity": "Cache-Größe",
     "Set cache capacity": "Cache-Größe festlegen",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Den auf diesem Gerät gespeicherten Hörverlauf löschen? Der Verlauf des Deezer-Kontos bleibt unverändert."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Den auf diesem Gerät gespeicherten Hörverlauf löschen? Der Verlauf des Deezer-Kontos bleibt unverändert.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "it": {
     "Music": "Musica",
@@ -1575,7 +1610,14 @@ var messages = {
     "Nothing playing": "Nessuna riproduzione",
     "Cache capacity": "Capacità della cache",
     "Set cache capacity": "Imposta la capacità della cache",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Eliminare la cronologia di ascolto salvata su questo dispositivo? La cronologia dell'account Deezer non cambierà."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Eliminare la cronologia di ascolto salvata su questo dispositivo? La cronologia dell'account Deezer non cambierà.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "nl": {
     "Music": "Muziek",
@@ -1806,7 +1848,14 @@ var messages = {
     "Nothing playing": "Er wordt niets afgespeeld",
     "Cache capacity": "Cachecapaciteit",
     "Set cache capacity": "Cachecapaciteit instellen",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Luistergeschiedenis op dit apparaat verwijderen? De geschiedenis van je Deezer-account blijft ongewijzigd."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Luistergeschiedenis op dit apparaat verwijderen? De geschiedenis van je Deezer-account blijft ongewijzigd.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "fi": {
     "Music": "Musiikki",
@@ -2037,7 +2086,14 @@ var messages = {
     "Nothing playing": "Mitään ei toisteta",
     "Cache capacity": "Välimuistin koko",
     "Set cache capacity": "Aseta välimuistin koko",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Poistetaanko tähän laitteeseen tallennettu kuunteluhistoria? Deezer-tilin historia säilyy ennallaan."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Poistetaanko tähän laitteeseen tallennettu kuunteluhistoria? Deezer-tilin historia säilyy ennallaan.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "sv": {
     "Music": "Musik",
@@ -2268,7 +2324,14 @@ var messages = {
     "Nothing playing": "Inget spelas upp",
     "Cache capacity": "Cachekapacitet",
     "Set cache capacity": "Ställ in cachekapacitet",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vill du ta bort lyssningshistoriken som sparats på den här enheten? Historiken på Deezer-kontot ändras inte."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vill du ta bort lyssningshistoriken som sparats på den här enheten? Historiken på Deezer-kontot ändras inte.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "pl": {
     "Music": "Muzyka",
@@ -2499,7 +2562,14 @@ var messages = {
     "Nothing playing": "Nic nie jest odtwarzane",
     "Cache capacity": "Rozmiar pamięci podręcznej",
     "Set cache capacity": "Ustaw rozmiar pamięci podręcznej",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Usunąć historię słuchania zapisaną na tym urządzeniu? Historia konta Deezer pozostanie bez zmian."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Usunąć historię słuchania zapisaną na tym urządzeniu? Historia konta Deezer pozostanie bez zmian.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "uk": {
     "Music": "Музика",
@@ -2730,7 +2800,14 @@ var messages = {
     "Nothing playing": "Нічого не відтворюється",
     "Cache capacity": "Розмір кешу",
     "Set cache capacity": "Задати розмір кешу",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Видалити історію прослуховування, збережену на цьому пристрої? Історія облікового запису Deezer не зміниться."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Видалити історію прослуховування, збережену на цьому пристрої? Історія облікового запису Deezer не зміниться.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "tr": {
     "Music": "Müzik",
@@ -2961,7 +3038,14 @@ var messages = {
     "Nothing playing": "Hiçbir şey çalmıyor",
     "Cache capacity": "Önbellek kapasitesi",
     "Set cache capacity": "Önbellek kapasitesini ayarla",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Bu cihazda saklanan dinleme geçmişi silinsin mi? Deezer hesabındaki geçmiş değişmeyecek."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Bu cihazda saklanan dinleme geçmişi silinsin mi? Deezer hesabındaki geçmiş değişmeyecek.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "hi": {
     "Music": "संगीत",
@@ -3192,7 +3276,14 @@ var messages = {
     "Nothing playing": "कुछ भी नहीं चल रहा",
     "Cache capacity": "कैश की क्षमता",
     "Set cache capacity": "कैश की क्षमता तय करें",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "इस डिवाइस पर सहेजा गया सुनने का इतिहास हटाएँ? Deezer खाते का इतिहास नहीं बदलेगा।"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "इस डिवाइस पर सहेजा गया सुनने का इतिहास हटाएँ? Deezer खाते का इतिहास नहीं बदलेगा।",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "id": {
     "Music": "Musik",
@@ -3423,7 +3514,14 @@ var messages = {
     "Nothing playing": "Tidak ada yang diputar",
     "Cache capacity": "Kapasitas cache",
     "Set cache capacity": "Atur kapasitas cache",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Hapus riwayat mendengarkan yang tersimpan di perangkat ini? Riwayat akun Deezer tidak akan berubah."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Hapus riwayat mendengarkan yang tersimpan di perangkat ini? Riwayat akun Deezer tidak akan berubah.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "ja": {
     "Music": "音楽",
@@ -3654,7 +3752,14 @@ var messages = {
     "Nothing playing": "再生中の曲はありません",
     "Cache capacity": "キャッシュ容量",
     "Set cache capacity": "キャッシュ容量を設定",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "この端末に保存された再生履歴を削除しますか？Deezer アカウントの履歴は変更されません。"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "この端末に保存された再生履歴を削除しますか？Deezer アカウントの履歴は変更されません。",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "ko": {
     "Music": "음악",
@@ -3885,7 +3990,14 @@ var messages = {
     "Nothing playing": "재생 중인 항목 없음",
     "Cache capacity": "캐시 용량",
     "Set cache capacity": "캐시 용량 설정",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "이 기기에 저장된 청취 기록을 삭제하시겠습니까? Deezer 계정의 기록은 변경되지 않습니다."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "이 기기에 저장된 청취 기록을 삭제하시겠습니까? Deezer 계정의 기록은 변경되지 않습니다.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "zh-Hans": {
     "Music": "音乐",
@@ -4116,7 +4228,14 @@ var messages = {
     "Nothing playing": "没有正在播放的内容",
     "Cache capacity": "缓存容量",
     "Set cache capacity": "设置缓存容量",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "要删除此设备上保存的收听记录吗？Deezer 账户中的历史记录不会改变。"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "要删除此设备上保存的收听记录吗？Deezer 账户中的历史记录不会改变。",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "eu": {
     "Music": "Musika",
@@ -4347,7 +4466,14 @@ var messages = {
     "Nothing playing": "Ez da ezer erreproduzitzen ari",
     "Cache capacity": "Cachearen edukiera",
     "Set cache capacity": "Ezarri cachearen edukiera",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Gailu honetan gordetako entzute-historia ezabatu nahi duzu? Deezer kontuko historia ez da aldatuko."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Gailu honetan gordetako entzute-historia ezabatu nahi duzu? Deezer kontuko historia ez da aldatuko.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "ar": {
     "Music": "الموسيقى",
@@ -4578,7 +4704,14 @@ var messages = {
     "Nothing playing": "لا شيء قيد التشغيل",
     "Cache capacity": "سعة ذاكرة التخزين المؤقت",
     "Set cache capacity": "تعيين سعة ذاكرة التخزين المؤقت",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "هل تريد حذف سجل الاستماع المخزن على هذا الجهاز؟ لن يتغير سجل حساب Deezer."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "هل تريد حذف سجل الاستماع المخزن على هذا الجهاز؟ لن يتغير سجل حساب Deezer.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "bn": {
     "Music": "সংগীত",
@@ -4809,7 +4942,14 @@ var messages = {
     "Nothing playing": "কিছুই চলছে না",
     "Cache capacity": "ক্যাশের ধারণক্ষমতা",
     "Set cache capacity": "ক্যাশের ধারণক্ষমতা নির্ধারণ করুন",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "এই ডিভাইসে সংরক্ষিত শোনার ইতিহাস মুছবেন? Deezer অ্যাকাউন্টের ইতিহাস অপরিবর্তিত থাকবে।"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "এই ডিভাইসে সংরক্ষিত শোনার ইতিহাস মুছবেন? Deezer অ্যাকাউন্টের ইতিহাস অপরিবর্তিত থাকবে।",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "bg": {
     "Music": "Музика",
@@ -5040,7 +5180,14 @@ var messages = {
     "Nothing playing": "Няма възпроизвеждане",
     "Cache capacity": "Размер на кеша",
     "Set cache capacity": "Задаване на размер на кеша",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Да се изтрие ли историята на слушане от това устройство? Историята в акаунта в Deezer няма да се промени."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Да се изтрие ли историята на слушане от това устройство? Историята в акаунта в Deezer няма да се промени.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "zh-Hant": {
     "Music": "音樂",
@@ -5271,7 +5418,14 @@ var messages = {
     "Nothing playing": "沒有正在播放的內容",
     "Cache capacity": "快取容量",
     "Set cache capacity": "設定快取容量",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "要刪除此裝置上儲存的聆聽紀錄嗎？Deezer 帳號中的歷史紀錄不會改變。"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "要刪除此裝置上儲存的聆聽紀錄嗎？Deezer 帳號中的歷史紀錄不會改變。",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "zh-HK": {
     "Music": "音樂",
@@ -5502,7 +5656,14 @@ var messages = {
     "Nothing playing": "沒有正在播放的內容",
     "Cache capacity": "快取容量",
     "Set cache capacity": "設定快取容量",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "要刪除此裝置上儲存的聆聽記錄嗎？Deezer 帳戶中的歷史記錄不會改變。"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "要刪除此裝置上儲存的聆聽記錄嗎？Deezer 帳戶中的歷史記錄不會改變。",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "yue": {
     "Music": "音樂",
@@ -5733,7 +5894,14 @@ var messages = {
     "Nothing playing": "冇嘢播緊",
     "Cache capacity": "快取容量",
     "Set cache capacity": "設定快取容量",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "要唔要刪除呢部裝置儲存嘅收聽記錄？Deezer 帳戶嘅歷史記錄唔會改變。"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "要唔要刪除呢部裝置儲存嘅收聽記錄？Deezer 帳戶嘅歷史記錄唔會改變。",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "hr": {
     "Music": "Glazba",
@@ -5964,7 +6132,14 @@ var messages = {
     "Nothing playing": "Ništa se ne reproducira",
     "Cache capacity": "Kapacitet predmemorije",
     "Set cache capacity": "Postavi kapacitet predmemorije",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Izbrisati povijest slušanja pohranjenu na ovom uređaju? Povijest Deezer računa ostaje nepromijenjena."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Izbrisati povijest slušanja pohranjenu na ovom uređaju? Povijest Deezer računa ostaje nepromijenjena.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "cs": {
     "Music": "Hudba",
@@ -6195,7 +6370,14 @@ var messages = {
     "Nothing playing": "Nic se nepřehrává",
     "Cache capacity": "Kapacita mezipaměti",
     "Set cache capacity": "Nastavit kapacitu mezipaměti",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Odstranit historii poslechu uloženou v tomto zařízení? Historie účtu Deezer se nezmění."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Odstranit historii poslechu uloženou v tomto zařízení? Historie účtu Deezer se nezmění.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "da": {
     "Music": "Musik",
@@ -6426,7 +6608,14 @@ var messages = {
     "Nothing playing": "Intet afspilles",
     "Cache capacity": "Cachekapacitet",
     "Set cache capacity": "Indstil cachekapacitet",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vil du slette lyttehistorikken på denne enhed? Historikken på Deezer-kontoen ændres ikke."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vil du slette lyttehistorikken på denne enhed? Historikken på Deezer-kontoen ændres ikke.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "et": {
     "Music": "Muusika",
@@ -6657,7 +6846,14 @@ var messages = {
     "Nothing playing": "Midagi ei esitata",
     "Cache capacity": "Vahemälu maht",
     "Set cache capacity": "Määra vahemälu maht",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Kas kustutada selles seadmes salvestatud kuulamisajalugu? Deezeri konto ajalugu ei muutu."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Kas kustutada selles seadmes salvestatud kuulamisajalugu? Deezeri konto ajalugu ei muutu.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "gl": {
     "Music": "Música",
@@ -6888,7 +7084,14 @@ var messages = {
     "Nothing playing": "Non se está a reproducir nada",
     "Cache capacity": "Capacidade da caché",
     "Set cache capacity": "Definir a capacidade da caché",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Queres eliminar o historial de escoita gardado neste dispositivo? O historial da conta de Deezer non cambiará."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Queres eliminar o historial de escoita gardado neste dispositivo? O historial da conta de Deezer non cambiará.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "el": {
     "Music": "Μουσική",
@@ -7119,7 +7322,14 @@ var messages = {
     "Nothing playing": "Δεν γίνεται αναπαραγωγή",
     "Cache capacity": "Χωρητικότητα προσωρινής μνήμης",
     "Set cache capacity": "Ορισμός χωρητικότητας προσωρινής μνήμης",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Να διαγραφεί το ιστορικό ακρόασης που είναι αποθηκευμένο σε αυτή τη συσκευή; Το ιστορικό του λογαριασμού Deezer δεν αλλάζει."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Να διαγραφεί το ιστορικό ακρόασης που είναι αποθηκευμένο σε αυτή τη συσκευή; Το ιστορικό του λογαριασμού Deezer δεν αλλάζει.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "he": {
     "Music": "מוזיקה",
@@ -7350,7 +7560,14 @@ var messages = {
     "Nothing playing": "אין תוכן שמתנגן",
     "Cache capacity": "קיבולת המטמון",
     "Set cache capacity": "הגדרת קיבולת המטמון",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "למחוק את היסטוריית ההאזנה השמורה במכשיר הזה? היסטוריית חשבון Deezer לא תשתנה."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "למחוק את היסטוריית ההאזנה השמורה במכשיר הזה? היסטוריית חשבון Deezer לא תשתנה.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "hu": {
     "Music": "Zene",
@@ -7581,7 +7798,14 @@ var messages = {
     "Nothing playing": "Nincs lejátszás",
     "Cache capacity": "Gyorsítótár mérete",
     "Set cache capacity": "Gyorsítótár méretének beállítása",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Törlöd az ezen az eszközön tárolt hallgatási előzményeket? A Deezer-fiók előzményei változatlanok maradnak."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Törlöd az ezen az eszközön tárolt hallgatási előzményeket? A Deezer-fiók előzményei változatlanok maradnak.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "lv": {
     "Music": "Mūzika",
@@ -7812,7 +8036,14 @@ var messages = {
     "Nothing playing": "Nekas netiek atskaņots",
     "Cache capacity": "Kešatmiņas ietilpība",
     "Set cache capacity": "Iestatīt kešatmiņas ietilpību",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vai dzēst šajā ierīcē saglabāto klausīšanās vēsturi? Deezer konta vēsture nemainīsies."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vai dzēst šajā ierīcē saglabāto klausīšanās vēsturi? Deezer konta vēsture nemainīsies.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "lt": {
     "Music": "Muzika",
@@ -8043,7 +8274,14 @@ var messages = {
     "Nothing playing": "Nieko negrojama",
     "Cache capacity": "Podėlio talpa",
     "Set cache capacity": "Nustatyti podėlio talpą",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Pašalinti šiame įrenginyje saugomą klausymosi istoriją? Deezer paskyros istorija nepasikeis."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Pašalinti šiame įrenginyje saugomą klausymosi istoriją? Deezer paskyros istorija nepasikeis.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "ms": {
     "Music": "Muzik",
@@ -8274,7 +8512,14 @@ var messages = {
     "Nothing playing": "Tiada yang sedang dimainkan",
     "Cache capacity": "Kapasiti cache",
     "Set cache capacity": "Tetapkan kapasiti cache",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Padam sejarah pendengaran yang disimpan pada peranti ini? Sejarah akaun Deezer tidak akan berubah."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Padam sejarah pendengaran yang disimpan pada peranti ini? Sejarah akaun Deezer tidak akan berubah.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "nb": {
     "Music": "Musikk",
@@ -8505,7 +8750,14 @@ var messages = {
     "Nothing playing": "Ingenting spilles av",
     "Cache capacity": "Hurtigbufferkapasitet",
     "Set cache capacity": "Angi hurtigbufferkapasitet",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vil du slette lyttehistorikken på denne enheten? Historikken på Deezer-kontoen forblir uendret."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Vil du slette lyttehistorikken på denne enheten? Historikken på Deezer-kontoen forblir uendret.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "fa": {
     "Music": "موسیقی",
@@ -8736,7 +8988,14 @@ var messages = {
     "Nothing playing": "چیزی در حال پخش نیست",
     "Cache capacity": "ظرفیت حافظه نهان",
     "Set cache capacity": "تنظیم ظرفیت حافظه نهان",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "سابقه شنیدن ذخیره‌شده روی این دستگاه حذف شود؟ سابقه حساب Deezer تغییر نمی‌کند."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "سابقه شنیدن ذخیره‌شده روی این دستگاه حذف شود؟ سابقه حساب Deezer تغییر نمی‌کند.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "ro": {
     "Music": "Muzică",
@@ -8967,7 +9226,14 @@ var messages = {
     "Nothing playing": "Nu se redă nimic",
     "Cache capacity": "Capacitatea memoriei cache",
     "Set cache capacity": "Setează capacitatea memoriei cache",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Ștergi istoricul de ascultare salvat pe acest dispozitiv? Istoricul contului Deezer rămâne neschimbat."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Ștergi istoricul de ascultare salvat pe acest dispozitiv? Istoricul contului Deezer rămâne neschimbat.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "ru": {
     "Music": "Музыка",
@@ -9198,7 +9464,14 @@ var messages = {
     "Nothing playing": "Ничего не воспроизводится",
     "Cache capacity": "Размер кеша",
     "Set cache capacity": "Задать размер кеша",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Удалить историю прослушивания, сохранённую на этом устройстве? История аккаунта Deezer не изменится."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Удалить историю прослушивания, сохранённую на этом устройстве? История аккаунта Deezer не изменится.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "sr": {
     "Music": "Музика",
@@ -9429,7 +9702,14 @@ var messages = {
     "Nothing playing": "Ништа се не репродукује",
     "Cache capacity": "Капацитет кеша",
     "Set cache capacity": "Подеси капацитет кеша",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Избрисати историју слушања сачувану на овом уређају? Историја Deezer налога остаје непромењена."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Избрисати историју слушања сачувану на овом уређају? Историја Deezer налога остаје непромењена.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "sk": {
     "Music": "Hudba",
@@ -9660,7 +9940,14 @@ var messages = {
     "Nothing playing": "Nič sa neprehráva",
     "Cache capacity": "Kapacita vyrovnávacej pamäte",
     "Set cache capacity": "Nastaviť kapacitu vyrovnávacej pamäte",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Odstrániť históriu počúvania uloženú v tomto zariadení? História účtu Deezer sa nezmení."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Odstrániť históriu počúvania uloženú v tomto zariadení? História účtu Deezer sa nezmení.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "sl": {
     "Music": "Glasba",
@@ -9891,7 +10178,14 @@ var messages = {
     "Nothing playing": "Nič se ne predvaja",
     "Cache capacity": "Zmogljivost predpomnilnika",
     "Set cache capacity": "Nastavi zmogljivost predpomnilnika",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Izbrisati zgodovino poslušanja, shranjeno v tej napravi? Zgodovina računa Deezer ostane nespremenjena."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Izbrisati zgodovino poslušanja, shranjeno v tej napravi? Zgodovina računa Deezer ostane nespremenjena.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "sw": {
     "Music": "Muziki",
@@ -10122,7 +10416,14 @@ var messages = {
     "Nothing playing": "Hakuna kinachocheza",
     "Cache capacity": "Uwezo wa akiba",
     "Set cache capacity": "Weka uwezo wa akiba",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Ufute historia ya kusikiliza iliyohifadhiwa kwenye kifaa hiki? Historia ya akaunti ya Deezer haitabadilika."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Ufute historia ya kusikiliza iliyohifadhiwa kwenye kifaa hiki? Historia ya akaunti ya Deezer haitabadilika.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "th": {
     "Music": "เพลง",
@@ -10353,7 +10654,14 @@ var messages = {
     "Nothing playing": "ไม่มีสิ่งที่กำลังเล่น",
     "Cache capacity": "ความจุแคช",
     "Set cache capacity": "ตั้งค่าความจุแคช",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "ลบประวัติการฟังที่เก็บไว้ในอุปกรณ์นี้หรือไม่ ประวัติบัญชี Deezer จะไม่เปลี่ยนแปลง"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "ลบประวัติการฟังที่เก็บไว้ในอุปกรณ์นี้หรือไม่ ประวัติบัญชี Deezer จะไม่เปลี่ยนแปลง",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "ur": {
     "Music": "موسیقی",
@@ -10584,7 +10892,14 @@ var messages = {
     "Nothing playing": "کچھ نہیں چل رہا",
     "Cache capacity": "کیش کی گنجائش",
     "Set cache capacity": "کیش کی گنجائش مقرر کریں",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "اس آلے پر محفوظ سننے کی تاریخ حذف کریں؟ Deezer اکاؤنٹ کی تاریخ تبدیل نہیں ہوگی۔"
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "اس آلے پر محفوظ سننے کی تاریخ حذف کریں؟ Deezer اکاؤنٹ کی تاریخ تبدیل نہیں ہوگی۔",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   },
   "vi": {
     "Music": "Âm nhạc",
@@ -10815,7 +11130,14 @@ var messages = {
     "Nothing playing": "Không có nội dung đang phát",
     "Cache capacity": "Dung lượng bộ nhớ đệm",
     "Set cache capacity": "Đặt dung lượng bộ nhớ đệm",
-    "Remove listening history stored on this device? Deezer account history is unchanged.": "Xóa lịch sử nghe được lưu trên thiết bị này? Lịch sử tài khoản Deezer không thay đổi."
+    "Remove listening history stored on this device? Deezer account history is unchanged.": "Xóa lịch sử nghe được lưu trên thiết bị này? Lịch sử tài khoản Deezer không thay đổi.",
+    "Storage location": "Storage location",
+    "Moving storage copies your offline audio. DeejayFish restarts during the move.": "Moving storage copies your offline audio. DeejayFish restarts during the move.",
+    "Insert a writable ext4 microSD card to use it for downloads.": "Insert a writable ext4 microSD card to use it for downloads.",
+    "Phone storage": "Phone storage",
+    "microSD card": "microSD card",
+    "In use": "In use",
+    "Reconnect microSD card": "Reconnect microSD card"
   }
 };
 function resolve(preference,systemLocale){

@@ -1,6 +1,6 @@
 Name: harbour-deejayfish
 Summary: DeejayFish - independent native music client for Sailfish OS
-Version: 1.1.15
+Version: 1.1.16
 Release: 1
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
@@ -60,6 +60,8 @@ TZ=UTC0 find . -type f -exec touch -t 200001010000 {} +
 # Exercise the real SDK URL parser before building the application.
 g++ -std=c++11 -fPIC $(pkg-config --cflags Qt5Core) tests/link_routing.cpp -o link-routing-test $(pkg-config --libs Qt5Core)
 ./link-routing-test
+g++ -std=c++11 -fPIC $(pkg-config --cflags Qt5Core) tests/offline_storage.cpp src/offlinestorage.cpp -o offline-storage-test $(pkg-config --libs Qt5Core)
+./offline-storage-test
 g++ -std=c++11 -O2 -Wall -Wextra -Werror -fPIE -pie -pthread -fstack-protector-strong \
     -D_FORTIFY_SOURCE=2 packaging/finish-legacy-cleanup.cpp -o finish-legacy-cleanup
 sh tools/build-core.sh

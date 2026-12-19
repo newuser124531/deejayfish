@@ -9,13 +9,13 @@ The source ZIP and `SOURCE-SHA256SUMS` describe the exact release. `build.sh` us
 ```sh
 OD_SECURITY_SCAN=1 sh build.sh
 sh tools/test-legacy-upgrade.sh "$(python3 tools/select_rpm.py)"
-python3 tools/curate-release.py ~/Downloads/deejayfish-1.1.15.zip release-output
+python3 tools/curate-release.py ~/Downloads/deejayfish-1.1.16.zip release-output
 ```
 
-Curation validates the inspected RPM, source archive inventory, embedded source checksums, scan receipt and SDK upgrade receipt. The SDK checks use the published 1.1.14 and 1.1.11 package headers to exercise both upgrade paths. Never edit the source after manifest generation or reuse an old RPM for changed source. If a build fails, extract a fresh copy into a new directory.
+Curation validates the inspected RPM, source archive inventory, embedded source checksums, scan receipt and SDK upgrade receipt. The SDK checks use the published 1.1.15 and 1.1.11 package headers to exercise both upgrade paths. Never edit the source after manifest generation or reuse an old RPM for changed source. If a build fails, extract a fresh copy into a new directory.
 
 ## Publishing
 
-Authenticate GitHub CLI as `newuser124531`. Apply the tested PR integration commit from the merge bundle to a clean main branch. From the extracted source, run `python3 tools/apply-1.1.15.py --check /path/to/repo`, then build, test both SDK upgrade paths, check the device upgrade and curate the release. Run the same apply command without `--check` on the clean main branch at the tested integration commit. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.15`, push, and run `sh tools/publish-public-1.1.15-deejayfish.sh /path/to/release-output /path/to/deejayfish-pr1-merge.zip`.
+Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.16.py --check /path/to/repo`, then build, test both SDK upgrade paths, check the device upgrade and curate the release. Run the same apply command without `--check` on the clean main branch at the published 1.1.15 commit. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.16`, push, and run `sh tools/publish-public-1.1.16-deejayfish.sh /path/to/release-output`.
 
 See [Installation](INSTALLATION.md), [Dependencies](DEPENDENCIES.md) and [Maintenance](MAINTENANCE.md).

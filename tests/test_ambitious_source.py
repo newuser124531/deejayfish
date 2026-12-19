@@ -27,6 +27,6 @@ class AmbitiousContracts(unittest.TestCase):
  def test_larger_playlist_bounded(self):
   s=(ROOT/'engine-extension/next_features.go').read_text();self.assertIn('sfPlaylistLimit = 1000',s);self.assertIn('hasNextPage endCursor',s);self.assertIn('cursors[cursor]',s)
  def test_limited_permissions(self):
-  self.assertIn('Permissions=Audio;Internet;WebView\n',(ROOT/'harbour-deejayfish.desktop').read_text())
+  self.assertIn('Permissions=Audio;Internet;RemovableMedia;WebView\n',(ROOT/'harbour-deejayfish.desktop').read_text())
  def test_collection_size_is_deduplicated(self):
   self.assertIn('!keys.contains(k)',(ROOT/'src/engine.cpp').read_text().split('QString Engine::collectionStorage',1)[1])

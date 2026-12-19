@@ -83,7 +83,7 @@ esac
         types=set(main['Desktop Entry']['MimeType'].strip(';').split(';'))
         self.assertEqual(types,{'x-scheme-handler/deezer','x-url-handler/deezer.com','x-url-handler/www.deezer.com','x-url-handler/link.deezer.com','x-url-handler/deezer.page.link','x-url-handler/dzr.page.link'})
         self.assertEqual(main['Desktop Entry']['Name'],'DeejayFish')
-        self.assertEqual(main['X-Sailjail']['Permissions'],'Audio;Internet;WebView')
+        self.assertEqual(main['X-Sailjail']['Permissions'],'Audio;Internet;RemovableMedia;WebView')
         self.assertEqual([p.name for p in ROOT.glob('*.desktop')],['harbour-deejayfish.desktop'])
         self.assertFalse(list((ROOT/'packaging').glob('*links.profile')))
         desktop=main['Desktop Entry']

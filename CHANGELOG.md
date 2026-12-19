@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.16
+
+- Add a per-profile choice of phone storage or a mounted ext4 microSD card for the encrypted audio cache.
+- Move downloaded music locally and verify the copy before changing the storage location.
+
 ## 1.1.15
 
 - Suspend local audio output after five seconds of idle time so Sailfish can suspend the audio sink. Thanks to @solboki for the contribution.

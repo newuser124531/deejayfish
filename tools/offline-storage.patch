@@ -1,0 +1,152 @@
+diff --git a/corelib/deezercore.go b/corelib/deezercore.go
+index 8ae14c7..0e75953 100644
+--- a/corelib/deezercore.go
++++ b/corelib/deezercore.go
+@@ -163,7 +163,7 @@ func DZInit(arl *C.char) C.int {
+ 		// writes a default media.json on first launch so the setting is visible.
+ 		if mb := config.EnsureMedia().MediaCacheMB; mb > 0 {
+ 			if dir, err := config.Dir(); err == nil {
+-				if mc, err := mediacache.New(filepath.Join(dir, "mediacache"), int64(mb)<<20); err == nil {
++				if mc, err := sfOpenMediaCache(dir, int64(mb)<<20); err == nil {
+ 					player.SetStreamCache(mc)
+ 					mediaCache = mc // retained for preparePlan + DZDownloadForOffline (set under mu)
+ 					odlog.Info("media cache on (%d MB)", mb)
+diff --git a/internal/mediacache/cache.go b/internal/mediacache/cache.go
+index 726b4df..27e44b3 100644
+--- a/internal/mediacache/cache.go
++++ b/internal/mediacache/cache.go
+@@ -69,6 +69,7 @@ import (
+ 	"strconv"
+ 	"strings"
+ 	"sync"
++	"syscall"
+ 	"time"
+ )
+ 
+@@ -109,7 +110,7 @@ func parseFileName(name string) (key string, seq uint64, ok bool) {
+ // newFilePath allocates a fresh, unique on-disk path for a commit of key. It
+ // never returns the name of an existing file, so os.Rename onto it can never
+ // overwrite (and thus never fail against) a file a reader currently holds open.
+-func (c *Cache) newFilePath(key string) string {
++func (c *Cache) newFilePath(key string) (string, error) {
+ 	enc := encodeKey(key)
+ 	for {
+ 		c.mu.Lock()
+@@ -117,8 +118,11 @@ func (c *Cache) newFilePath(key string) string {
+ 		seq := c.fileSeq
+ 		c.mu.Unlock()
+ 		p := filepath.Join(c.dir, enc+fileSep+strconv.FormatUint(seq, 16))
+-		if _, err := os.Stat(p); errors.Is(err, os.ErrNotExist) {
+-			return p
++		if _, err := os.Lstat(p); err != nil {
++			if errors.Is(err, os.ErrNotExist) {
++				return p, nil
++			}
++			return "", err
+ 		}
+ 		// Extremely unlikely collision with a surviving orphan from a prior
+ 		// run whose index was lost: bump the sequence and try again.
+@@ -280,10 +284,20 @@ func (c *Cache) cleanTempsLocked() {
+ 
+ func (c *Cache) loadIndexLocked() (ents map[string]entry, metas map[string]StreamMeta, nextSeq, fileSeq uint64, ok bool) {
+ 	p := filepath.Join(c.dir, "index.json")
+-	b, err := os.ReadFile(p)
++	f, err := os.OpenFile(p, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+ 	if err != nil {
+ 		return nil, nil, 0, 0, false
+ 	}
++	defer f.Close()
++	const maxIndex = 32 << 20
++	info, err := f.Stat()
++	if err != nil || !info.Mode().IsRegular() || info.Size() > maxIndex {
++		return nil, nil, 0, 0, false
++	}
++	b, err := io.ReadAll(io.LimitReader(f, maxIndex+1))
++	if err != nil || len(b) > maxIndex {
++		return nil, nil, 0, 0, false
++	}
+ 	// Use raw for metas so a corrupt meta entry (bad type or value) does not
+ 	// nuke the entire index; we drop only the bad meta(s).
+ 	var raw struct {
+@@ -299,12 +313,13 @@ func (c *Cache) loadIndexLocked() (ents map[string]entry, metas map[string]Strea
+ 	maxSeq := raw.NextSeq
+ 	maxFileSeq := raw.FileSeq
+ 	for k, ie := range raw.Entries {
+-		if k == "" || ie.File == "" {
++		fileKey, seq, validName := parseFileName(ie.File)
++		if k == "" || !validName || fileKey != k || ie.Size <= 0 {
+ 			continue
+ 		}
+ 		pth := filepath.Join(c.dir, ie.File)
+-		fi, serr := os.Stat(pth)
+-		if serr != nil || fi.Size() != ie.Size {
++		fi, serr := os.Lstat(pth)
++		if serr != nil || !fi.Mode().IsRegular() || fi.Size() != ie.Size {
+ 			// Missing or size-mismatched: drop the entry. The (possibly
+ 			// corrupt) file is now unreferenced and reclaimOrphansLocked
+ 			// deletes it.
+@@ -314,7 +329,7 @@ func (c *Cache) loadIndexLocked() (ents map[string]entry, metas map[string]Strea
+ 		if ie.AccessSeq > maxSeq {
+ 			maxSeq = ie.AccessSeq
+ 		}
+-		if _, seq, pok := parseFileName(ie.File); pok && seq > maxFileSeq {
++		if seq > maxFileSeq {
+ 			maxFileSeq = seq
+ 		}
+ 	}
+@@ -367,8 +382,8 @@ func (c *Cache) rebuildFromFSLocked() {
+ 			c.fileSeq = seq
+ 		}
+ 		pth := filepath.Join(c.dir, name)
+-		fi, serr := os.Stat(pth)
+-		if serr != nil || fi.Size() == 0 {
++		fi, serr := os.Lstat(pth)
++		if serr != nil || !fi.Mode().IsRegular() || fi.Size() == 0 {
+ 			continue // zero-length/partial; leave for reclaimOrphansLocked
+ 		}
+ 		if ex, seen := best[key]; !seen || seq > ex.seq {
+@@ -453,12 +468,11 @@ func (c *Cache) Get(key string) (io.ReadCloser, int64, bool) {
+ 	pth := e.path
+ 	c.mu.Unlock()
+ 
+-	// update mtime for restart recency (best-effort)
+-	now := time.Now()
+-	_ = os.Chtimes(pth, now, now)
+-
+-	f, err := os.Open(pth)
++	f, err := os.OpenFile(pth, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+ 	if err != nil {
++		if !errors.Is(err, os.ErrNotExist) {
++			return nil, 0, false
++		}
+ 		// raced with delete or vanished; drop from index
+ 		c.mu.Lock()
+ 		if cur, still := c.entries[key]; still && cur.path == pth {
+@@ -469,6 +483,14 @@ func (c *Cache) Get(key string) (io.ReadCloser, int64, bool) {
+ 		_ = os.Remove(pth)
+ 		return nil, 0, false
+ 	}
++	info, err := f.Stat()
++	if err != nil || !info.Mode().IsRegular() || info.Size() != sz {
++		f.Close()
++		return nil, 0, false
++	}
++	// Touch the open file rather than following a replacement link on the volume.
++	now := syscall.NsecToTimeval(time.Now().UnixNano())
++	_ = syscall.Futimes(int(f.Fd()), []syscall.Timeval{now, now})
+ 	return f, sz, true
+ }
+ 
+@@ -550,7 +572,11 @@ func (w *putWriter) Close() error {
+ 	// Atomic install onto a BRAND-NEW unique name. Because final never names an
+ 	// existing file, this rename can never overwrite (and thus never fail
+ 	// against) a file a concurrent reader holds open — the key Windows fix.
+-	final := w.c.newFilePath(w.key)
++	final, err := w.c.newFilePath(w.key)
++	if err != nil {
++		_ = os.Remove(name)
++		return err
++	}
+ 	if err := os.Rename(name, final); err != nil {
+ 		_ = os.Remove(name)
+ 		return err

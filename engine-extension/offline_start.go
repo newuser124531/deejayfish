@@ -11,7 +11,6 @@ import (
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/config"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/mediacache"
-	"path/filepath"
 )
 
 // Local audio initialisation only. The frontend checks its previous paid-account
@@ -35,7 +34,7 @@ func SFInitCacheOnly() C.int {
 	if mb <= 0 {
 		return 0
 	}
-	mc, err := mediacache.New(filepath.Join(dir, "mediacache"), int64(mb)<<20)
+	mc, err := sfOpenMediaCache(dir, int64(mb)<<20)
 	if err != nil {
 		return 0
 	}

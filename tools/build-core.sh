@@ -78,6 +78,9 @@ cp "$ROOT/engine-extension/library_actions_test.go" internal/deezer/sailfish_act
 cp "$ROOT/engine-extension/cache_actions.go" internal/mediacache/sailfish_actions.go
 cp "$ROOT/engine-extension/cache_actions_test.go" internal/mediacache/sailfish_actions_test.go
 sh "$ROOT/tools/patch-cache.sh"
+sha256sum -c "$ROOT/tools/offline-storage-preimages.sha256"
+git apply --check "$ROOT/tools/offline-storage.patch"
+git apply "$ROOT/tools/offline-storage.patch"
 gofmt -w internal/mediacache/cache.go
 printf '%s\n' '=== Verify pinned security dependencies ==='
 sh "$ROOT/tools/verify-go-deps.sh"
