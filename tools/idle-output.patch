@@ -1,0 +1,46 @@
+diff --git a/internal/audio/player.go b/internal/audio/player.go
+index ebbe3b5..8f3c600 100644
+--- a/internal/audio/player.go
++++ b/internal/audio/player.go
+@@ -259,6 +259,9 @@ type Player struct {
+ 
+ 	stopMgr chan struct{}
+ 	mgrOnce sync.Once
++
++	// Sailfish: releases the OS output while nothing plays (sailfish_idle_output.go).
++	sfIdle sfIdleOutput
+ }
+ 
+ // ---- ReplayGain / volume ----
+@@ -424,6 +427,7 @@ func NewPlayer() (*Player, error) {
+ 		return nil, err
+ 	}
+ 	go p.manage()
++	go p.sfWatchIdleOutput()
+ 	return p, nil
+ }
+ 
+@@ -700,6 +704,11 @@ func (p *Player) Play(plan *deezer.StreamPlan, durationMS int64) error {
+ 			return err
+ 		}
+ 	}
++	if err := p.sfWakeOutput(); err != nil {
++		p.state.Store(int32(Errored))
++		p.lastErr.Store(err.Error())
++		return err
++	}
+ 	p.fadeOutAndWait() // ramp the outgoing track out before the swap (anti-click)
+ 	p.stopSources()
+ 	p.state.Store(int32(Loading))
+@@ -987,6 +996,11 @@ func (p *Player) Resume() {
+ 				return
+ 			}
+ 		}
++		if err := p.sfWakeOutput(); err != nil {
++			p.state.Store(int32(Errored))
++			p.lastErr.Store(err.Error())
++			return
++		}
+ 		p.endFadeOut()
+ 		p.fadeLeft.Store(fadeInFrames) // anti-click ramp on resume
+ 		p.state.Store(int32(Playing))
