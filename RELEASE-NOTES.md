@@ -1,5 +1,7 @@
-# DeejayFish 1.1.14
+# DeejayFish 1.1.15
 
-DeejayFish now uses OpenDeezer 3.2.1. Playback and offline downloads can use a replacement supplied by Deezer when an older catalogue entry is unavailable. Offline downloads retain the original library entry and stay encrypted. Automatic playlist playback skips tracks Deezer reports as unavailable.
+DeejayFish releases its local audio output after about five seconds of idle time, allowing Sailfish to suspend the audio sink. Playback restores the output on play or resume. If the audio device fails to reopen, the next playback attempt retries recovery. Thanks to @solboki for the idle audio contribution.
 
-[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.14/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.14/tests/DEVICE-TESTS.md)
+Close DeejayFish before updating through Harpoon. The ARM64 RPM is the installable update. The supplemental merge ZIP contains the Git commit for the tested audio changes.
+
+[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.15/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.15/tests/DEVICE-TESTS.md)

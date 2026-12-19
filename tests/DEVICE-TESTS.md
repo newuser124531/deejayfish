@@ -1,4 +1,4 @@
-# Device acceptance — DeejayFish 1.1.14
+# Device acceptance — DeejayFish 1.1.15
 
 Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the saved track counts before updating. After updating, the app should open with the same account. If not, stop without deleting files.
 
@@ -24,6 +24,7 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Security | Run the scoped audit with Cast off; document findings |
 | Catalogue replacements | On the affected Deezer account, try the reported tracks online. Confirm playback uses an entitled replacement when Deezer supplies one. Put a confirmed unavailable track between two playable tracks and check playback resumes on the second. Repeat with an interrupted connection and verify the app stops instead of skipping. Check linked profiles still reject explicit or unverified replacements. |
 | Offline replacements | Save a track for which Deezer supplies a playable replacement. Verify Downloads shows the original song. Turn off Wi-Fi and mobile data, relaunch, and play it alongside an older download, then remove the replacement and verify the other download still plays. |
-| Distribution | On a phone with 1.1.11 installed, close DeejayFish and update directly to 1.1.14 through Harpoon. Confirm the transaction finishes, Harpoon reports the new version and the app opens with its existing settings. Reinstall 1.1.14 through Harpoon to test the regular path. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
+| Distribution | Close DeejayFish and upgrade 1.1.14 to 1.1.15. Check that the account, settings and downloads survive. Verify Harpoon offers the new ARM64 RPM after publication. If a phone still has 1.1.11, check the direct Harpoon migration separately. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
+| Idle audio | Pause for eight seconds, then resume. Repeat after disconnecting or reconnecting a Bluetooth output while paused. Check that playback becomes audible when the output is available again. |
 
 Record PASS, FAIL or UNVERIFIED with observed RPM version. Do not treat source tests as phone results.

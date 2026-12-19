@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.15
+
+- Suspend local audio output after five seconds of idle time so Sailfish can suspend the audio sink. Thanks to @solboki for the contribution.
+- Retry device recovery after a failed restart and test repeated resume attempts.
+- Verify RPM upgrades from 1.1.14 and the legacy 1.1.11 build before publishing.
+
 ## 1.1.14
 
 - Upgrade the playback engine to OpenDeezer 3.2.1. Online playback follows entitled track replacements supplied by Deezer and advances past unavailable tracks.
