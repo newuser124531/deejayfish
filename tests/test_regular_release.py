@@ -11,7 +11,7 @@ class RegularReleaseTests(unittest.TestCase):
     def test_regular_rpm_and_display_version(self):
         spec = (ROOT/'rpm/harbour-deejayfish.spec').read_text().splitlines()
         self.assertIn('Version: 1.1.16', spec)
-        self.assertIn('Release: 2', spec)
+        self.assertIn('Release: 3', spec)
         self.assertIn('Name: harbour-deejayfish', spec)
         page = (ROOT/'qml/pages/SettingsPage.qml').read_text()
         self.assertIn('setApplicationVersion(QStringLiteral("1.1.16"))', (ROOT/'src/main.cpp').read_text())

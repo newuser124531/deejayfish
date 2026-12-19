@@ -59,6 +59,24 @@ int main(int argc, char **argv)
     assert(!QFileInfo(legacy + blob).exists());
     assert(!QFileInfo(selected + "/.tmp-partial").exists());
 
+    assert(OfflineStorage::validFolder("Music/DeejayFish offline"));
+    for (const auto &path : {"/Music", "Music//Offline", "Music/../Offline", "Music/.hidden", "Music/", "Music/\n"})
+        assert(!OfflineStorage::validFolder(QString::fromLatin1(path)));
+    assert(!OfflineStorage::scheduleMove(profile, QString(), "Music"));
+
+    // The caller can cancel after the copy starts and continue using the original.
+    assert(OfflineStorage::scheduleMove(profile, QString()));
+    bool sawBytes = false;
+    const auto cancel = [&](qint64, qint64 total) {
+        if (total > 0) sawBytes = true;
+        return total == 0;
+    };
+    assert(OfflineStorage::finishMove(profile, config, cancel).startsWith("Move canceled."));
+    assert(sawBytes);
+    assert(!OfflineStorage::hasMove(profile));
+    assert(OfflineStorage::resolve(config, OfflineStorage::selected(profile)) == selected);
+    assert(read(selected + blob) == "encrypted audio fixture");
+
     // A link in a source cache can't be followed, and an unsuccessful move
     // leaves the selected profile and its complete files where they were.
     const QString original = profile + "/do-not-move";
@@ -71,4 +89,12 @@ int main(int argc, char **argv)
     assert(read(selected + blob) == "encrypted audio fixture");
     assert(!OfflineStorage::hasMove(profile));
     assert(!OfflineStorage::scheduleMove(profile, profile));
+
+    // Existing card records used the card root and omitted the folder.
+    write(profile + "/offline-storage.json", "{\"card\":true,\"id\":\"01234567-89ab-cdef-0123-456789abcdef\"}");
+    const auto old = OfflineStorage::selected(profile);
+    assert(old.valid && old.card && old.folder.isEmpty());
+    write(profile + "/offline-storage.json", "{\"card\":true,\"id\":\"01234567-89ab-cdef-0123-456789abcdef\",\"folder\":\"Music/Offline\"}");
+    const auto nested = OfflineStorage::selected(profile);
+    assert(nested.valid && nested.card && nested.folder == "Music/Offline");
 }

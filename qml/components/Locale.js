@@ -427,7 +427,16 @@ var messages = {
     "Phone storage": "Armazenamento do telefone",
     "microSD card": "Cartão microSD",
     "In use": "Em uso",
-    "Reconnect microSD card": "Voltar a ligar o cartão microSD"
+    "Reconnect microSD card": "Voltar a ligar o cartão microSD",
+    "Choose download folder": "Escolher pasta de transferências",
+    "Move downloads": "Mover transferências",
+    "Parent folder": "Pasta superior",
+    "New folder name": "Nome da nova pasta",
+    "Moving offline music…": "A mover música descarregada…",
+    "Canceling move…": "A cancelar a transferência…",
+    "Finishing move…": "A concluir a transferência…",
+    "Cancel move": "Cancelar transferência",
+    "Choose a writable folder": "Escolha uma pasta gravável"
   },
   "ca": {
     "Music": "Música",
@@ -665,7 +674,16 @@ var messages = {
     "Phone storage": "Emmagatzematge del telèfon",
     "microSD card": "Targeta microSD",
     "In use": "En ús",
-    "Reconnect microSD card": "Torna a connectar la targeta microSD"
+    "Reconnect microSD card": "Torna a connectar la targeta microSD",
+    "Choose download folder": "Tria la carpeta de baixades",
+    "Move downloads": "Mou les baixades",
+    "Parent folder": "Carpeta superior",
+    "New folder name": "Nom de la carpeta nova",
+    "Moving offline music…": "S’està movent la música descarregada…",
+    "Canceling move…": "S’està cancel·lant el trasllat…",
+    "Finishing move…": "S’està acabant el trasllat…",
+    "Cancel move": "Cancel·la el trasllat",
+    "Choose a writable folder": "Tria una carpeta amb permís d’escriptura"
   },
   "es": {
     "Music": "Música",
@@ -903,7 +921,16 @@ var messages = {
     "Phone storage": "Almacenamiento del teléfono",
     "microSD card": "Tarjeta microSD",
     "In use": "En uso",
-    "Reconnect microSD card": "Volver a conectar la tarjeta microSD"
+    "Reconnect microSD card": "Volver a conectar la tarjeta microSD",
+    "Choose download folder": "Elegir carpeta de descargas",
+    "Move downloads": "Mover descargas",
+    "Parent folder": "Carpeta superior",
+    "New folder name": "Nombre de la nueva carpeta",
+    "Moving offline music…": "Moviendo la música descargada…",
+    "Canceling move…": "Cancelando el traslado…",
+    "Finishing move…": "Finalizando el traslado…",
+    "Cancel move": "Cancelar traslado",
+    "Choose a writable folder": "Elige una carpeta con permiso de escritura"
   },
   "fr": {
     "Music": "Musique",
@@ -1141,7 +1168,16 @@ var messages = {
     "Phone storage": "Stockage du téléphone",
     "microSD card": "Carte microSD",
     "In use": "En cours d’utilisation",
-    "Reconnect microSD card": "Reconnecter la carte microSD"
+    "Reconnect microSD card": "Reconnecter la carte microSD",
+    "Choose download folder": "Choisir le dossier de téléchargement",
+    "Move downloads": "Déplacer les téléchargements",
+    "Parent folder": "Dossier parent",
+    "New folder name": "Nom du nouveau dossier",
+    "Moving offline music…": "Déplacement de la musique téléchargée…",
+    "Canceling move…": "Annulation du déplacement…",
+    "Finishing move…": "Finalisation du déplacement…",
+    "Cancel move": "Annuler le déplacement",
+    "Choose a writable folder": "Choisir un dossier accessible en écriture"
   },
   "de": {
     "Music": "Musik",
@@ -1379,7 +1415,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "it": {
     "Music": "Musica",
@@ -1617,7 +1662,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "nl": {
     "Music": "Muziek",
@@ -1855,7 +1909,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "fi": {
     "Music": "Musiikki",
@@ -2093,7 +2156,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "sv": {
     "Music": "Musik",
@@ -2331,7 +2403,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "pl": {
     "Music": "Muzyka",
@@ -2569,7 +2650,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "uk": {
     "Music": "Музика",
@@ -2807,7 +2897,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "tr": {
     "Music": "Müzik",
@@ -3045,7 +3144,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "hi": {
     "Music": "संगीत",
@@ -3283,7 +3391,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "id": {
     "Music": "Musik",
@@ -3521,7 +3638,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "ja": {
     "Music": "音楽",
@@ -3759,7 +3885,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "ko": {
     "Music": "음악",
@@ -3997,7 +4132,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "zh-Hans": {
     "Music": "音乐",
@@ -4235,7 +4379,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "eu": {
     "Music": "Musika",
@@ -4473,7 +4626,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "ar": {
     "Music": "الموسيقى",
@@ -4711,7 +4873,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "bn": {
     "Music": "সংগীত",
@@ -4949,7 +5120,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "bg": {
     "Music": "Музика",
@@ -5187,7 +5367,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "zh-Hant": {
     "Music": "音樂",
@@ -5425,7 +5614,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "zh-HK": {
     "Music": "音樂",
@@ -5663,7 +5861,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "yue": {
     "Music": "音樂",
@@ -5901,7 +6108,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "hr": {
     "Music": "Glazba",
@@ -6139,7 +6355,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "cs": {
     "Music": "Hudba",
@@ -6377,7 +6602,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "da": {
     "Music": "Musik",
@@ -6615,7 +6849,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "et": {
     "Music": "Muusika",
@@ -6853,7 +7096,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "gl": {
     "Music": "Música",
@@ -7091,7 +7343,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "el": {
     "Music": "Μουσική",
@@ -7329,7 +7590,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "he": {
     "Music": "מוזיקה",
@@ -7567,7 +7837,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "hu": {
     "Music": "Zene",
@@ -7805,7 +8084,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "lv": {
     "Music": "Mūzika",
@@ -8043,7 +8331,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "lt": {
     "Music": "Muzika",
@@ -8281,7 +8578,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "ms": {
     "Music": "Muzik",
@@ -8519,7 +8825,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "nb": {
     "Music": "Musikk",
@@ -8757,7 +9072,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "fa": {
     "Music": "موسیقی",
@@ -8995,7 +9319,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "ro": {
     "Music": "Muzică",
@@ -9233,7 +9566,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "ru": {
     "Music": "Музыка",
@@ -9471,7 +9813,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "sr": {
     "Music": "Музика",
@@ -9709,7 +10060,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "sk": {
     "Music": "Hudba",
@@ -9947,7 +10307,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "sl": {
     "Music": "Glasba",
@@ -10185,7 +10554,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "sw": {
     "Music": "Muziki",
@@ -10423,7 +10801,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "th": {
     "Music": "เพลง",
@@ -10661,7 +11048,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "ur": {
     "Music": "موسیقی",
@@ -10899,7 +11295,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   },
   "vi": {
     "Music": "Âm nhạc",
@@ -11137,7 +11542,16 @@ var messages = {
     "Phone storage": "Phone storage",
     "microSD card": "microSD card",
     "In use": "In use",
-    "Reconnect microSD card": "Reconnect microSD card"
+    "Reconnect microSD card": "Reconnect microSD card",
+    "Choose download folder": "Choose download folder",
+    "Move downloads": "Move downloads",
+    "Parent folder": "Parent folder",
+    "New folder name": "New folder name",
+    "Moving offline music…": "Moving offline music…",
+    "Canceling move…": "Canceling move…",
+    "Finishing move…": "Finishing move…",
+    "Cancel move": "Cancel move",
+    "Choose a writable folder": "Choose a writable folder"
   }
 };
 function resolve(preference,systemLocale){

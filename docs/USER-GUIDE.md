@@ -32,7 +32,7 @@ Choose **Download for offline listening** from a song, album or playlist’s act
 
 The main profile can use previously saved music offline for up to 30 days after successful verification of the paid account. **Share Deezer link** shares the URL for the item. Playback of downloaded music takes place inside DeejayFish.
 
-With playback stopped and downloads paused, open **Settings → Downloads → Manage storage**. Choose the mounted ext4 card or **Phone storage**. The app restarts and verifies a local copy of the current profile’s encrypted audio. Its sign-in and library files stay on your phone. Close DeejayFish before ejecting the card in Sailfish. If it was removed while the app was open, insert the same card and choose **Reconnect microSD card** in Manage storage.
+With playback stopped and downloads paused, open **Settings → Downloads → Manage storage**. Choose **Phone storage**, or tap the mounted ext4 card and browse to the folder you want. You can enter a new folder name inside the folder shown. DeejayFish stores the current profile’s encrypted audio in a private subfolder there. After you confirm the move, the app restarts once and shows how much audio has been verified. You can cancel the copy from Home before the app switches to the new folder. Its sign-in and library files stay on your phone. Close DeejayFish before ejecting the card in Sailfish. If it was removed while the app was open, insert the same card and choose **Reconnect microSD card** in Manage storage.
 
 ## Open a Deezer link
 

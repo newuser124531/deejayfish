@@ -1,7 +1,7 @@
 Name: harbour-deejayfish
 Summary: DeejayFish - independent native music client for Sailfish OS
 Version: 1.1.16
-Release: 2
+Release: 3
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
 ExclusiveArch: aarch64

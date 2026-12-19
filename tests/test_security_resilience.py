@@ -23,7 +23,7 @@ class SecurityResilience(unittest.TestCase):
    fake.write_text('''#!/bin/sh
 case "$*" in
  *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayfish 1.1.16 aarch64 AGPL-3.0-only AND MIT';;
- *"%{RELEASE}"*) echo 2.1;;
+ *"%{RELEASE}"*) echo 3.1;;
  *--triggers*) printf '%s\n' 'triggerun scriptlet (using /bin/sh) -- harbour-deejayfish = 1.1.11' '/usr/libexec/harbour-deejayfish/finish-legacy-cleanup';;
  *--scripts*) printf '%s\\n' '/usr/bin/systemd-run --quiet --no-block --service-type=oneshot' '/usr/bin/systemd-run --quiet --wait --service-type=oneshot' '/usr/bin/systemd-run --quiet --no-block --service-type=oneshot';;
  *-qpl*) echo '/usr/bin/harbour-deejayfish'; if [ "$HAS_LINKS" = 1 ]; then

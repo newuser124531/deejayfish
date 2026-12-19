@@ -106,7 +106,8 @@ private slots:
         QVariantMap comparable=wire;
         comparable["mpris:trackid"]=trackPath().path();
         if(comparable!=lastMetadata){delta.insert("Metadata",wire);lastMetadata=comparable;}
-        if(delta.isEmpty())return;last=props;
+        if(delta.isEmpty())return;
+        last=props;
         auto msg=QDBusMessage::createSignal("/org/mpris/MediaPlayer2","org.freedesktop.DBus.Properties","PropertiesChanged");
         msg<<QString("org.mpris.MediaPlayer2.Player")<<delta<<QStringList();QDBusConnection::sessionBus().send(msg);
     }

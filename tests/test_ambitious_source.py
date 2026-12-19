@@ -29,4 +29,10 @@ class AmbitiousContracts(unittest.TestCase):
  def test_limited_permissions(self):
   self.assertIn('Permissions=Audio;Internet;RemovableMedia;WebView\n',(ROOT/'harbour-deejayfish.desktop').read_text())
  def test_collection_size_is_deduplicated(self):
-  self.assertIn('!keys.contains(k)',(ROOT/'src/engine.cpp').read_text().split('QString Engine::collectionStorage',1)[1])
+  source=(ROOT/'src/engine.cpp').read_text().split('int Engine::requestOfflineStorageUsage',1)[1].split('bool Engine::isPinned',1)[0]
+  self.assertEqual(source.count('readCacheIndex(path)'),1)
+  self.assertIn('!keys.contains(key)',source)
+  self.assertIn('false,&datePool_',source)
+  page=(ROOT/'qml/pages/StoragePage.qml').read_text()
+  self.assertIn('!seen[ids[i]]',page)
+  self.assertIn('SilicaListView',page)

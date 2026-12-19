@@ -42,7 +42,7 @@ class HomeAndLocalesTests(unittest.TestCase):
         if linter is None:
             self.skipTest('Qt 5 qmllint is unavailable')
         help_text = subprocess.run([linter, '--help'], capture_output=True, text=True)
-        if help_text.returncode or 'QML syntax verifier' not in help_text.stdout:
+        if help_text.returncode or '--check-unqualified' not in help_text.stdout:
             self.skipTest('Qt 5 qmllint is unavailable')
         pages = sorted((ROOT / 'qml').rglob('*.qml'))
         subprocess.run([linter, *(str(page) for page in pages)], check=True)

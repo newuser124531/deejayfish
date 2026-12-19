@@ -6,6 +6,7 @@ import "../components"
 import "../components/BrowseModel.js" as Browse
 DeejayPage {
     id: home
+    property bool storageCancelRequested: false
     objectName: "musicHome"
     // Account-owned snapshots are held separately from the bounded presentation models.
     property var albums: []
@@ -188,8 +189,25 @@ DeejayPage {
                     onClicked: pageStack.push(Qt.resolvedUrl("FamilyProfilesPage.qml"))
                 }
             }
-            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; color: Theme.secondaryColor; visible: !engine.connected && engine.message.length>0; text: engine.message }
-            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: engine.connecting || engine.offlineStorageMoving; visible: running; size: BusyIndicatorSize.Medium }
+            Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; color: Theme.secondaryColor; visible: !engine.connected && !engine.offlineStorageMoving && text.length>0 && text!==engine.offlineStorageMoveResult; text: engine.message }
+            Label {
+                x: Theme.horizontalPageMargin; width: parent.width-2*x
+                wrapMode: Text.Wrap; color: Theme.secondaryColor
+                visible: text.length > 0
+                text: !engine.offlineStorageMoving ? engine.offlineStorageMoveResult
+                      : home.storageCancelRequested ? I18n.t(engine.uiLanguage, "Canceling move…")
+                      : engine.offlineStorageProgress === -2 ? I18n.t(engine.uiLanguage, "Finishing move…")
+                      : I18n.t(engine.uiLanguage, "Moving offline music…") +
+                        (engine.offlineStorageProgress >= 0 ? " " + engine.offlineStorageProgress + "%" : "")
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: I18n.t(engine.uiLanguage, "Cancel move")
+                visible: engine.offlineStorageMoving && engine.offlineStorageProgress !== -2
+                enabled: !home.storageCancelRequested
+                onClicked: home.storageCancelRequested = engine.cancelOfflineStorageMove()
+            }
+            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: engine.connecting || (engine.offlineStorageMoving && engine.offlineStorageProgress < 0); visible: running; size: BusyIndicatorSize.Medium }
             Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !engine.connected && (!engine.linkedProfile||engine.savedSession); text: I18n.t(engine.uiLanguage,engine.savedSession?"Connect to Deezer":"Sign in to Deezer"); enabled: engine.configured&&!engine.connecting; onClicked: { if(engine.savedSession) engine.restoreSession(); else pageStack.push(Qt.resolvedUrl("LoginPage.qml")) } }
             BackgroundItem {
                 id: searchTile; x: Theme.horizontalPageMargin; width: parent.width-2*x; height: Math.max(Theme.itemSizeSmall,Theme.itemSizeMedium*0.86*engine.uiDensityScale); visible: engine.connected

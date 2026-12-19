@@ -51,7 +51,7 @@ class RetainedAccountTests(unittest.TestCase):
     def test_locked_getters_and_writes(self):
         for name in ('pendingChanges_','pinned_','offline_','artists_','recent_','radios_'):
             self.assertIn('return localDataUnlocked_?'+name+':QVariantList{};',H)
-        for name,next_name in [('storeLocal','setMessage'),('refreshOffline','clearOffline'),('syncPins','toggleCurrentFavourite'),('artworkSource','cacheOfflineArtwork'),('persistDownloads','updateDownloadNetwork'),('cancelDownload','setDownloadQuality'),('toggleRadioFavorite','playRadio'),('togglePin','playlistEdit'),('discardPendingChange','collectionStorage'),('storageSummary','isPinned'),('changeOwner','canStageChanges')]:
+        for name,next_name in [('storeLocal','setMessage'),('refreshOffline','clearOffline'),('syncPins','toggleCurrentFavourite'),('artworkSource','cacheOfflineArtwork'),('persistDownloads','updateDownloadNetwork'),('cancelDownload','setDownloadQuality'),('toggleRadioFavorite','playRadio'),('togglePin','playlistEdit'),('discardPendingChange','bufferNetworkAllowed'),('requestOfflineStorageUsage','isPinned'),('changeOwner','canStageChanges')]:
             self.assertIn('localDataUnlocked_',body(name,next_name),name)
         self.assertIn('if(!signingOut_)done(r)',body('run','savedSession'))
     def test_cache_clear_does_not_release_owner(self):

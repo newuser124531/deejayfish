@@ -1,6 +1,6 @@
 # DeejayFish 1.1.16
 
-Choose phone storage or a mounted ext4 microSD card in **Settings → Downloads → Manage storage**. DeejayFish copies your existing encrypted audio and verifies the copy before switching. The choice applies to the current profile.
+Choose phone storage or a mounted ext4 microSD card in **Settings → Downloads → Manage storage**. On the card, choose an existing folder or enter a new folder name. DeejayFish shows progress while it copies and verifies your existing encrypted audio. The choice applies to the current profile.
 
 Sailfish asks for permission to access removable media. Account credentials, settings and library records stay on the phone. If the card is removed, reconnect it through **Manage storage** to use the saved music again.
 

@@ -9,6 +9,7 @@
 #include <QHash>
 #include <QList>
 #include <memory>
+#include <atomic>
 #include <QThreadPool>
 #include <QFutureWatcher>
 #include <QtConcurrent/QtConcurrentRun>
@@ -29,11 +30,12 @@ class Engine : public QObject {
     Q_PROPERTY(QString castStatus READ castStatus NOTIFY castChanged)
     Q_PROPERTY(QVariantList pinned READ pinned NOTIFY pinsChanged)
     Q_PROPERTY(int sleepSeconds READ sleepSeconds NOTIFY sleepChanged)
-    Q_PROPERTY(QString storageSummary READ storageSummary NOTIFY offlineChanged)
     Q_PROPERTY(bool configured READ configured NOTIFY accountChanged)
     Q_PROPERTY(bool offlineStorageOnCard READ offlineStorageOnCard NOTIFY offlineStorageChanged)
     Q_PROPERTY(bool offlineStorageAvailable READ offlineStorageAvailable NOTIFY offlineStorageChanged)
     Q_PROPERTY(bool offlineStorageMoving READ offlineStorageMoving NOTIFY offlineStorageChanged)
+    Q_PROPERTY(int offlineStorageProgress READ offlineStorageProgress NOTIFY offlineStorageProgressChanged)
+    Q_PROPERTY(QString offlineStorageMoveResult READ offlineStorageMoveResult NOTIFY offlineStorageChanged)
     Q_PROPERTY(bool mprisAvailable READ mprisAvailable NOTIFY settingsChanged)
     Q_PROPERTY(bool localDataUnlocked READ localDataUnlocked NOTIFY accountChanged)
     Q_PROPERTY(bool savedSession READ savedSession NOTIFY accountChanged)
@@ -113,8 +115,6 @@ public:
     Q_INVOKABLE void startDLNA(const QString &controlUrl);
     QVariantList pinned() const { return localDataUnlocked_?pinned_:QVariantList{}; }
     int sleepSeconds() const;
-    QString storageSummary() const;
-    Q_INVOKABLE QString collectionStorage(const QVariantList &ids) const;
     Q_INVOKABLE bool isPinned(const QString &kind,const QString &id) const;
     Q_INVOKABLE void togglePin(const QString &kind,const QVariantMap &item);
     Q_INVOKABLE void setSleepTimer(int minutes);
@@ -124,6 +124,8 @@ public:
     bool offlineStorageOnCard() const { return storageOnCard_; }
     bool offlineStorageAvailable() const;
     bool offlineStorageMoving() const { return storageMoving_; }
+    int offlineStorageProgress() const { return storageProgress_; }
+    QString offlineStorageMoveResult() const { return storageMoveResult_; }
     bool mprisAvailable() const { return mprisAvailable_; }
     bool savedSession() const;
     bool linkedProfile() const { return !profileId_.isEmpty(); }
@@ -249,8 +251,11 @@ public:
     Q_INVOKABLE void saveOffline(const QVariantList &tracks);
     Q_INVOKABLE void cancelDownload();
     Q_INVOKABLE void clearOffline();
-    Q_INVOKABLE QVariantList offlineStorageChoices() const;
-    Q_INVOKABLE void moveOfflineStorage(const QString &card);
+    Q_INVOKABLE int requestOfflineStorageChoices();
+    Q_INVOKABLE int requestOfflineStorageFolders(const QString &card, const QString &folder);
+    Q_INVOKABLE int requestOfflineStorageUsage();
+    Q_INVOKABLE void moveOfflineStorage(const QString &card, const QString &folder);
+    Q_INVOKABLE bool cancelOfflineStorageMove();
     Q_INVOKABLE void reconnectOfflineStorage();
     Q_INVOKABLE void refreshOffline();
     Q_INVOKABLE void openLoginWebsite();
@@ -262,6 +267,7 @@ public:
     void setRaiseHandler(std::function<void()> handler) { raiseHandler_=handler; }
 signals:
     void offlineStorageChanged();
+    void offlineStorageProgressChanged();
     void bufferChanged();
     void accountChanged(); void busyChanged(); void messageChanged();
     void playbackChanged(); void currentChanged(); void positionChanged(); void queueChanged(); void offlineChanged();
@@ -326,6 +332,7 @@ private:
     void finishProfileSelection(int token,const QString &id);
     QVariantMap cacheIndex() const;
     QString cacheKey(const QVariantMap &index, const QString &id, const QString &hint=QString()) const;
+    static QString cacheKey(const QVariantMap &index, const QString &id, const QString &hint, const QString &path);
     void setMessage(const QString &s);
     void finishPlayback();
     void restoreOfflineAccess();
@@ -338,6 +345,11 @@ private:
     QString dir_, configDir_, cacheDirectory_, cachePath_, message_, status_="Stopped", format_, downloadStatus_;
     int cacheFd_=-1;
     bool storageOnCard_=false, storageMoving_=false, storageWasAvailable_=false;
+    QString storageFolder_, storageMoveResult_;
+    QTimer storageProgressTimer_;
+    std::atomic<bool> storageCancel_{false};
+    std::atomic<int> storageWorkerProgress_{-1};
+    int storageProgress_=-1;
     QVariantMap account_, current_, albumCatalogs_;
     bool offlineCacheVerified_=false;
     mutable bool savedIdsDirty_=true;

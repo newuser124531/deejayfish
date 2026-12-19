@@ -10,6 +10,7 @@
 #include <QSaveFile>
 #include <QStorageInfo>
 #include <QUuid>
+#include <limits>
 #include <cerrno>
 #include <dirent.h>
 #include <fcntl.h>
@@ -24,6 +25,7 @@ const char cardFolder[] = "/.deejayfish-audio";
 
 struct CacheHandle {
     explicit CacheHandle(const QString &path) : fd(openCache(path)) {}
+    explicit CacheHandle(int descriptor) : fd(descriptor) {}
     ~CacheHandle() { if (fd >= 0) ::close(fd); }
     const int fd;
 };
@@ -34,20 +36,12 @@ bool validId(const QString &id)
     return uuid.match(id).hasMatch();
 }
 
-bool ensurePrivate(const QString &path)
-{
-    if (QFileInfo(path).isSymLink() || (!QFileInfo(path).exists() && !QDir().mkdir(path)))
-        return false;
-    CacheHandle directory(path);
-    return directory.fd >= 0;
-}
-
 QJsonObject readObject(const QString &path)
 {
     const QFileInfo info(path);
     QFile file(path);
     if (info.isSymLink() || !info.isFile() || info.ownerId() != uint(::getuid()) ||
-        !file.open(QIODevice::ReadOnly) || file.size() > 4096)
+        !file.open(QIODevice::ReadOnly) || file.size() > 8192)
         return {};
     return QJsonDocument::fromJson(file.readAll()).object();
 }
@@ -66,20 +60,23 @@ Location decode(const QJsonObject &object)
 {
     Location result;
     result.id = object.value("id").toString();
+    result.folder = object.value("folder").toString();
     result.card = object.value("card").toBool();
     result.valid = object.value("card").isBool() && object.value("id").isString() &&
-        (validId(result.id) || (!result.card && result.id.isEmpty()));
+        (validId(result.id) || (!result.card && result.id.isEmpty())) &&
+        (!object.contains("folder") || object.value("folder").isString()) &&
+        validFolder(result.folder) && (result.card || result.folder.isEmpty());
     return result;
 }
 
 QJsonObject encode(const Location &location)
 {
-    return {{"id", location.id}, {"card", location.card}};
+    return {{"id", location.id}, {"card", location.card}, {"folder", location.folder}};
 }
 
 bool sameLocation(const Location &a, const Location &b)
 {
-    return a.valid && b.valid && a.id == b.id && a.card == b.card;
+    return a.valid && b.valid && a.id == b.id && a.card == b.card && a.folder == b.folder;
 }
 
 QString internalPath(const QString &config, const Location &location)
@@ -97,10 +94,65 @@ bool isCard(const QStorageInfo &disk)
 
 bool isMountedCard(const QString &path)
 {
-    for (const auto &disk : QStorageInfo::mountedVolumes())
-        if (disk.rootPath() == path && isCard(disk))
-            return true;
-    return false;
+    if (path.isEmpty())
+        return false;
+    const QStorageInfo disk(path);
+    return disk.rootPath() == path && isCard(disk);
+}
+
+QString folderPath(const QString &card, const QString &folder)
+{
+    return folder.isEmpty() ? card : card + "/" + folder;
+}
+
+int openDirectory(const QString &path)
+{
+    if (path.isEmpty() || QFileInfo(path).canonicalFilePath() != path)
+        return -1;
+    const int flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+    int fd = ::open("/", flags);
+    for (const auto &part : path.mid(1).split('/')) {
+        if (fd < 0)
+            return -1;
+        const int child = ::openat(fd, QFile::encodeName(part).constData(), flags);
+        ::close(fd);
+        fd = child;
+    }
+    return fd;
+}
+
+int openCardFolder(const QString &card, const QString &folder)
+{
+    if (!validFolder(folder) || !isMountedCard(card))
+        return -1;
+    const QString path = folderPath(card, folder);
+    const int fd = openDirectory(path);
+    if (fd >= 0 && (QStorageInfo(path).rootPath() != card || !stillAttached(path, fd))) {
+        ::close(fd);
+        return -1;
+    }
+    return fd;
+}
+
+bool makeDirectoryAt(int fd, const QString &name)
+{
+    return fd >= 0 && (::mkdirat(fd, QFile::encodeName(name).constData(), 0700) == 0 || errno == EEXIST);
+}
+
+bool prepareCardFolder(const QString &card, const QString &folder)
+{
+    CacheHandle chosen(openCardFolder(card, folder));
+    if (chosen.fd >= 0)
+        return makeDirectoryAt(chosen.fd, QString::fromLatin1(cardFolder + 1)) && ::fsync(chosen.fd) == 0;
+    if (folder.isEmpty())
+        return false;
+    // The picker can name one new child of an existing directory.
+    const int slash = folder.lastIndexOf('/');
+    CacheHandle parent(openCardFolder(card, slash < 0 ? QString() : folder.left(slash)));
+    if (!makeDirectoryAt(parent.fd, folder.mid(slash + 1)) || ::fsync(parent.fd) != 0)
+        return false;
+    CacheHandle created(openCardFolder(card, folder));
+    return makeDirectoryAt(created.fd, QString::fromLatin1(cardFolder + 1)) && ::fsync(created.fd) == 0;
 }
 
 bool isCacheFile(const QString &name)
@@ -158,7 +210,7 @@ bool openRegularFile(QFile &file, const QString &path)
     return true;
 }
 
-bool copyFile(const QString &source, const QString &target)
+bool copyFile(const QString &source, const QString &target, const std::function<bool()> &keepGoing)
 {
     QFile input, output;
     if (!openRegularFile(input, source))
@@ -174,6 +226,8 @@ bool copyFile(const QString &source, const QString &target)
     const qint64 expected = input.size();
     qint64 size = 0;
     while (size < expected) {
+        if (!keepGoing())
+            return false;
         const QByteArray block = input.read(qMin<qint64>(1024 * 1024, expected - size));
         if (block.isEmpty() || output.write(block) != block.size())
             return false;
@@ -185,11 +239,21 @@ bool copyFile(const QString &source, const QString &target)
     output.close();
     QFile check;
     QCryptographicHash copied(QCryptographicHash::Sha256);
-    return openRegularFile(check, target) && check.size() == size &&
-           copied.addData(&check) && original.result() == copied.result();
+    if (!openRegularFile(check, target) || check.size() != size)
+        return false;
+    while (!check.atEnd()) {
+        if (!keepGoing())
+            return false;
+        const QByteArray block = check.read(1024 * 1024);
+        if (block.isEmpty())
+            return false;
+        copied.addData(block);
+    }
+    return original.result() == copied.result();
 }
 
-bool copyCache(const QString &source, const QString &destination, const QString &card, bool empty)
+bool copyCache(const QString &source, const QString &destination, const QString &card, bool empty,
+               const OfflineStorage::MoveProgress &progress)
 {
     CacheHandle target(destination);
     if (target.fd < 0)
@@ -205,24 +269,31 @@ bool copyCache(const QString &source, const QString &destination, const QString 
     if (origin.fd < 0)
         return false;
     const QString from = anchoredPath(origin.fd);
-    QStringList names, entries;
+    QStringList names;
+    QList<QPair<QString, qint64>> entries;
     if (!files(origin.fd, names))
         return false;
     qint64 remaining = QStorageInfo(destination).bytesAvailable();
+    qint64 total = 0, copied = 0;
     for (const auto &name : names) {
         if (!isCacheFile(name))
             continue;
         QFileInfo info(from + "/" + name);
-        if (!info.isFile() || info.isSymLink() || info.size() > remaining)
+        const auto size = info.size();
+        if (!info.isFile() || info.isSymLink() || size < 0 || size > remaining ||
+            size > std::numeric_limits<qint64>::max() - total)
             return false;
-        remaining -= info.size();
-        entries.append(name);
+        remaining -= size;
+        total += size;
+        entries.append(qMakePair(name, size));
     }
-    for (const auto &name : entries) {
-        if (!copyFile(from + "/" + name, to + "/" + name))
+    const auto keepGoing = [&]{ return !progress || progress(copied, total); };
+    for (const auto &entry : entries) {
+        if (!copyFile(from + "/" + entry.first, to + "/" + entry.first, keepGoing))
             return false;
+        copied += entry.second;
     }
-    return ::fsync(target.fd) == 0 && stillAttached(source, origin.fd) &&
+    return keepGoing() && ::fsync(target.fd) == 0 && stillAttached(source, origin.fd) &&
            stillAttached(destination, target.fd) && (card.isEmpty() || isMountedCard(card));
 }
 
@@ -251,18 +322,7 @@ bool sameCache(const QString &source, const QString &destination)
 
 int openCache(const QString &path)
 {
-    if (path.isEmpty() || QFileInfo(path).canonicalFilePath() != path)
-        return -1;
-    const int flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
-    int fd = ::open("/", flags);
-    const auto parts = path.mid(1).split('/');
-    for (const auto &part : parts) {
-        if (fd < 0)
-            return -1;
-        const int child = ::openat(fd, QFile::encodeName(part).constData(), flags);
-        ::close(fd);
-        fd = child;
-    }
+    const int fd = openDirectory(path);
     struct stat info;
     if (fd >= 0 && (::fstat(fd, &info) != 0 || info.st_uid != ::getuid() || (info.st_mode & 0077))) {
         ::close(fd);
@@ -304,6 +364,39 @@ QVariantList choices()
     return result;
 }
 
+bool validFolder(const QString &folder)
+{
+    if (folder.isEmpty())
+        return true;
+    if (folder.toUtf8().size() > 1024)
+        return false;
+    for (const auto &name : folder.split('/')) {
+        if (name.trimmed().isEmpty() || name.startsWith('.') || name.toUtf8().size() > 255)
+            return false;
+        for (const auto ch : name)
+            if (ch.category() == QChar::Other_Control)
+                return false;
+    }
+    return true;
+}
+
+QVariantMap folders(const QString &card, const QString &folder)
+{
+    CacheHandle directory(openCardFolder(card, folder));
+    QStringList names;
+    if (directory.fd < 0 || !files(directory.fd, names))
+        return {{"error", QStringLiteral("Could not open this microSD folder")}};
+    QStringList children;
+    for (const auto &name : names) {
+        struct stat info;
+        if (validFolder(name) && ::fstatat(directory.fd, QFile::encodeName(name).constData(), &info, AT_SYMLINK_NOFOLLOW) == 0 &&
+            S_ISDIR(info.st_mode))
+            children.append(name);
+    }
+    children.sort(Qt::CaseInsensitive);
+    return {{"folders", children}, {"writable", ::faccessat(directory.fd, ".", W_OK | X_OK, 0) == 0}};
+}
+
 QString resolve(const QString &config, const Location &location)
 {
     if (!location.valid)
@@ -313,7 +406,7 @@ QString resolve(const QString &config, const Location &location)
     for (const auto &disk : QStorageInfo::mountedVolumes()) {
         if (!isCard(disk))
             continue;
-        const QString path = disk.rootPath() + cardFolder + "/" + location.id;
+        const QString path = folderPath(disk.rootPath(), location.folder) + cardFolder + "/" + location.id;
         CacheHandle cache(path);
         if (cache.fd >= 0)
             return path;
@@ -327,13 +420,15 @@ bool hasMove(const QString &profile)
     return info.exists() || info.isSymLink();
 }
 
-bool scheduleMove(const QString &profile, const QString &card)
+bool scheduleMove(const QString &profile, const QString &card, const QString &folder)
 {
     const auto current = selected(profile);
-    if (!current.valid || hasMove(profile) || (!card.isEmpty() && !isMountedCard(card)))
+    if (!current.valid || hasMove(profile) || !validFolder(folder) ||
+        (card.isEmpty() ? !folder.isEmpty() : !isMountedCard(card)))
         return false;
     Location target;
     target.card = !card.isEmpty();
+    target.folder = folder;
     target.id = QUuid::createUuid().toString().mid(1, 36);
     return writeObject(profile + moveFile, {{"from", encode(current)}, {"to", encode(target)}, {"mount", card}});
 }
@@ -345,7 +440,7 @@ bool clear(const QString &path)
            ::fsync(directory.fd) == 0 && stillAttached(path, directory.fd);
 }
 
-QString finishMove(const QString &profile, const QString &config)
+QString finishMove(const QString &profile, const QString &config, const MoveProgress &progress)
 {
     const QString marker = profile + moveFile;
     const auto request = readObject(marker);
@@ -359,20 +454,27 @@ QString finishMove(const QString &profile, const QString &config)
     const QString source = resolve(config, from);
     const bool resumingCleanup = sameLocation(current, to);
     if (!resumingCleanup) {
+        bool canceled = false;
+        const auto report = [&](qint64 copied, qint64 total){
+            canceled = canceled || (progress && !progress(copied, total));
+            return !canceled;
+        };
         const QString card = request.value("mount").toString();
-        const bool destinationReady = !to.card || (isMountedCard(card) && ensurePrivate(card + cardFolder));
-        const QString target = to.card ? card + cardFolder + "/" + to.id : internalPath(config, to);
+        const bool destinationReady = report(0, 0) && (!to.card || prepareCardFolder(card, to.folder));
+        const QString target = to.card ? folderPath(card, to.folder) + cardFolder + "/" + to.id : internalPath(config, to);
         const bool empty = !from.card && from.id.isEmpty() && !QFileInfo(source).exists() &&
                            !QFileInfo(source).isSymLink();
         CacheHandle parent(QFileInfo(target).absolutePath());
-        if (!destinationReady || source.isEmpty() || !ensurePrivate(target) ||
-            !copyCache(source, target, card, empty) || parent.fd < 0 || ::fsync(parent.fd) != 0 ||
+        if (!destinationReady || source.isEmpty() || !makeDirectoryAt(parent.fd, QFileInfo(target).fileName()) ||
+            !copyCache(source, target, card, empty, report) || ::fsync(parent.fd) != 0 || !report(0, -1) ||
             !writeObject(profile + selectionFile, encode(to))) {
             if (destinationReady && target != source && (!to.card || isMountedCard(card))) {
                 clear(target);
                 QDir().rmdir(target);
             }
             QFile::remove(marker);
+            if (canceled)
+                return QStringLiteral("Move canceled. Offline music stayed in its original folder.");
             return QStringLiteral("Move failed. Check that the storage is connected, writable and has enough space.");
         }
     }

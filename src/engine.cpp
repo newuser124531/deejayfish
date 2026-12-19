@@ -28,6 +28,7 @@
 #include <QStorageInfo>
 #include <QSet>
 #include <algorithm>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -97,12 +98,23 @@ Engine::Engine(QObject *parent):QObject(parent) {
         storageMoving_=true;
         setMessage("Moving offline music…");
         const auto profile=dir_, config=configDir_;
-        run([profile,config]{
-            return QVariantMap{{"message",OfflineStorage::finishMove(profile,config)}};
+        connect(&storageProgressTimer_,&QTimer::timeout,this,[this]{
+            const int progress=storageWorkerProgress_.load();
+            if(storageProgress_!=progress){storageProgress_=progress;emit offlineStorageProgressChanged();}
+        });
+        storageProgressTimer_.start(250);
+        run([this,profile,config]{
+            const auto progress=[this](qint64 copied,qint64 total){
+                storageWorkerProgress_=total<0?-2:total==0?-1:int(100.0*copied/total);
+                return !storageCancel_.load();
+            };
+            return QVariantMap{{"message",OfflineStorage::finishMove(profile,config,progress)}};
         },[this](const QVariantMap &result){
+            storageProgressTimer_.stop();
             storageMoving_=false;
             initialise();
-            if(configured_)setMessage(result.value("message").toString());
+            storageMoveResult_=result.value("message").toString();
+            if(configured_)setMessage(storageMoveResult_);
             emit offlineStorageChanged();
             emit accountChanged();
             emit settingsChanged();
@@ -134,6 +146,7 @@ void Engine::initialise(){
     wifiOnly_=settings.value("wifiOnly",false).toBool();autoUpdatePlaylists_=settings.value("autoUpdatePlaylists",false).toBool();
     const auto storage=OfflineStorage::selected(dir_);
     storageOnCard_=storage.card;
+    storageFolder_=storage.folder;
     cacheDirectory_=OfflineStorage::resolve(configDir_,storage);
     if(storage.valid&&!storage.card&&!privateDirectory(cacheDirectory_))cacheDirectory_.clear();
     cacheFd_=OfflineStorage::openCache(cacheDirectory_);
@@ -216,7 +229,7 @@ bool Engine::ensurePrivateStorage(){
     }
     return privateDirectory(configDir_);
 }
-Engine::~Engine(){bufferTimer_.stop();timer_.stop();playlistTimer_.stop();sleepTimer_.stop();downloadTimer_.stop();castTimer_.stop();changeTimer_.stop();SFCastAbort();SFInterruptDownload();browsePool_.waitForDone();playbackPool_.waitForDone();downloadPool_.waitForDone();SFEndDownload();castPool_.waitForDone();SFCastStop();artworkPool_.waitForDone();datePool_.waitForDone();stopRadio();if(ready())DZStop();if(cacheFd_>=0)::close(cacheFd_);}
+Engine::~Engine(){storageCancel_=true;bufferTimer_.stop();timer_.stop();playlistTimer_.stop();sleepTimer_.stop();downloadTimer_.stop();castTimer_.stop();changeTimer_.stop();SFCastAbort();SFInterruptDownload();browsePool_.waitForDone();playbackPool_.waitForDone();downloadPool_.waitForDone();SFEndDownload();castPool_.waitForDone();SFCastStop();artworkPool_.waitForDone();datePool_.waitForDone();stopRadio();if(ready())DZStop();if(cacheFd_>=0)::close(cacheFd_);}
 void Engine::loadLocal(){savedIdsDirty_=true;offline_=readList(dir_+"/offline.json");artists_=readList(dir_+"/artists.json");recent_=readList(dir_+"/recent.json");radios_=readList(dir_+"/radios.json");pinned_=readList(dir_+"/pinned.json");downloadExclusions_=readList(dir_+"/download-exclusions.json");}
 void Engine::unlockLocalData(){
     if(localDataUnlocked_)return;
@@ -913,12 +926,28 @@ void Engine::cancelDownloadItem(const QString &id){
     emit offlineChanged();if(!downloadInFlight_){if(pendingDownloads_.isEmpty())downloadNext();else updateDownloadNetwork();}
 }
 void Engine::setDownloadQuality(int v){downloadQuality_=qBound(-1,v,2);QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("downloadQuality",downloadQuality_);emit settingsChanged();}
+static QVariantMap readCacheIndex(const QString &path)
+{
+    const int fd = ::open(QFile::encodeName(path+"/index.json").constData(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+    if(fd<0)return {};
+    struct stat info;
+    QFile file;
+    const qint64 maxSize=32*1024*1024;
+    if(::fstat(fd,&info)!=0 || !S_ISREG(info.st_mode) || info.st_uid!=::getuid() || info.st_size>maxSize ||
+       !file.open(fd,QIODevice::ReadOnly,QFileDevice::AutoCloseHandle)){
+        ::close(fd);
+        return {};
+    }
+    const auto data=file.read(maxSize+1);
+    return data.size()>maxSize ? QVariantMap() : QJsonDocument::fromJson(data).object().toVariantMap();
+}
 QVariantMap Engine::cacheIndex()const{
-    if(!offlineStorageAvailable())return {};
-    QFile f(cachePath_+"/index.json");if(QFileInfo(f.fileName()).isSymLink()||!f.open(QIODevice::ReadOnly)||f.size()>32*1024*1024)return {};
-    return QJsonDocument::fromJson(f.readAll()).object().toVariantMap();
+    return offlineStorageAvailable()?readCacheIndex(cachePath_):QVariantMap();
 }
 QString Engine::cacheKey(const QVariantMap&idx,const QString&id,const QString&hint)const{
+    return cacheKey(idx,id,hint,cachePath_);
+}
+QString Engine::cacheKey(const QVariantMap&idx,const QString&id,const QString&hint,const QString&path){
     if(!validID(id))return {};
     const auto entries=idx.value("entries").toMap(), metas=idx.value("metas").toMap();
     QStringList keys{hint};
@@ -940,7 +969,7 @@ QString Engine::cacheKey(const QVariantMap&idx,const QString&id,const QString&hi
         if(parts.size()==3&&(!validID(parts[2])||parts[2]==id))continue;
         auto entry=it.value().toMap();QString name=entry.value("file").toString();
         if(name.isEmpty()||name=="."||name==".."||name.contains('/')||name.contains('\\'))continue;
-        QFileInfo f(cachePath_+"/"+name);auto size=entry.value("size").toLongLong();
+        QFileInfo f(path+"/"+name);auto size=entry.value("size").toLongLong();
         if(f.isFile()&&!f.isSymLink()&&size>0&&f.size()==size)return it.key();
     }return {};
 }
@@ -962,23 +991,42 @@ void Engine::refreshOffline(){
 }
 void Engine::clearOffline(){resetCacheOnNextLaunch();}
 bool Engine::offlineStorageAvailable()const{return OfflineStorage::stillAttached(cacheDirectory_,cacheFd_);}
-QVariantList Engine::offlineStorageChoices()const{
-    auto choices=OfflineStorage::choices();
-    for(auto &entry:choices){
-        auto choice=entry.toMap();
-        const auto path=choice.value("path").toString();
-        choice["selected"]=path.isEmpty()?!storageOnCard_:storageOnCard_&&cacheDirectory_.startsWith(path+"/");
-        entry=choice;
-    }
-    return choices;
+int Engine::requestOfflineStorageChoices(){
+    const int token=++token_;
+    const auto cache=cacheDirectory_,folder=storageFolder_;
+    const bool onCard=storageOnCard_;
+    run([cache,folder,onCard]{
+        auto choices=OfflineStorage::choices();
+        for(auto &entry:choices){
+            auto choice=entry.toMap();
+            const auto path=choice.value("path").toString();
+            const bool selected=path.isEmpty()?!onCard:onCard&&cache.startsWith(path+"/");
+            choice["selected"]=selected;
+            if(selected)choice["folder"]=folder;
+            entry=choice;
+        }
+        return QVariantMap{{"locations",choices}};
+    },[this,token](const QVariantMap &result){emit response(token,result);},false,&datePool_);
+    return token;
 }
-void Engine::moveOfflineStorage(const QString &card){
+int Engine::requestOfflineStorageFolders(const QString &card,const QString &folder){
+    const int token=++token_;
+    run([card,folder]{return OfflineStorage::folders(card,folder);},
+        [this,token](const QVariantMap &result){emit response(token,result);},false,&datePool_);
+    return token;
+}
+bool Engine::cancelOfflineStorageMove(){
+    if(!storageMoving_||storageWorkerProgress_.load()==-2)return false;
+    storageCancel_=true;
+    return true;
+}
+void Engine::moveOfflineStorage(const QString &card,const QString &folder){
     if(!configured_||!localDataUnlocked_||!profileIdle()||(status_!="Stopped"&&status_!="Error")){
         setMessage("Stop playback and pause active downloads before moving offline music");return;
     }
     if(!offlineStorageAvailable()){setMessage("Reconnect the current storage before moving offline music");return;}
-    if(card.isEmpty()?!storageOnCard_:storageOnCard_&&cacheDirectory_.startsWith(card+"/"))return;
-    if(!OfflineStorage::scheduleMove(dir_,card)){setMessage("Could not select offline music storage");return;}
+    if(card.isEmpty()?!storageOnCard_:storageOnCard_&&cacheDirectory_.startsWith(card+"/")&&folder==storageFolder_)return;
+    if(!OfflineStorage::scheduleMove(dir_,card,folder)){setMessage("Could not select offline music storage");return;}
     signingOut_=true; // suppress old workers until re-exec releases the cache
     cancelRecovery();if(ready())DZStop();
     restartApplication();
@@ -1297,14 +1345,36 @@ void Engine::checkSleep(){
     if(nowSeconds()>=sleepDeadline_&&!switching_){sleepDeadline_=0;sleepTimer_.stop();pause();setMessage("Sleep timer ended");}
     emit sleepChanged();
 }
-QString Engine::storageSummary()const{
-    if(!localDataUnlocked_)return QString();
-    if(!offlineStorageAvailable())return QStringLiteral("Offline storage unavailable");
-    const auto idx=cacheIndex();const auto entries=idx.value("entries").toMap();qlonglong retained=0,total=0;QSet<QString> keys;
-    for(const auto &x:offline_){auto t=x.toMap();auto k=cacheKey(idx,idOf(t),t.value("cacheKey").toString());if(!k.isEmpty())keys.insert(k);}
-    for(auto it=entries.cbegin();it!=entries.cend();++it){auto n=it.value().toMap().value("size").toLongLong();if(n>0){total+=n;if(keys.contains(it.key()))retained+=n;}}
-    auto gb=[](qlonglong n){return QString::number(double(n)/(1024.0*1024*1024),'f',2)+" GiB";};
-    return QString("Downloads %1 · Other cached audio %2 · Free space %3").arg(gb(retained),gb(qMax<qlonglong>(0,total-retained)),gb(qMax<qlonglong>(0,QStorageInfo(cacheDirectory_).bytesAvailable())));
+int Engine::requestOfflineStorageUsage(){
+    const int token=++token_;
+    const auto cache=cacheDirectory_,path=cachePath_;
+    const int fd=cacheFd_;
+    const auto tracks=localDataUnlocked_?offline_:QVariantList();
+    run([cache,path,fd,tracks]{
+        if(!OfflineStorage::stillAttached(cache,fd))return err("Offline storage unavailable");
+        const auto index=readCacheIndex(path),entries=index.value("entries").toMap();
+        QVariantMap sizes;
+        QSet<QString> keys;
+        qlonglong retained=0;
+        double total=0;
+        for(const auto &item:tracks){
+            const auto track=item.toMap();
+            const auto id=idOf(track),key=cacheKey(index,id,track.value("cacheKey").toString(),path);
+            if(key.isEmpty())continue;
+            const auto bytes=entries.value(key).toMap().value("size").toLongLong();
+            sizes[id]=bytes;
+            if(!keys.contains(key)){keys.insert(key);retained+=bytes;}
+        }
+        for(const auto &entry:entries)
+            total+=qMax<qlonglong>(0,entry.toMap().value("size").toLongLong());
+        const auto gib=[](double bytes){return QString::number(bytes/(1024.0*1024*1024),'f',2)+" GiB";};
+        const auto summary=QString("Downloads %1 · Other cached audio %2 · Free space %3")
+            .arg(gib(retained),gib(qMax(0.0,total-retained)),gib(qMax<qlonglong>(0,QStorageInfo(cache).bytesAvailable())));
+        return QVariantMap{{"summary",summary},{"sizes",sizes}};
+    },[this,token](const QVariantMap &result){
+        emit response(token,localDataUnlocked_?result:QVariantMap());
+    },false,&datePool_);
+    return token;
 }
 bool Engine::isPinned(const QString &kind,const QString &id)const{if(!localDataUnlocked_)return false;for(const auto &v:pinned_){auto t=v.toMap();if(t.value("kind").toString()==kind&&idOf(t)==id)return true;}return false;}
 void Engine::togglePin(const QString &kind,const QVariantMap &item){
@@ -1417,14 +1487,6 @@ void Engine::syncPendingChanges(){
     }else setMessage("Queued change needs review: server outcome is uncertain");emit pendingChangesChanged();});
 }
 void Engine::discardPendingChange(int i){if(!localDataUnlocked_||syncingChanges_||i<0||i>=pendingChanges_.size())return;auto next=pendingChanges_;next.removeAt(i);if(!writeList(dir_+"/pending-changes.json",next))return;pendingChanges_=next;++libraryRevision_;emit libraryStateChanged();emit pendingChangesChanged();}
-
-QString Engine::collectionStorage(const QVariantList &ids)const{
-    if(!localDataUnlocked_)return QString();
-    const auto idx=cacheIndex();auto entries=idx.value("entries").toMap();QSet<QString> wanted,keys;for(const auto &v:ids)if(validID(v.toString()))wanted.insert(v.toString());
-    qlonglong bytes=0;for(const auto &v:offline_){auto t=v.toMap();if(!wanted.contains(idOf(t)))continue;auto k=cacheKey(idx,idOf(t),t.value("cacheKey").toString());if(!k.isEmpty()&&!keys.contains(k)){keys.insert(k);bytes+=qMax<qlonglong>(0,entries.value(k).toMap().value("size").toLongLong());}}
-    return QString::number(double(bytes)/(1024.0*1024),'f',1)+" MiB";
-}
-
 
 bool Engine::bufferNetworkAllowed() const {
     return networkAvailable()&&(!bufferWifiOnly_||castNetworkAllowed());
