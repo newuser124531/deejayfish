@@ -1,8 +1,8 @@
-<p align="center"><img src="icons/172x172/harbour-deejayfish.png" width="112" alt="DeejayFish icon"></p>
+<p align="center"><img src="icons/172x172/harbour-deejayfish.png" width="112" alt="DeejayFish for Deezer icon"></p>
 
-# DeejayFish
+# DeejayFish for Deezer
 
-DeejayFish is an unofficial, native Sailfish OS replacement for the Deezer Android app, intended for the same everyday listening. **It requires a valid paid Deezer subscription. Songs cannot be exported through the application.** Downloads are encrypted and play inside DeejayFish.
+DeejayFish for Deezer is an unofficial native Deezer client for Sailfish OS. **It requires a valid paid Deezer subscription. Songs cannot be exported through the application.** Downloads are encrypted and play inside DeejayFish.
 
 ## Listen on Sailfish OS
 

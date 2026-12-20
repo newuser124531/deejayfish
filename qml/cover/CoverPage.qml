@@ -8,7 +8,15 @@ CoverBackground {
         anchors.top: parent.top; anchors.topMargin: Theme.paddingMedium; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width-2*Theme.paddingMedium; spacing: Theme.paddingSmall
         Artwork { visible: !!engine.current.id; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width*0.65,parent.parent.height*0.33); height: width; artworkUrl: engine.current.artworkUrl || "" }
         Image { visible: !engine.current.id; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width*0.65,parent.parent.height*0.33); height: width; source: Qt.resolvedUrl("../assets/deejayfish.png"); fillMode: Image.PreserveAspectFit }
-        Label { width: parent.width; text: engine.current.name || "DeejayFish"; truncationMode: TruncationMode.Fade; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Theme.fontSizeSmall }
+        Label {
+            width: parent.width
+            text: engine.current.name || appDisplayName
+            wrapMode: engine.current.name ? Text.NoWrap : Text.WordWrap
+            maximumLineCount: engine.current.name ? 1 : 2
+            truncationMode: TruncationMode.Fade
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: Theme.fontSizeSmall
+        }
         Label { width: parent.width; text: engine.current.artistLine || I18n.t(engine.uiLanguage,engine.offlineMode?"Offline":"Music"); truncationMode: TruncationMode.Fade; font.pixelSize: Theme.fontSizeExtraSmall; color: Theme.secondaryColor; horizontalAlignment: Text.AlignHCenter }
         Item { width: parent.width; height: Theme.paddingSmall; visible: !!engine.current.id
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 2; color: Theme.secondaryColor; opacity: 0.35 }

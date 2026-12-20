@@ -20,7 +20,7 @@ types='x-scheme-handler/deezer x-url-handler/deezer.com x-url-handler/www.deezer
 user_apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 case "$user_apps" in /*) ;; *) fail 'The user application directory is not absolute.';; esac
 if [ "$remove" = no ]; then
-    grep -Fxq 'Name=DeejayFish' "$installed" || fail 'Install DeejayFish first.'
+    grep -Fxq 'Exec=/usr/bin/harbour-deejayfish %U' "$installed" || fail 'Install DeejayFish first.'
     mkdir -p "$user_apps"
 elif [ ! -d "$user_apps" ]; then
     exit 0

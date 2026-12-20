@@ -21,8 +21,8 @@ static int runApplication(int argc, char *argv[], bool &restart)
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     app->setOrganizationName(QStringLiteral("org.opendeezer.sailfish"));
     app->setApplicationName(QStringLiteral("OpenDeezer"));
-    app->setApplicationVersion(QStringLiteral("1.1.16"));
-    app->setApplicationDisplayName(QStringLiteral("DeejayFish"));
+    app->setApplicationVersion(QStringLiteral("1.1.17"));
+    app->setApplicationDisplayName(QStringLiteral("DeejayFish for Deezer"));
     qmlRegisterType<Player>("OpenDeezer.Diagnostics", 1, 0, "DiagnosticPlayer");
 
     LinkBridge links;
@@ -74,6 +74,8 @@ static int runApplication(int argc, char *argv[], bool &restart)
     engine.setMprisAvailable(mediaRegistered);
     view->rootContext()->setContextProperty(QStringLiteral("engine"), &engine);
     view->rootContext()->setContextProperty(QStringLiteral("linkBridge"), &links);
+    view->rootContext()->setContextProperty(QStringLiteral("appDisplayName"), app->applicationDisplayName());
+    view->rootContext()->setContextProperty(QStringLiteral("appVersion"), app->applicationVersion());
     QObject::connect(&links, &LinkBridge::received, view.data(), [&view, raiseWindow] {
         if (view->rootObject())
             raiseWindow();

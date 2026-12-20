@@ -19,7 +19,7 @@ import zipfile
 from select_rpm import select_rpm
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDER = 'deejayfish-1.1.16'
+FOLDER = 'deejayfish-1.1.17'
 IMAGE = 'sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008'
 PROVENANCE = ('go-modules.json', 'go.mod', 'go.sum', 'go-version.txt',
               'builder-packages.tsv', 'security-scan-status.txt',
@@ -100,7 +100,7 @@ def make_bom(modules, go_version):
         components.append(component)
     components.append({'type': 'library', 'name': 'Go standard library', 'version': go_version})
     return {'bomFormat': 'CycloneDX', 'specVersion': '1.5', 'version': 1,
-            'metadata': {'component': {'type': 'application', 'name': 'DeejayFish', 'version': '1.1.16'},
+            'metadata': {'component': {'type': 'application', 'name': 'DeejayFish for Deezer', 'version': '1.1.17'},
                          'properties': [{'name': 'deejayfish:scope', 'value': 'Resolved Go module inventory; native SDK packages are recorded separately; not a complete native SBOM.'}]},
             'components': components}
 
@@ -128,7 +128,7 @@ def curate(archive, destination):
     upgrades = rpm.with_name('.verified-upgrades-sha256')
     upgrade_receipt = f'{rpm_digest}  {rpm.name}\n'
     if upgrades.is_symlink() or not upgrades.is_file() or upgrades.read_text() != upgrade_receipt:
-        raise ValueError('Run both SDK upgrade checks against this exact RPM before curation')
+        raise ValueError('Run all SDK upgrade checks against this exact RPM before curation')
     subprocess.run(['sh', str(ROOT / 'tools/inspect-rpm.sh'), str(rpm)],
                    env=dict(os.environ, OD_SECURITY_SCAN='1'), check=True)
     prefix = 'usr/share/harbour-deejayfish/'

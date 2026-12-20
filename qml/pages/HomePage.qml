@@ -181,7 +181,7 @@ DeejayPage {
             PageHeader {
                 title: I18n.t(engine.uiLanguage,"Music")
                 // Reuse the subtitle rather than reserving a second full row.
-                description: engine.connected ? (String(engine.account.name || "Account").replace(/[<>&]/g, "") + " · Profiles  ›") : (engine.linkedProfile ? "Linked profile · Profiles  ›" : "DeejayFish")
+                description: engine.connected ? (String(engine.account.name || "Account").replace(/[<>&]/g, "") + " · Profiles  ›") : (engine.linkedProfile ? "Linked profile · Profiles  ›" : appDisplayName)
                 MouseArea {
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
                     height: Math.min(parent.height, Theme.itemSizeSmall)

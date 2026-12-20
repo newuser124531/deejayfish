@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=DeejayFish
+Name=DeejayFish for Deezer
 Icon=harbour-deejayfish
 Exec=/usr/bin/harbour-deejayfish %U
 X-DBusActivatable=true

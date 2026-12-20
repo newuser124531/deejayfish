@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.17
+
+- Rename the app to DeejayFish for Deezer and update the launcher and cover icon.
+- Keep the existing package ID and storage paths so users can upgrade in place.
+
 ## 1.1.16
 
 - Add a per-profile choice of phone storage or a mounted ext4 microSD card for the encrypted audio cache.

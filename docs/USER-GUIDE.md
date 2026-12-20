@@ -1,6 +1,6 @@
-# DeejayFish user guide
+# DeejayFish for Deezer user guide
 
-DeejayFish is a native replacement for the Deezer Android app on Sailfish OS. Sign in with a valid paid Deezer subscription to listen. Songs saved for offline playback remain in the encrypted app cache and cannot be exported.
+DeejayFish for Deezer is an unofficial native Deezer client for Sailfish OS. Sign in with a valid paid Deezer subscription to listen. Songs saved for offline playback remain in the encrypted app cache and cannot be exported.
 
 [Installation](INSTALLATION.md) · [Screenshot gallery](SCREENSHOTS.md)
 
@@ -36,7 +36,7 @@ With playback stopped and downloads paused, open **Settings → Downloads → Ma
 
 ## Open a Deezer link
 
-In Sailfish’s **Open link** chooser, select **DeejayFish**. The app opens the linked song, album, artist, playlist or supported podcast. A song opens on its own page. Tap **Play** to listen. If sign-in is needed, the app keeps the link and opens it after restoring the session.
+In Sailfish’s **Open link** chooser, select **DeejayFish for Deezer**. The app opens the linked song, album, artist, playlist or supported podcast. A song opens on its own page. Tap **Play** to listen. If sign-in is needed, the app keeps the link and opens it after restoring the session.
 
 Supported Deezer short links resolve automatically. If a link cannot be resolved, select **Retry** or **Open in browser**. To open a link from the clipboard, use **Settings → Link handling → Open copied link**. Some apps open links in their own browser and skip the Sailfish chooser.
 

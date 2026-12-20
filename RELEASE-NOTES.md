@@ -1,7 +1,7 @@
-# DeejayFish 1.1.16
+# DeejayFish for Deezer 1.1.17
 
-Choose phone storage or a mounted ext4 microSD card in **Settings → Downloads → Manage storage**. On the card, choose an existing folder or enter a new folder name. DeejayFish shows progress while it copies and verifies your existing encrypted audio. The choice applies to the current profile.
+DeejayFish for Deezer is the new name of the unofficial Sailfish OS client for Deezer. This release adds the new launcher and cover icon with the purple D.
 
-Sailfish asks for permission to access removable media. Account credentials, settings and library records stay on the phone. If the card is removed, reconnect it through **Manage storage** to use the saved music again.
+Close the app before upgrading through Harpoon. The RPM uses the existing `harbour-deejayfish` package ID and the same storage paths for your account, settings and saved music, including the selected microSD folder.
 
-[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.16/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.16/tests/DEVICE-TESTS.md)
+[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.17/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.17/tests/DEVICE-TESTS.md)

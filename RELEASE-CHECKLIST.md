@@ -1,9 +1,9 @@
-# Release acceptance — 1.1.16
+# Release acceptance — 1.1.17
 
 - [ ] Exact source archive and checksums verified.
 - [ ] Host regression suite passed; record skips and limitations.
 - [ ] ARM64 build, module verification, `go vet`, vulnerability scan and RPM inspection succeeded; no phone-side Python dependency.
-- [ ] Disposable SDK transactions upgrade the published 1.1.15 and 1.1.11 RPM headers with the new package. Only 1.1.11 queues the migration job.
+- [ ] Disposable SDK transactions upgrade the published 1.1.16, 1.1.15 and 1.1.11 RPM headers with the new package. Only 1.1.11 queues the migration job.
 - [ ] Move existing downloads to ext4 microSD and back. Check an interrupted move, card removal and reconnect, and isolation between profiles.
 - [ ] On Jolla, check pause and resume after idle and after Bluetooth output changes.
 - [ ] Installation or update preserves profile libraries, preferences and saved music.
@@ -11,7 +11,7 @@
 - [ ] Light/dark ambience, plain background, compact/comfortable spacing, small/large text, keyboard and album layouts checked on phone.
 - [ ] Open all saved collections from Home; check initial scroll position, cached and cold load, filtering and return position.
 - [ ] Verify all three saved shelves, consistent track typography, shelf spacing, album numbers, podcast icons, language ordering and expanded catalogue, privacy history controls and canonical links.
-- [ ] Test a single DeejayFish chooser entry on a fresh install with Android Deezer present. Open direct and short links from cold start and while the app is running. Verify browser defaults, ordinary sites and TubeFish separately.
+- [ ] Test a single DeejayFish for Deezer chooser entry on a fresh install with Android Deezer present. Open direct and short links from cold start and while the app is running. Verify browser defaults, ordinary sites and TubeFish separately.
 - [ ] Privacy and local data icon, confirmation, profile-specific history clearing and unaffected saved music verified.
 - [ ] Compare idle and active-browsing device metrics; record measured latency rather than assuming improvement.
 - [ ] Screenshot gallery checked for current interface labels, accurate captions and account redactions.
