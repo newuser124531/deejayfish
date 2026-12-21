@@ -595,7 +595,7 @@ void Engine::playList(const QVariantList &tracks,int i,bool flow){
     if(!connected_||!premium()){setMessage("Sign in with an eligible paid Deezer account first");return;}
     if(switching_||i<0||i>=tracks.size()||tracks.size()>10000)return;
     for(auto &t:tracks)if(idOf(t.toMap()).isEmpty()){setMessage("Invalid track metadata");return;}
-    offlineMode_=false;shuffle_=false;DZSetShuffle(0);emit settingsChanged();DZSetQuality(quality_);DZSetGapless(gapless_?1:0);emit accountChanged();queue_=tracks;flow_=flow;episode_=false;index_=i;preloadIndex_=-1;emit queueChanged();startAt(i);
+    offlineMode_=false;shuffle_=false;DZSetShuffle(0);emit settingsChanged();DZSetQuality(quality_);DZSetGapless(gapless_?1:0);emit accountChanged();queue_=tracks;flow_=flow;episode_=false;index_=i;emit queueChanged();startAt(i);
 }
 void Engine::playOffline(const QVariantList &tracks,int i){
     if(casting()){setMessage("Disconnect Cast before changing the local queue");return;}
@@ -617,7 +617,7 @@ void Engine::startAt(int i, qlonglong resumeMs, bool automatic){
     const QString key=offlineMode_?cacheKey(cacheIndex(),idOf(track),track.value("cacheKey").toString()):QString();
     if(offlineMode_&&key.isEmpty()){setMessage("Track no longer retained in the cache");return;}
     if(radioActive_)stopRadio();
-    switching_=true;preloadIndex_=-1;
+    switching_=true;
     run([list,track,i,episode,localOnly,key]{
         QByteArray empty("[]");DZQueueSet(empty.data());
         QByteArray id=idBytes(track);qlonglong ms=track.value("durationMs").toLongLong();
@@ -630,7 +630,7 @@ void Engine::startAt(int i, qlonglong resumeMs, bool automatic){
         // Do not restart an unrelated still-playing track or retry entitlement errors indefinitely.
         if(!offlineMode_&&!episode_&&(DZState()==0||DZState()==4)&&(!networkAvailable()||automatic||(lastNetworkLoss_>0&&nowSeconds()-lastNetworkLoss_<=120)))scheduleRecovery(i,resumeMs);
         return;}index_=i;current_=track;lastFinished_=DZFinishedCount();
-        recoveryRow_=-1;recoveryTrack_.clear();pendingSeek_=resumeMs;pendingSeekId_=idOf(track);emit currentChanged();emit queueChanged();emit playbackChanged();poll();preloadNext();},true,&playbackPool_);
+        recoveryRow_=-1;recoveryTrack_.clear();pendingSeek_=resumeMs;pendingSeekId_=idOf(track);emit currentChanged();emit queueChanged();emit playbackChanged();poll();},true,&playbackPool_);
 }
 void Engine::playEpisode(const QVariantMap &episode) {
     if(linkedProfile()){setMessage("Podcast playback is not yet supported for linked profiles");return;}
@@ -640,13 +640,11 @@ void Engine::playEpisode(const QVariantMap &episode) {
     offlineMode_=false;emit accountChanged();auto item=episode;item["isEpisode"]=true;queue_=QVariantList{item};index_=0;episode_=true;flow_=false;emit queueChanged();startAt(0);
 }
 void Engine::preloadNext() {
-    if(profileSelecting_||signingOut_)return;
-    if(casting()||!ready()||!connected_||offlineMode_||radioActive_||switching_||episode_||!gapless_||shuffle_||repeat_==2||index_<0||status_!="Playing")return;
-    int i=index_+1;if(i>=queue_.size()){if(repeat_!=1)return;i=0;}
-    if(i==preloadIndex_||i==index_)return;
-    preloadIndex_=i;auto t=queue_[i].toMap();
-    if(offlineMode_&&cacheKey(cacheIndex(),idOf(t),t.value("cacheKey").toString()).isEmpty())return;
-    run([t]{auto id=idBytes(t);auto ms=t.value("durationMs").toLongLong();DZPreload(id.data(),ms);return QVariantMap{};},[](const QVariantMap&){},false,&playbackPool_);
+    if (profileSelecting_ || signingOut_ || !connected_ || !premium() ||
+        offlineMode_ || episode_ || index_ < 0 || status_ != "Playing")
+        return;
+    if (gapless_ || (bufferMode_ && bufferNetworkAllowed()))
+        SFPrepareNext();
 }
 void Engine::poll() {
     if(signingOut_||casting())return;
@@ -663,7 +661,7 @@ void Engine::poll() {
     position_=DZPositionMS();duration_=DZDurationMS();format_=take(DZFormat());preview_=DZIsPreview()!=0;volume_=DZVolume();
     bool indexChanged=false;
     int i=DZQueueIndex();auto now=json(DZNowPlayingJSON());
-    if(connected_&&!offlineMode_&&!switching_&&!episode_&&i>=0&&i<queue_.size()&&i!=index_){index_=i;current_=queue_[i].toMap();preloadIndex_=-1;indexChanged=true;}
+    if(connected_&&!offlineMode_&&!switching_&&!episode_&&i>=0&&i<queue_.size()&&i!=index_){index_=i;current_=queue_[i].toMap();indexChanged=true;}
     if(connected_&&!offlineMode_&&!switching_&&!episode_&&!idOf(now).isEmpty()){
         if(idOf(now)!=idOf(current_))current_=now;
         else for(auto it=now.begin();it!=now.end();++it)if(it.value().isValid()&&!it.value().toString().isEmpty())current_.insert(it.key(),it.value());
@@ -677,7 +675,7 @@ void Engine::poll() {
     if(indexChanged)emit queueChanged();
     if(previousPosition!=position_)emit positionChanged();
     if(previousStatus!=status_ || previousFormat!=format_ || previousDuration!=duration_ || previousVolume!=volume_ || previousPreview!=preview_)emit playbackChanged();
-    if(!switching_)preloadNext();
+    preloadNext();
     int f=DZFinishedCount();if(f!=lastFinished_){lastFinished_=f;if(!switching_&&status_=="Stopped")finishPlayback();}
 }
 void Engine::finishPlayback() {
@@ -689,7 +687,7 @@ void Engine::finishPlayback() {
 void Engine::togglePause(){cancelRecovery();interruptBuffer();if(casting()){if(status_=="Playing")pause();else resume();return;}if(radioActive_){if(status_=="Playing"||status_=="Buffering")pause();else resume();return;}if(ready()&&!switching_){if(status_=="Stopped"||status_=="Error")resume();else DZTogglePause();}}
 void Engine::pause(){cancelRecovery();interruptBuffer();if(casting()){castCommand("PAUSE");return;}if(radioActive_){if(radioPlayer_)radioPlayer_->pause();return;}if(ready()&&!switching_)DZPause();}
 void Engine::resume(){cancelRecovery();if(casting()){castCommand("PLAY");return;}if(!ready()||switching_)return;if(radioActive_){if(radioPlayer_)radioPlayer_->play();return;}if((status_=="Stopped"||status_=="Error")&&index_>=0)startAt(index_);else DZResume();}
-void Engine::stop(){cancelRecovery();interruptBuffer();if(casting()){stopCast();return;}if(radioActive_){if(radioPlayer_)radioPlayer_->stop();pollRadio();return;}if(ready()&&!switching_){flow_=false;DZStop();lastFinished_=DZFinishedCount();preloadIndex_=-1;poll();}}
+void Engine::stop(){cancelRecovery();interruptBuffer();if(casting()){stopCast();return;}if(radioActive_){if(radioPlayer_)radioPlayer_->stop();pollRadio();return;}if(ready()&&!switching_){flow_=false;DZStop();lastFinished_=DZFinishedCount();poll();}}
 void Engine::seek(double ms){cancelRecovery();if(casting()){castCommand("SEEK",qBound(0.0,ms,duration_)/1000.0);return;}if(ready()&&!switching_&&duration_>0){auto v=qBound(0.0,ms,duration_);DZSeek(qlonglong(v));emit seeked(qlonglong(v*1000));}}
 void Engine::next(){cancelRecovery();if(casting()){castAdvance(false);return;}if(!ready()||switching_||radioActive_)return;if(shuffle_&&queue_.size()>1){int n=qrand()%(queue_.size()-1);if(n>=index_)++n;startAt(n);return;}if(index_+1<queue_.size())startAt(index_+1);else if(repeat_==1&&!queue_.isEmpty())startAt(0);else finishPlayback();}
 bool Engine::canSkipNext() const {
@@ -701,11 +699,11 @@ bool Engine::canSkipPrevious() const {
 }
 void Engine::previous(){cancelRecovery();if(casting()){if(position_>3000||index_==0)seek(0);else if(index_>0)castPlayIndex(index_-1);return;}if(!ready()||switching_||radioActive_)return;if(position_>3000||index_==0)seek(0);else if(index_>0)startAt(index_-1);}
 void Engine::setVolume(double v){if(casting()){if(!castDLNA_)castCommand("VOLUME",qBound(0.0,v,1.0));return;}if(radioActive_){if(radioPlayer_)radioPlayer_->setVolume(qRound(qBound(0.0,v,1.0)*100));return;}if(ready()&&!switching_)DZSetVolume(qBound(0.0,v,1.0));}
-void Engine::setQuality(int v){if(!configured_||switching_||busy())return;interruptBuffer();bufferedKeys_.clear();bufferRetryAfter_.clear();quality_=qBound(0,v,2);if(ready())DZSetQuality(quality_);QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("quality",quality_);emit settingsChanged();}
-void Engine::setGapless(bool v){if(casting())return;if(!configured_||switching_)return;gapless_=v;if(ready())DZSetGapless(connected_&&!offlineMode_&&v?1:0);preloadIndex_=-1;QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("gapless",v);emit settingsChanged();}
+void Engine::setQuality(int v){if(!configured_||switching_||busy())return;interruptBuffer();bufferedKeys_.clear();bufferRetryAfter_.clear();quality_=qBound(0,v,2);if(ready()){DZSetQuality(quality_);DZClearPreload();}QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("quality",quality_);emit settingsChanged();}
+void Engine::setGapless(bool v){if(casting())return;if(!configured_||switching_)return;gapless_=v;if(ready())DZSetGapless(connected_&&!offlineMode_&&v?1:0);QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("gapless",v);emit settingsChanged();}
 void Engine::setCacheMB(int mb){if(!configured_)return;cacheMB_=qBound(256,mb,32768);QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("cacheMB",cacheMB_);setMessage("Cache size will take effect after restarting");emit settingsChanged();}
-void Engine::setShuffle(bool v){cancelRecovery();interruptBuffer();if(casting())return;if(radioActive_)return;if(offlineMode_){setMessage("Shuffle unavailable in offline mode in this build");return;}if(!ready()||switching_)return;shuffle_=v;DZSetShuffle(v?1:0);preloadIndex_=-1;emit settingsChanged();}
-void Engine::setRepeat(int v){cancelRecovery();interruptBuffer();if(casting())return;if(!ready()||switching_||radioActive_)return;repeat_=qBound(0,v,2);DZSetRepeat(repeat_);preloadIndex_=-1;emit settingsChanged();}
+void Engine::setShuffle(bool v){cancelRecovery();interruptBuffer();if(casting())return;if(radioActive_)return;if(offlineMode_){setMessage("Shuffle unavailable in offline mode in this build");return;}if(!ready()||switching_)return;shuffle_=v;DZSetShuffle(v?1:0);emit settingsChanged();}
+void Engine::setRepeat(int v){cancelRecovery();interruptBuffer();if(casting())return;if(!ready()||switching_||radioActive_)return;repeat_=qBound(0,v,2);DZSetRepeat(repeat_);emit settingsChanged();}
 void Engine::like(const QString &id,bool on){setFavorite("track",id,on);}
 void Engine::favoriteArtist(const QVariantMap &artist,bool on){if(!configured_||!localDataUnlocked_)return;auto id=idOf(artist);if(id.isEmpty())return;for(int i=artists_.size()-1;i>=0;--i)if(idOf(artists_[i].toMap())==id)artists_.removeAt(i);if(on)artists_.append(artist);storeLocal();emit artistsChanged();}
 void Engine::editPlaylist(const QString &action,const QString &playlist,const QString &arg){
@@ -1165,7 +1163,7 @@ void Engine::enqueue(const QVariantList &tracks,bool playNext,bool offline){
         if(DZQueueIndex()!=playingIndex)return err("Track changed while editing queue; try again");
         auto q=QJsonDocument::fromVariant(updated).toJson(QJsonDocument::Compact);
         if(!DZQueueSet(q.data()))return err("Could not update queue");DZQueueSetIndex(playingIndex);return QVariantMap{{"ok",true}};
-    },[this,updated,playNext](const QVariantMap&r){switching_=false;if(r.contains("error")){setMessage(r.value("error").toString());poll();return;}queue_=updated;preloadIndex_=-1;emit queueChanged();poll();preloadNext();setMessage(playNext?"Added to play next":"Added to queue");},true,&playbackPool_);
+    },[this,updated,playNext](const QVariantMap&r){switching_=false;if(r.contains("error")){setMessage(r.value("error").toString());poll();return;}queue_=updated;emit queueChanged();poll();setMessage(playNext?"Added to play next":"Added to queue");},true,&playbackPool_);
 }
 // Queue edits are local to this playback session, not library/playlist mutations.
 // Keep the active occurrence (including duplicate tracks) and its playback position.
@@ -1186,7 +1184,7 @@ void Engine::applyQueueEdit(const QVariantList &updated,int newIndex,bool stopFl
     const QString confirmation=notice.isEmpty()?(stopFlow?QStringLiteral("Queue cleared; current track retained"):QStringLiteral("Removed from queue")):notice;
     cancelRecovery();interruptBuffer();
     if(newIndex<0||newIndex>=updated.size()||index_<0||index_>=queue_.size()||updated[newIndex]!=queue_[index_])return;
-    if(offlineMode_){queue_=updated;index_=newIndex;if(stopFlow)flow_=false;preloadIndex_=-1;emit queueChanged();setMessage(confirmation);return;}
+    if(offlineMode_){queue_=updated;index_=newIndex;if(stopFlow)flow_=false;emit queueChanged();setMessage(confirmation);return;}
     if(!connected_||status_=="Buffering"||status_=="Error"){setMessage("Wait for playback to be ready before editing the queue");return;}
     const int oldIndex=index_;const auto playingID=idOf(current_);const bool restoreGapless=gapless_;
     if(playingID.isEmpty()||playingID!=idOf(queue_[oldIndex].toMap())){setMessage("Track changed; retry queue edit");return;}
@@ -1202,9 +1200,9 @@ void Engine::applyQueueEdit(const QVariantList &updated,int newIndex,bool stopFl
         if(!DZQueueSet(q.data())){DZSetGapless(restoreGapless?1:0);return err("Could not update queue");}
         DZQueueSetIndex(newIndex);DZSetGapless(restoreGapless?1:0);return QVariantMap{{"ok",true}};
     },[this,updated,newIndex,stopFlow,confirmation](const QVariantMap&r){
-        switching_=false;preloadIndex_=-1;
+        switching_=false;
         if(r.contains("error")){setMessage(r.value("error").toString());poll();return;}
-        queue_=updated;index_=newIndex;if(stopFlow)flow_=false;emit queueChanged();poll();preloadNext();setMessage(confirmation);
+        queue_=updated;index_=newIndex;if(stopFlow)flow_=false;emit queueChanged();poll();setMessage(confirmation);
     },true,&playbackPool_);
 }
 void Engine::removeOffline(const QVariantList &tracks){
@@ -1248,7 +1246,7 @@ void Engine::playRadio(const QVariantMap &station){
         if(!url.isValid()||url.scheme()!="https"||url.host().isEmpty()||!url.userInfo().isEmpty()){setMessage("No secure stream available");return;}
         DZStop();DZClearPreload();QByteArray empty("[]");DZQueueSet(empty.data());lastFinished_=DZFinishedCount();
         stopRadio();if(!radioPlayer_)radioPlayer_.reset(new QMediaPlayer(this));
-        radioActive_=true;offlineMode_=false;episode_=false;flow_=false;shuffle_=false;repeat_=0;preloadIndex_=-1;
+        radioActive_=true;offlineMode_=false;episode_=false;flow_=false;shuffle_=false;repeat_=0;
         current_={{"id","radio:"+id},{"stationId",id},{"name",r.value("name")},{"artistLine",QString("Live radio")},{"artworkUrl",r.value("artworkUrl")},{"isLiveRadio",true}};
         queue_=QVariantList{current_};index_=0;position_=duration_=0;format_.clear();preview_=false;status_="Buffering";
         radioPlayer_->setVolume(qRound(volume_*100));radioPlayer_->setMedia(QMediaContent(url));radioPlayer_->play();
@@ -1411,7 +1409,7 @@ void Engine::startReceiver(const QString &address,const QString &fingerprint,boo
     if(!castEnabled_||casting()||castBusy_||!castNetworkAllowed()||!connected_||!premium()||episode_||radioActive_||preview_||switching_||!validID(idOf(current_))||!savedSession()){castStatus_="Select an eligible music track and connect to Deezer on trusted Wi-Fi first";emit castChanged();return;}
     auto pin=fingerprint.trimmed();pin.remove(':');if(!dlna&&!QRegularExpression("^[A-Fa-f0-9]{64}$").match(pin).hasMatch()){castStatus_="Enter the independently verified SHA-256 certificate fingerprint";emit castChanged();return;}
     if(!SFCastBegin())return;
-    const bool wasPlaying=status_=="Playing";DZPause();DZClearPreload();preloadIndex_=-1;castLocalIndex_=index_;castLocalTrack_=current_;castDLNA_=dlna;
+    const bool wasPlaying=status_=="Playing";DZPause();DZClearPreload();castLocalIndex_=index_;castLocalTrack_=current_;castDLNA_=dlna;
     const auto path=sessionPath(),uid=account_.value("userId").toString(),id=idOf(current_);const int q=quality_;const double seconds=position_/1000.0;
     castNetworkId_=network_.defaultConfiguration().identifier();castStarting_=true;castBusy_=true;castStopping_=false;castStatus_="Preparing this track for the receiver";status_="Buffering";castTimer_.start(2000);emit castChanged();emit playbackChanged();
     run([path,uid,id,address,pin,q,seconds,dlna]{QFile f(path);if(QFileInfo(path).isSymLink()||!f.open(QIODevice::ReadOnly)||f.size()<1||f.size()>4096){SFCastStop();return err("Saved session unavailable");}auto secret=f.read(4096),u=uid.toUtf8(),i=id.toUtf8(),a=address.trimmed().toUtf8(),p=pin.toUtf8();auto r=json(dlna?SFDLNAStart(secret.data(),u.data(),i.data(),a.data(),q,seconds):SFCastStart(secret.data(),u.data(),i.data(),a.data(),p.data(),q,seconds));secret.fill('\0');if(r.contains("error"))SFCastStop();return r;},[this,wasPlaying](const QVariantMap&r){castBusy_=false;castStarting_=false;if(castStopping_||!castNetworkAllowed()||network_.defaultConfiguration().identifier()!=castNetworkId_||r.contains("error")){SFCastAbort();castStatus_="Cast did not start or was interrupted";const bool resumeLocal=wasPlaying&&!castStopping_;casting_=true;stopCast();if(resumeLocal)setMessage("Cast failed; resume on your phone after disconnecting");return;}casting_=true;castStatus_=castDLNA_?"Playing on DLNA receiver":"Playing on Chromecast";castState(r);emit castChanged();},false,&castPool_);
@@ -1494,10 +1492,11 @@ bool Engine::bufferNetworkAllowed() const {
 void Engine::interruptBuffer(){if(bufferInFlight_)SFInterruptDownload();}
 void Engine::setBufferMode(int mode){
     if(!configured_||mode<0||mode>3)return;bufferMode_=mode;interruptBuffer();
+    if(!mode&&!gapless_&&ready())DZClearPreload();
     QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("bufferMode",mode);emit settingsChanged();
 }
 void Engine::setBufferWifiOnly(bool on){
-    if(!configured_)return;bufferWifiOnly_=on;if(!bufferNetworkAllowed())interruptBuffer();
+    if(!configured_)return;bufferWifiOnly_=on;if(!bufferNetworkAllowed()){interruptBuffer();if(!gapless_&&ready())DZClearPreload();}
     QSettings(dir_+"/settings.ini",QSettings::IniFormat).setValue("bufferWifiOnly",on);emit settingsChanged();
 }
 void Engine::updateBuffer(){

@@ -18,6 +18,9 @@ import (
 	"path/filepath"
 )
 
+//export SFPrepareNext
+func SFPrepareNext() { prepareQueuedSuccessor() }
+
 // Configured once before the player or its cache is created.
 var sfMediaPath *string
 

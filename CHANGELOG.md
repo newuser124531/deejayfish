@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.18
+
+- Prepare the actual next song before the current one finishes, including in Shuffle and Repeat. Keep separate boundary fades when Gapless is off and look-ahead is on.
+
 ## 1.1.17
 
 - Rename the app to DeejayFish for Deezer and update the launcher and cover icon.

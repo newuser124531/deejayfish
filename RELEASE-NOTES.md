@@ -1,7 +1,5 @@
-# DeejayFish for Deezer 1.1.17
+# DeejayFish for Deezer 1.1.18
 
-DeejayFish for Deezer is the new name of the unofficial Sailfish OS client for Deezer. This release adds the new launcher and cover icon with the purple D.
+DeejayFish now prepares the next song using the actual playback order, including Shuffle and Repeat. With Gapless off and look-ahead enabled, the outgoing and incoming tracks keep short fades without restarting playback at the boundary when the next song is ready.
 
-Close the app before upgrading through Harpoon. The RPM uses the existing `harbour-deejayfish` package ID and the same storage paths for your account, settings and saved music, including the selected microSD folder.
-
-[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.17/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.17/tests/DEVICE-TESTS.md)
+[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.18/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.18/tests/DEVICE-TESTS.md)

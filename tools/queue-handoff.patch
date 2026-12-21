@@ -1,0 +1,461 @@
+diff --git a/corelib/sailfish_transition_test.go b/corelib/sailfish_transition_test.go
+index 15e55a2..96a5b33 100644
+--- a/corelib/sailfish_transition_test.go
++++ b/corelib/sailfish_transition_test.go
+@@ -30,3 +30,49 @@ func TestSFLatePreloadDoesNotAdvanceToDifferentTrack(t *testing.T) {
+ 		t.Fatal("the cursor or metadata moved to a different track than the audio")
+ 	}
+ }
++
++func TestSFPreparedShuffleFollowsTheActualQueue(t *testing.T) {
++	resetEngineQueue()
++	t.Cleanup(resetEngineQueue)
++	t.Cleanup(func() { clearPreloadedTrack(); setCurrentTrack(deezer.Track{}) })
++	tracks := []deezer.Track{{ID: "1"}, {ID: "2"}, {ID: "3"}, {ID: "4"}}
++	engineQueueSet(tracks)
++	setCurrentTrack(tracks[0])
++	engineSetShuffle(true)
++	seen := map[string]bool{"1": true}
++	for range tracks[1:] {
++		next, ok := queuedSuccessor()
++		if !ok || seen[next.ID] {
++			t.Fatalf("invalid upcoming shuffle track: %q", next.ID)
++		}
++		seen[next.ID] = true
++		setPreloadedTrack(next)
++		if !engineSyncOnGaplessPromote() || currentTrack().ID != next.ID ||
++			tracks[engineQueueIndex()].ID != next.ID {
++			t.Fatal("playback and the shuffle cursor went to different tracks")
++		}
++	}
++	if _, ok := queuedSuccessor(); ok {
++		t.Fatal("preload would have continued after the end of the shuffled queue")
++	}
++	engineSetRepeat("all")
++	previous := currentTrack().ID
++	wrap, ok := queuedSuccessor()
++	if !ok || wrap.ID == previous {
++		t.Fatal("repeat-all did not prepare a different track for the new cycle")
++	}
++	setPreloadedTrack(wrap)
++	if !engineSyncOnGaplessPromote() || currentTrack().ID != wrap.ID {
++		t.Fatal("repeat-all reshuffled a second time during the handoff")
++	}
++	engineSetRepeat("one")
++	track, ok := queuedSuccessor()
++	if !ok || track.ID != currentTrack().ID {
++		t.Fatal("repeat-one did not select the current track")
++	}
++	index := engineQueueIndex()
++	setPreloadedTrack(track)
++	if !engineSyncOnGaplessPromote() || engineQueueIndex() != index {
++		t.Fatal("repeat-one advanced the cursor")
++	}
++}
+diff --git a/corelib/services.go b/corelib/services.go
+index 85b5b49..dbb4e30 100644
+--- a/corelib/services.go
++++ b/corelib/services.go
+@@ -81,9 +81,10 @@ var (
+ 	// whenever the player's preload is dropped (DZClearPreload, queue edits,
+ 	// repeat/shuffle toggles, and a fresh Play — audio.Player.Play discards any
+ 	// pending preload). Guarded by preloadMu.
+-	preloadMu      sync.Mutex
+-	preloadedTrack deezer.Track
+-	preloadEpoch   uint64 // invalidates a resolve that is still in flight
++	preloadMu        sync.Mutex
++	preloadedTrack   deezer.Track
++	preloadEpoch     uint64 // invalidates a resolve that is still in flight
++	preloadAttempted uint64 // current source already scheduled in this epoch
+ 
+ 	// engineQ is the engine-side playback queue. enginePlayPlaylist /
+ 	// enginePlayTrack load the full track list into it and play the current track;
+@@ -183,6 +184,7 @@ func clearPreloadedTrack() {
+ 	preloadMu.Lock()
+ 	defer preloadMu.Unlock()
+ 	preloadEpoch++
++	preloadAttempted = 0
+ 	preloadedTrack = deezer.Track{}
+ }
+ 
+@@ -195,6 +197,7 @@ func clearEnginePreload() {
+ 	preloadMu.Lock()
+ 	defer preloadMu.Unlock()
+ 	preloadEpoch++
++	preloadAttempted = 0
+ 	preloadedTrack = deezer.Track{}
+ 	if p != nil {
+ 		p.ClearPreload()
+@@ -231,6 +234,56 @@ func resolveEnginePreload(p *audio.Player, id string, durationMS int64, resolve
+ 	}
+ }
+ 
++// queuedSuccessor is available only when this queue owns the playing song.
++func queuedSuccessor() (deezer.Track, bool) {
++	queueMu.Lock()
++	defer queueMu.Unlock()
++	current, ok := engineQ.Current()
++	if !ok || current.ID == "" || current.ID != currentTrack().ID {
++		return deezer.Track{}, false
++	}
++	return engineQ.PeekAuto()
++}
++
++// prepareQueuedSuccessor starts one decode per playing source and queue
++// selection. The network resolve runs on a worker; no playback callback waits
++// on it. Queue/setting changes invalidate both the result and any armed audio.
++func prepareQueuedSuccessor() {
++	p, c := curPlayer(), curClient()
++	if p == nil || c == nil || p.State() != audio.Playing {
++		return
++	}
++	target := p.PreloadTarget()
++	preloadMu.Lock()
++	if target == 0 || target == preloadAttempted {
++		preloadMu.Unlock()
++		return
++	}
++	next, ok := queuedSuccessor()
++	if !ok {
++		preloadMu.Unlock()
++		return
++	}
++	preloadAttempted = target
++	epoch, seq := preloadEpoch, playSeq.Load()
++	preloadMu.Unlock()
++	go func() {
++		plan, err := preparePlan(c, next.ID)
++		if err != nil {
++			return // the normal finish path can retry or skip an unavailable track
++		}
++		preloadMu.Lock()
++		defer preloadMu.Unlock()
++		if epoch != preloadEpoch || playSuperseded(seq) {
++			return
++		}
++		candidate, stillQueued := queuedSuccessor()
++		if stillQueued && candidate.ID == next.ID && p.PrepareNext(plan, next.DurationMS, target) {
++			preloadedTrack = next
++		}
++	}()
++}
++
+ func enginePreloadMatchesQueue(id string) bool {
+ 	queueMu.Lock()
+ 	defer queueMu.Unlock()
+@@ -1160,9 +1213,9 @@ func engineSyncOnGaplessPromote() bool {
+ 	}
+ 	queueMu.Lock()
+ 	cur, ok := engineQ.Current()
+-	next, hasNext := engineQ.PeekNext()
++	next, hasNext := engineQ.PeekAuto()
+ 	owned := ok && cur.ID != "" && cur.ID == currentTrack().ID && hasNext &&
+-		next.ID == promoted.ID && engineQ.AdvanceLinear()
++		next.ID == promoted.ID && engineQ.AdvanceAuto()
+ 	queueMu.Unlock()
+ 	if !owned {
+ 		// Unsynchronised clients own their queue. Report the audio source so
+diff --git a/internal/audio/player.go b/internal/audio/player.go
+index 95c41fe..7c753a5 100644
+--- a/internal/audio/player.go
++++ b/internal/audio/player.go
+@@ -163,7 +163,8 @@ type source struct {
+ 	serial  uint64       // assigned before publication, unique within the player
+ 	follows uint64       // preloaded for this source serial, zero for an explicit play
+ 	played  atomic.Int64 // PCM position, including samples used before promotion
+-	joined  atomic.Bool  // the callback reached EOF with a ready gapless successor
++	joined  atomic.Bool  // the callback reached EOF with a ready successor
++	aligned atomic.Bool  // the queue has caught up with this source
+ 
+ 	// mu/cond let the decode goroutine park after decoder EOF and wake on a seek
+ 	// or kill (so seeking back into a finished-decoding track still works).
+@@ -470,7 +471,9 @@ func (p *Player) readPCM(out []byte) int {
+ 	n := cur.ring.read(out)
+ 	cur.played.Add(int64(n))
+ 	gainApplied := false
++	outgoingBytes := n
+ 	tailFrames := -1
++	fadeIncoming := false
+ 
+ 	// Crossfade: within the crossfade window of the end, with a next source
+ 	// ready, mix in next (fading in) while cur fades out.
+@@ -519,24 +522,27 @@ func (p *Player) readPCM(out []byte) int {
+ 		applyGain(out[:n], p.effectiveVolume())
+ 		if xfadeMS == 0 && cur.eof.Load() && cur.seekTo.Load() < 0 && p.cur.Load() == cur {
+ 			remaining := cur.ring.buffered()
+-			if p.gapless.Load() && !p.fadeOutArmed.Load() && next != nil && p.next.Load() == next &&
+-				next.readyForBoundary(len(out)-n) {
+-				if remaining == 0 {
+-					// Fill the outgoing device block from the ready source, even
+-					// if the manager hasn't run its next tick yet.
+-					m := next.ring.read(out[n:])
+-					gain := volumeTaper(p.Volume()) * p.sleepGainClamped()
+-					if p.rgOn.Load() {
+-						gain *= next.rgFac
+-					}
+-					applyGain(out[n:n+m], gain)
+-					next.played.Add(int64(m))
+-					n += m
+-					cur.joined.Store(true)
+-				}
+-			} else {
++			gapless := p.gapless.Load()
++			ready := !p.fadeOutArmed.Load() && next != nil && p.next.Load() == next &&
++				next.readyForBoundary(len(out)-n)
++			if !gapless || !ready {
+ 				tailFrames = remaining / frameBytes
+ 			}
++			if ready && remaining == 0 {
++				// Fill the rest of the device block with the prepared source.
++				m := next.ring.read(out[n:])
++				gain := volumeTaper(p.Volume()) * p.sleepGainClamped()
++				if p.rgOn.Load() {
++					gain *= next.rgFac
++				}
++				applyGain(out[n:n+m], gain)
++				next.played.Add(int64(m))
++				n += m
++				if gapless || m > 0 {
++					first := !cur.joined.Swap(true)
++					fadeIncoming = !gapless && first
++				}
++			}
+ 		}
+ 	}
+ 	// Equalizer + mono downmix (no-op when both are off). Linear DSP commutes
+@@ -549,7 +555,10 @@ func (p *Player) readPCM(out []byte) int {
+ 		p.fadeLeft.Store(applyFadeIn(out[:n], fl))
+ 	}
+ 	if tailFrames >= 0 {
+-		fadeNaturalTail(out[:n], tailFrames)
++		fadeNaturalTail(out[:outgoingBytes], tailFrames)
++	}
++	if fadeIncoming {
++		p.fadeLeft.Store(applyFadeIn(out[outgoingBytes:n], fadeInFrames))
+ 	}
+ 	// Anti-click (out): a control op (Pause/Stop/skip/seek) armed a down-ramp and
+ 	// is blocked waiting for us to play it out before it flips state/swaps the
+@@ -719,6 +728,7 @@ func (p *Player) Play(plan *deezer.StreamPlan, durationMS int64) error {
+ 
+ 	src := newSource(plan, durationMS)
+ 	src.serial = p.serial.Add(1)
++	src.aligned.Store(true)
+ 	src.cache = p.streamCache
+ 	go src.download()
+ 	go src.decode()
+@@ -739,7 +749,7 @@ func (p *Player) Play(plan *deezer.StreamPlan, durationMS int64) error {
+ 
+ // PreloadTarget identifies the source a pending network resolve belongs to.
+ func (p *Player) PreloadTarget() uint64 {
+-	if cur := p.cur.Load(); cur != nil {
++	if cur := p.cur.Load(); cur != nil && cur.aligned.Load() {
+ 		return cur.serial
+ 	}
+ 	return 0
+@@ -747,7 +757,16 @@ func (p *Player) PreloadTarget() uint64 {
+ 
+ // Preload arms the resolved stream only for the source that requested it.
+ func (p *Player) Preload(plan *deezer.StreamPlan, durationMS int64, target uint64) bool {
+-	if target == 0 || p.PreloadTarget() != target || (!p.gapless.Load() && p.crossfadeMS.Load() == 0) {
++	if !p.gapless.Load() && p.crossfadeMS.Load() == 0 {
++		return false
++	}
++	return p.PrepareNext(plan, durationMS, target)
++}
++
++// PrepareNext primes the known queue successor even if the boundary needs
++// separate fade-out and fade-in ramps.
++func (p *Player) PrepareNext(plan *deezer.StreamPlan, durationMS int64, target uint64) bool {
++	if target == 0 || p.PreloadTarget() != target {
+ 		return false
+ 	}
+ 	src := newSource(plan, durationMS)
+@@ -832,8 +851,7 @@ func (p *Player) manage() {
+ 			// the guard a tick landing in that window would skip the track,
+ 			// discarding the seek.
+ 			if cur.eof.Load() && cur.ring.buffered() == 0 && cur.seekTo.Load() < 0 && !p.rendering.Load() {
+-				if next != nil && (next.follows != cur.serial || (!p.gapless.Load() && p.crossfadeMS.Load() == 0) ||
+-					(next.eof.Load() && next.decoded.Load() == 0)) {
++				if next != nil && (next.follows != cur.serial || (next.eof.Load() && next.decoded.Load() == 0)) {
+ 					if !p.next.CompareAndSwap(next, nil) {
+ 						continue
+ 					}
+@@ -891,6 +909,9 @@ func (p *Player) manage() {
+ 					continue
+ 				}
+ 				if next != nil {
++					if next.played.Load() == 0 && !next.readyForBoundary(0) {
++						continue // let the decoder fill its ring before committing the handoff
++					}
+ 					// Seamless swap to the preloaded next track. Use CAS so a
+ 					// concurrent Play/Stop/ClearPreload that swapped these pointers
+ 					// (and killed the sources) can't be clobbered: claim next, then
+@@ -922,6 +943,7 @@ func (p *Player) manage() {
+ 						if cb := p.onFinish.Load(); cb != nil && cb.fn != nil {
+ 							cb.fn()
+ 						}
++						next.aligned.Store(true)
+ 					}
+ 				} else {
+ 					// No preload: finish. Guard against a concurrent Play/Stop that
+diff --git a/internal/audio/sailfish_transition_test.go b/internal/audio/sailfish_transition_test.go
+index 6f85257..382958f 100644
+--- a/internal/audio/sailfish_transition_test.go
++++ b/internal/audio/sailfish_transition_test.go
+@@ -12,6 +12,7 @@ func boundarySource(t *testing.T, serial uint64, ms int, value int16) *source {
+ 	t.Helper()
+ 	s := newSource(&deezer.StreamPlan{Format: "MP3"}, int64(ms))
+ 	s.serial = serial
++	s.aligned.Store(true)
+ 	data := make([]byte, ms*bytesPerSec/1000)
+ 	for i := 0; i < len(data); i += 2 {
+ 		binary.LittleEndian.PutUint16(data[i:], uint16(value))
+@@ -105,3 +106,43 @@ func TestSFPreloadBelongsToOriginalSource(t *testing.T) {
+ 		t.Fatal("a resolve for the old source was armed after a track change")
+ 	}
+ }
++
++func TestSFPreparedBoundaryWithGaplessOff(t *testing.T) {
++	p := newPlaybackTestPlayer()
++	p.stopMgr = make(chan struct{})
++	p.SetGapless(false)
++	cur := boundarySource(t, 1, 50, 9000)
++	next := boundarySource(t, 2, 400, -16000)
++	next.follows = cur.serial
++	next.aligned.Store(false)
++	p.cur.Store(cur)
++	p.next.Store(next)
++	p.state.Store(int32(Playing))
++	block := make([]byte, 200*bytesPerSec/1000)
++	boundary := 50 * bytesPerSec / 1000
++	if n := p.readPCM(block); n != len(block) {
++		t.Fatalf("prepared successor left a hole in the output: %d bytes", n)
++	}
++	sample := func(at int) int16 { return int16(binary.LittleEndian.Uint16(block[at:])) }
++	if sample(0) != 9000 || sample(boundary-frameBytes) != 0 ||
++		sample(boundary) != 0 || sample(len(block)-frameBytes) != -16000 {
++		t.Fatal("separate tracks were not faded out and back in at the boundary")
++	}
++	finished := make(chan struct{}, 1)
++	p.SetOnFinish(func() {
++		if p.PreloadTarget() != 0 {
++			t.Error("next source became eligible before the queue advanced")
++		}
++		finished <- struct{}{}
++	})
++	go p.manage()
++	defer close(p.stopMgr)
++	select {
++	case <-finished:
++	case <-time.After(time.Second):
++		t.Fatal("prepared source was discarded when gapless was disabled")
++	}
++	if p.State() != Playing || p.cur.Load() != next || p.PositionMS() != 150 {
++		t.Fatalf("handoff interrupted playback: state %v, position %d", p.State(), p.PositionMS())
++	}
++}
+diff --git a/internal/queue/queue.go b/internal/queue/queue.go
+index 30ff58e..ee75182 100644
+--- a/internal/queue/queue.go
++++ b/internal/queue/queue.go
+@@ -56,6 +56,11 @@ type Queue struct {
+ 	order []int
+ 	pos   int
+ 
++	// Hold the next shuffled cycle so peek and advance select the same row.
++	wrap        []int
++	wrapFrom    int
++	wrapVersion uint64
++
+ 	// intn is rand.Intn by default; tests override for determinism.
+ 	intn func(n int) int
+ }
+@@ -346,6 +351,7 @@ func (q *Queue) AlignIndex(i int) {
+ // Shuffle / Repeat accessors.
+ func (q *Queue) Shuffle() bool { return q.shuffle }
+ func (q *Queue) SetShuffle(on bool) {
++	q.wrap = nil
+ 	q.shuffle = on
+ 	if on {
+ 		q.shuffleOrder(q.index)
+@@ -380,8 +386,10 @@ func (q *Queue) Next() bool {
+ 			return false
+ 		}
+ 		q.pushHistory(q.index)
+-		q.reshuffleWrap()
+-		q.index = q.order[q.pos]
++		q.order = q.nextShuffleCycle()
++		q.wrap = nil
++		q.pos = 0
++		q.index = q.order[0]
+ 		return true
+ 	}
+ 	q.pushHistory(q.index)
+@@ -397,14 +405,19 @@ func (q *Queue) Next() bool {
+ 	return true
+ }
+ 
+-// reshuffleWrap builds a fresh shuffled cycle for RepeatAll, avoiding an
+-// immediate repeat of the track that just finished.
+-func (q *Queue) reshuffleWrap() {
+-	prev := q.index
+-	q.shuffleOrder(-1)
+-	if len(q.order) > 1 && q.order[0] == prev {
+-		q.order[0], q.order[1] = q.order[1], q.order[0]
++// nextShuffleCycle reserves a fresh cycle without changing the current one.
++func (q *Queue) nextShuffleCycle() []int {
++	if q.wrap == nil || q.wrapVersion != q.version || q.wrapFrom != q.index {
++		cycle := Queue{tracks: q.tracks, intn: q.intn}
++		cycle.shuffleOrder(-1)
++		if cycle.order[0] == q.index {
++			cycle.order[0], cycle.order[1] = cycle.order[1], cycle.order[0]
++		}
++		q.wrap = cycle.order
++		q.wrapFrom = q.index
++		q.wrapVersion = q.version
+ 	}
++	return q.wrap
+ }
+ 
+ // Prev steps back, retracing shuffle history when present.
+@@ -431,7 +444,14 @@ func (q *Queue) Prev() bool {
+ // shuffle or RepeatOne it returns ok=false, since the next track isn't fixed —
+ // callers use this to decide whether a gapless preload is safe.
+ func (q *Queue) PeekNext() (deezer.Track, bool) {
+-	if len(q.tracks) == 0 || q.shuffle || q.repeat == RepeatOne {
++	if q.shuffle || q.repeat == RepeatOne {
++		return deezer.Track{}, false
++	}
++	return q.peekLinear()
++}
++
++func (q *Queue) peekLinear() (deezer.Track, bool) {
++	if len(q.tracks) == 0 {
+ 		return deezer.Track{}, false
+ 	}
+ 	ni := -1
+@@ -470,6 +490,24 @@ func (q *Queue) AdvanceLinear() bool {
+ 	return true
+ }
+ 
++// PeekAuto reports the next natural advance without moving the cursor.
++func (q *Queue) PeekAuto() (deezer.Track, bool) {
++	if q.repeat == RepeatOne {
++		return q.Current()
++	}
++	if !q.shuffle || len(q.tracks) <= 1 {
++		return q.peekLinear()
++	}
++	q.ensureOrder()
++	if q.pos+1 < len(q.order) {
++		return q.tracks[q.order[q.pos+1]], true
++	}
++	if q.repeat == RepeatAll {
++		return q.tracks[q.nextShuffleCycle()[0]], true
++	}
++	return deezer.Track{}, false
++}
++
+ // AdvanceAuto is called when a track ends naturally: RepeatOne replays the
+ // current track (reports true, cursor unchanged); otherwise it behaves like
+ // Next. Returns whether playback should continue.

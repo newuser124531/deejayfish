@@ -407,7 +407,7 @@ private:
     bool connected_=false, offlineMode_=false, preview_=false, downloading_=false, cancel_=false,
          gapless_=true, shuffle_=false, flow_=false, episode_=false, switching_=false;
     int active_=0, token_=0, index_=-1, quality_=2, cacheMB_=16384, repeat_=0,
-        preloadIndex_=-1, downloadTotal_=0, downloadDone_=0, downloadFailed_=0,
+        downloadTotal_=0, downloadDone_=0, downloadFailed_=0,
         lastFinished_=0;
     double position_=0, duration_=0, volume_=1;
     std::function<void()> raiseHandler_;
