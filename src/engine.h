@@ -155,8 +155,8 @@ public:
     double duration() const { return duration_; }
     QString format() const { return format_; }
     bool preview() const { return preview_; }
-    QVariantList queue() const { return queue_; }
-    int queueIndex() const { return index_; }
+    QVariantList queue() const;
+    int queueIndex() const { return queueOrder_.isEmpty() ? index_ : queueOrder_.indexOf(index_); }
     QVariantList offline() const { return localDataUnlocked_?offline_:QVariantList{}; }
     int offlineCount() const { return localDataUnlocked_?offline_.size():0; }
     QVariantMap offlineAlbumCatalogs() const { return localDataUnlocked_?albumCatalogs_:QVariantMap{}; }
@@ -217,7 +217,7 @@ public:
     Q_INVOKABLE void clearQueue();
     bool canSkipNext() const;
     bool canSkipPrevious() const;
-    Q_INVOKABLE void shufflePlay(const QVariantList &tracks,bool offline);
+    Q_INVOKABLE bool shufflePlay(const QVariantList &tracks,bool offline);
     Q_INVOKABLE void editPlaylistTracks(const QString &action,const QString &id,const QString &title,const QVariantList &tracks);
     Q_INVOKABLE void removeOffline(const QVariantList &tracks);
     Q_INVOKABLE void shareLink(const QString &kind,const QString &id);
@@ -300,6 +300,13 @@ private:
     void castNetworkChanged();
     void playlistEdit(const QString &kind,const QVariantMap &payload);
     void poll(); void startAt(int index, qlonglong resumeMs=0, bool automatic=false); void preloadNext();
+    bool playCollection(const QVariantList &tracks,int row,bool flow,bool shuffled);
+    bool playOfflineCollection(const QVariantList &tracks,int row,bool shuffled);
+    void startMusic(const QVariantList &replacement,int row,bool shuffled,bool flow,
+                    qlonglong resumeMs=0,bool automatic=false,int step=0);
+    int queueRow(int displayedRow) const;
+    void updateQueueOrder();
+    QList<int> queueOrder_;
     void updateBuffer(); bool bufferNetworkAllowed() const; void interruptBuffer();
     void cancelRecovery(); void scheduleRecovery(int row, qlonglong ms); void retryRecovery();
     void applyQueueEdit(const QVariantList &updated,int newIndex,bool stopFlow,const QString &notice=QString());

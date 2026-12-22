@@ -67,6 +67,11 @@ git apply "$ROOT/tools/idle-output.patch"
 sha256sum -c "$ROOT/tools/queue-handoff-preimages.sha256"
 git apply --check "$ROOT/tools/queue-handoff.patch"
 git apply "$ROOT/tools/queue-handoff.patch"
+sha256sum -c "$ROOT/tools/playlist-queue-preimages.sha256"
+git apply --check "$ROOT/tools/playlist-queue.patch"
+git apply "$ROOT/tools/playlist-queue.patch"
+cp "$ROOT/engine-extension/playlist_queue.go" corelib/sailfish_playlist_queue.go
+cp "$ROOT/engine-extension/playlist_queue_test.go" corelib/sailfish_playlist_queue_test.go
 cp "$ROOT/engine-extension/idle_output.go" internal/audio/sailfish_idle_output.go
 cp "$ROOT/engine-extension/idle_output_test.go" internal/audio/sailfish_idle_output_test.go
 cp "$ROOT/engine-extension/album_catalog.go" internal/deezer/sailfish_album_catalog.go

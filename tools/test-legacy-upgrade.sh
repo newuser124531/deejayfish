@@ -20,6 +20,7 @@ legacy=harbour-deejayfish-1.1.11-3.2612171454.aarch64.rpm
 previous=harbour-deejayfish-1.1.15-1.2612191055.aarch64.rpm
 stable=harbour-deejayfish-1.1.16-3.2612192318.aarch64.rpm
 current=harbour-deejayfish-1.1.17-1.2612202051.aarch64.rpm
+prerelease=harbour-deejayfish-1.1.18-1.2612211931.aarch64.rpm
 rm -f "$rpm_dir/.verified-upgrades-sha256"
 fetch_old() {
     curl -fLSs --retry 2 --max-time 60 "$origin/v$1/$2" -o "$work/$2"
@@ -29,11 +30,12 @@ fetch_old 1.1.11 "$legacy" 1a7b5d71bc7909c255d12f271c03ea954f58b8e86f179279386cf
 fetch_old 1.1.15 "$previous" c33d2d68baac40fd49ace6fb65c1802fbd2ce6618b88fa01d6efa07bf057167d
 fetch_old 1.1.16 "$stable" 431e36b10a890c512b78d7c2fba7c77b22c0605e6ad116b21189308bc6694e4c
 fetch_old 1.1.17 "$current" 9d89df2e073f10c95ef467651c3d1f2ca6fa48534623b38f661341b881bb83e1
+fetch_old 1.1.18 "$prerelease" e04babfddb93a539d7deb8de1d040f0c055929243ba4ec2d815a392f15d2661b
 cat >"$work/test.sh" <<'CONTAINER'
 set -eu
 old_version=$1
 expected_triggers=$2
-test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-new.rpm)" = "harbour-deejayfish 1.1.18 aarch64"
+test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-new.rpm)" = "harbour-deejayfish 1.1.19 aarch64"
 test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-old.rpm)" = "harbour-deejayfish $old_version aarch64"
 # Nothing installed outside this container is touched. Install the original
 # header so RPM itself runs the exact outgoing scriptlet during the upgrade.
@@ -55,20 +57,20 @@ done
 SYSTEMD
 chmod 0755 /usr/bin/systemd-run
 rpm -Uvh --nodeps /upgrade-new.rpm
-test "$(rpm -q --qf '%{VERSION}\n' harbour-deejayfish)" = 1.1.18
+test "$(rpm -q --qf '%{VERSION}\n' harbour-deejayfish)" = 1.1.19
 test "$(grep -Ec '^--quiet --no-block .*finish-legacy-cleanup [0-9]+ [0-9]+$' /tmp/deejayfish-systemd-jobs || :)" -eq "$expected_triggers"
 test "$(grep -c 'finish-legacy-cleanup' /tmp/deejayfish-systemd-jobs || :)" -eq "$expected_triggers"
 test "$(grep -Ec '^--quiet --no-block .*refresh-link-chooser.sh register$' /tmp/deejayfish-systemd-jobs || :)" -eq 1
-printf 'Published %s header → 1.1.18 RPM: upgrade passed with %s legacy migration job(s).\n' "$old_version" "$expected_triggers"
+printf 'Published %s header → 1.1.19 RPM: upgrade passed with %s legacy migration job(s).\n' "$old_version" "$expected_triggers"
 CONTAINER
-python3 - "$container" "$work" "$legacy" "$previous" "$stable" "$current" "$rpm_path" "$image" <<'PY'
+python3 - "$container" "$work" "$legacy" "$previous" "$stable" "$current" "$prerelease" "$rpm_path" "$image" <<'PY'
 import hashlib
 import pathlib
 import subprocess
 import sys
 import tempfile
 
-container, directory, legacy, previous, stable, current, rpm_path, image = sys.argv[1:]
+container, directory, legacy, previous, stable, current, prerelease, rpm_path, image = sys.argv[1:]
 base = pathlib.Path(directory).resolve()
 rpm = pathlib.Path(rpm_path)
 digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
@@ -77,6 +79,7 @@ upgrades = (
     (previous, '1.1.15', '0'),
     (stable, '1.1.16', '0'),
     (current, '1.1.17', '0'),
+    (prerelease, '1.1.18', '0'),
 )
 for old, version, triggers in upgrades:
     command = [

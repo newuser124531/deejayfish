@@ -16,7 +16,9 @@ class AlbumOrderTests(unittest.TestCase):
         self.assertIn('members.contains(idOf(t))&&!validID(t.value("albumId").toString())',cpp)
         self.assertIn('album-catalogs.json',(ROOT/'tools/security-device.sh').read_text())
         self.assertIn('if(filterable&&!albumSequence)',(ROOT/'qml/pages/BrowsePage.qml').read_text())
-        self.assertIn('shuffle_=false;DZSetShuffle(0)',cpp.split('void Engine::playList(',1)[1].split('void Engine::playOffline(',1)[0])
+        self.assertIn('playCollection(tracks,i,flow,false)',cpp)
+        self.assertIn('SFStartQueue(data.data(),row,shuffled?1:0)',cpp)
+        self.assertIn('placeholderText: I18n.t(engine.uiLanguage,"Search in playlist")',(ROOT/'qml/pages/BrowsePage.qml').read_text())
     @unittest.skipUnless(os.getenv('OD_UPSTREAM_SOURCE') and shutil.which('go'),'optional exact upstream source or Go unavailable')
     def test_actual_upstream_catalog_fixtures(self):
         upstream=Path(os.environ['OD_UPSTREAM_SOURCE']).resolve()

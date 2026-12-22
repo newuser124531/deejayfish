@@ -1,4 +1,4 @@
-# Device acceptance — DeejayFish for Deezer 1.1.18
+# Device acceptance — DeejayFish for Deezer 1.1.19
 
 Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the saved track counts before updating. After updating, the app should open with the same account. If not, stop without deleting files.
 
@@ -9,6 +9,7 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Linked profiles | Switch automatically both ways; separate libraries remain intact |
 | Music and album | Search keyboard stays open; album numbers, titles and durations fit; song and artist sizes match playlist, artist and Search rows; playback follows displayed order |
 | Track transitions | Set look-ahead to the next song and listen through several natural transitions without seeking. Try all four combinations of Shuffle and Gapless, then repeat one and a shuffled repeat-all wrap. Check that the Play/Pause button stays on Pause while playback advances, that the new song matches the title and queue cursor, and that there is no tick or repeated audio just before the change. With repeat off, the last track should stop normally. |
+| Shuffle and playlist search | Shuffle at least 1,000 favourites. While a song is playing, open a different playlist containing the same song and use Shuffle Play. Verify that only the second playlist is queued and Shuffle is highlighted. Toggle Shuffle on and off in the player and compare the queue and Next action. Search by song, artist or album and start a result with duplicate occurrences. Verify that the full playlist remains in the queue. |
 | Playback queue | Drag across current track; overflow opens song actions; long press opens queue actions |
 | Downloads | Open at header without any visible repositioning; tabs and filter remain accessible; browse locally; queue additional tracks; skip failed tracks |
 | Appearance | Light/dark ambience, Plain, small/large text, visibly distinct Compact/Balanced/Comfortable, icon size and preview |
@@ -24,7 +25,7 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Security | Run the scoped audit with Cast off; document findings |
 | Catalogue replacements | On the affected Deezer account, try the reported tracks online. Confirm playback uses an entitled replacement when Deezer supplies one. Put a confirmed unavailable track between two playable tracks and check playback resumes on the second. Repeat with an interrupted connection and verify the app stops instead of skipping. Check linked profiles still reject explicit or unverified replacements. |
 | Offline replacements | Save a track for which Deezer supplies a playable replacement. Verify Downloads shows the original song. Turn off Wi-Fi and mobile data, relaunch, and play it alongside an older download, then remove the replacement and verify the other download still plays. |
-| Distribution | Close DeejayFish and upgrade 1.1.17 to 1.1.18. Confirm the same account, settings and storage location. Turn networking off and play a track saved under 1.1.17. Verify Harpoon offers the new ARM64 RPM after publication. If a phone still has 1.1.11, check the direct Harpoon migration separately. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
+| Distribution | Close DeejayFish and upgrade 1.1.18 to 1.1.19. Confirm the same account, settings and storage location. Turn networking off and play a track saved under 1.1.17. Verify Harpoon offers the new ARM64 RPM after publication. If a phone still has 1.1.11, check the direct Harpoon migration separately. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
 | microSD | Grant removable-media access. Open Manage storage with a large saved library. Choose an existing nested folder or create a new folder on the ext4 card. Cancel a move mid-copy and play the originals. Move again, check progress, then play the same tracks with networking off. Move between two folders on the same card. Remove the card and check that the app opens and retains the download list. Reinsert, reconnect, and move back to phone storage. Test an interrupted move and a separate Family profile. |
 | Idle audio | Pause for eight seconds, then resume. Repeat after disconnecting or reconnecting a Bluetooth output while paused. Check that playback becomes audible when the output is available again. |
 

@@ -44,7 +44,7 @@ function rows(groups,selected,grouped,previewLimit,filter) {
         var matches=[];
         for(var i=0;i<group.items.length;i++) {
             var item=group.items[i];
-            if(!needle || (title(item)+" "+subtitle(item,group.type)+" "+(item.artistLine||item.artistName||"")).toLowerCase().indexOf(needle)>=0) matches.push({type:group.type,item:item,trackIndex:group.type==="track"?i:-1});
+            if(!needle || (title(item)+" "+subtitle(item,group.type)+" "+(item.artistLine||item.artistName||"")+" "+(item.albumName||"")).toLowerCase().indexOf(needle)>=0) matches.push({type:group.type,item:item,trackIndex:group.type==="track"?i:-1});
         }
         if(!matches.length) continue;
         if(grouped&&selected==="all") result.push({type:"section",label:group.label,category:group.type,count:matches.length,more:previewLimit>0&&matches.length>previewLimit});

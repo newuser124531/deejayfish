@@ -6,7 +6,7 @@ class ReliabilityTests(unittest.TestCase):
  def test_offline_does_not_use_online_track_resolution(self):
   s=(ROOT/'src/engine.cpp').read_text()
   self.assertIn('const bool localOnly=offlineMode_;',s)
-  self.assertIn('if(localOnly){DZClearPreload();',s)
+  self.assertIn('if(localOnly){\n            DZClearPreload();',s)
   self.assertNotIn('Stop offline playback before connecting to Deezer',s)
   login=s.split('void Engine::login(',1)[1].split('void Engine::restoreSession',1)[0]
   self.assertNotIn('queue_.clear()',login)

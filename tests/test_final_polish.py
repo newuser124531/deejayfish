@@ -8,7 +8,7 @@ class FinalPolishTests(unittest.TestCase):
         for fragment in ['drag.axis: Drag.XAxis','Remove from queue','row.openMenu()','engine.removeQueueItem(index,modelData)','action:"clearQueue"','onQueueChanged: row.closeSwipe()']:
             self.assertIn(fragment,q)
         part=c.split('void Engine::removeQueueItem(',1)[1].split('void Engine::removeOffline(',1)[0]
-        for fragment in ['row==index_', 'queue_[row].toMap()!=expected','updated.removeAt(row)','index_-(row<index_?1:0)','QVariantList{queue_[index_]}','if(stopFlow)flow_=false','DZClearPreload()','DZQueueSetIndex(newIndex)','d-pos>3000']:
+        for fragment in ['row==index_', 'queue_[row].toMap()!=expected','updated.removeAt(row)','index_-(row<index_?1:0)','QVariantList{queue_[index_]}','if(stopFlow)flow_=false','DZClearPreload()','SFReplaceQueue(q.data(),newIndex)','d-pos>3000']:
             self.assertIn(fragment,part)
         for forbidden in ['DZPlay(', 'editPlaylist', 'removeOffline(', 'DZStop()']:
             self.assertNotIn(forbidden,part)

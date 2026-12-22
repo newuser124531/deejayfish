@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.19
+
+- Start Shuffle Play with the selected collection and skip unavailable first picks. Show the actual play order in the queue and keep Shuffle selected.
+- Search within a playlist by song, artist or album. Play a match without dropping the rest of the playlist.
+
 ## 1.1.18
 
 - Prepare the actual next song before the current one finishes, including in Shuffle and Repeat. Keep separate boundary fades when Gapless is off and look-ahead is on.

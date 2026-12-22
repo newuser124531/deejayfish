@@ -27,7 +27,7 @@ const duplicates=context.offlineTracks(tracks,'album:42',{'42':['3','5','3','8']
 assert.deepStrictEqual(plain(context.albumTrackPositions(duplicates,['3','5','3','8'],false)),[1,2,3,4]);
 assert.deepStrictEqual(plain(context.albumTrackPositions(tracks,undefined,false)),[0,0,0,0]);
 assert.deepStrictEqual(plain(context.albumTrackPositions([{id:'3'},{id:'99'}],['3'],false)),[1,0]);
-const playlist=[{id:'7',name:'Z'},{id:'8',name:'A'},{id:'7',name:'Z'}];
+const playlist=[{id:'7',name:'Z',albumName:'Parent Record'},{id:'8',name:'A'},{id:'7',name:'Z',albumName:'Parent Record'}];
 const rows=context.rows(context.groups('playlist',{tracks:playlist}),'all',false,0,'');
 assert.deepStrictEqual(plain(context.sortCollectionRows(rows,0,{'7':100,'8':999},false,true).map(x=>x.trackIndex)),[0,1,2]);
 assert.deepStrictEqual(plain(context.sortCollectionRows(rows,1,{},false,true).map(x=>x.trackIndex)),[2,1,0]);
@@ -39,11 +39,25 @@ assert.deepStrictEqual(plain(context.visibleTrackOrder(playlist,filtered).indice
 // Run the actual QML play handlers, verifying both order and clicked occurrence.
 const qml=fs.readFileSync(path.join(root,'qml/pages/BrowsePage.qml'),'utf8');
 function extract(name){const start=qml.indexOf('function '+name+'(');assert(start>=0);let end=qml.indexOf('{',start),depth=1;for(++end;depth&&end<qml.length;end++){if(qml[end]==='{')depth++;if(qml[end]==='}')depth--;}return qml.slice(start,end)}
-let played=[];
-Object.assign(context,{Browse:context,tracks:playlist,rows:sorted,filterable:true,kind:'playlist',argument:'123',category:'all',searchMode:false,selectionMode:false,offlineBrowse:false,engine:{ready:true,playList(ts,i){played.push([ids(ts),i]);},playOffline(ts,i){played.push([ids(ts),i]);}},pageStack:{push(){}},Qt:{resolvedUrl:x=>x}});
-['playbackOrder','homePlaybackTracks','playAll','openItem'].forEach(name=>vm.runInContext(extract(name),context));
+const makeRows=context.rows;
+let played=[],shuffled=[],opened=0;
+Object.assign(context,{Browse:{...context,rows:makeRows},tracks:playlist,rows:sorted,filterable:true,playlistSearch:true,localFilter:'',groups:context.groups('playlist',{tracks:playlist}),sortMode:2,addedDates:{},kind:'playlist',argument:'123',category:'all',searchMode:false,selectionMode:false,offlineBrowse:false,engine:{ready:true,playList(ts,i){played.push([ids(ts),i]);},playOffline(ts,i){played.push([ids(ts),i]);},shufflePlay(ts,offline){shuffled.push([ids(ts),offline]);return true;}},pageStack:{push(){opened++;}},Qt:{resolvedUrl:x=>x}});
+['playbackOrder','playlistOrder','homePlaybackTracks','playAll','shuffleAll','openItem'].forEach(name=>vm.runInContext(extract(name),context));
 context.playAll();context.openItem(sorted[2]);
 assert.deepStrictEqual(played,[[['8','7','7'],0],[['8','7','7'],2]]);
+context.localFilter='pARENT record';
+context.rows=context.rows && context.sortCollectionRows(context.Browse.rows(context.groups,'all',false,0,context.localFilter),2,{},false,true);
+assert.deepStrictEqual(plain(context.Browse.visibleTrackOrder(playlist,context.rows).indices),[0,2]);
+context.openItem(context.rows[1]);
+assert.deepStrictEqual(played[2],[['8','7','7'],2]);
+context.shuffleAll();
+assert.deepStrictEqual(shuffled,[[['8','7','7'],false]]);
+assert.strictEqual(opened,2);
+context.engine.shufflePlay=()=>false;
+context.shuffleAll();
+assert.strictEqual(opened,2);
+context.playlistSearch=false;
+context.localFilter='';
 context.tracks=context.offlineTracks(tracks,'album:42',catalog);context.rows=context.rows && plain([{type:'track',item:context.tracks[0],trackIndex:0},{type:'track',item:context.tracks[1],trackIndex:1},{type:'track',item:context.tracks[2],trackIndex:2}]);context.kind='offlineCollection';context.argument='album:42';context.offlineBrowse=true;
-context.openItem(context.rows[1]);assert.deepStrictEqual(played[2],[['3','5','8'],1]);
+context.openItem(context.rows[1]);assert.deepStrictEqual(played[3],[['3','5','8'],1]);
 console.log('Album sequence, local grouping, saved counts, displayed queue order and duplicate-occurrence fixtures passed.');

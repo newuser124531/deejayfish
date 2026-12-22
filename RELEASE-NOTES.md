@@ -1,5 +1,7 @@
-# DeejayFish for Deezer 1.1.18
+# DeejayFish for Deezer 1.1.19
 
-DeejayFish now prepares the next song using the actual playback order, including Shuffle and Repeat. With Gapless off and look-ahead enabled, the outgoing and incoming tracks keep short fades without restarting playback at the boundary when the next song is ready.
+- Shuffle Play switches to the selected album or playlist and highlights Shuffle. The queue follows the order your songs will play. Turn off Shuffle to see the original order again.
+- In My Songs and other collections, Shuffle Play skips an unavailable first pick.
+- Search within a playlist by song, artist or album. Tap a result to start there and keep the full playlist in the queue.
 
-[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.18/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.18/tests/DEVICE-TESTS.md)
+[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.19/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.19/tests/DEVICE-TESTS.md)

@@ -10,14 +10,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class BrowsePageSyntaxTests(unittest.TestCase):
-    def test_both_collection_filters_use_explicit_signal_blocks(self):
+    def test_collection_filters_use_explicit_signal_blocks(self):
         source = (ROOT / 'qml/pages/BrowsePage.qml').read_text()
-        for view in ('albumGridView', 'list'):
-            with self.subTest(view=view):
-                pattern = (r'onTextChanged:\s*\{\s*if\s*\(' + view +
-                           r'\.visible && !page\.fixedCollectionHeader && (?:page\.kind!=="offline" && )?page\.localFilter!==text\)\s*\{\s*page\.localFilter\s*=\s*text;\s*localFilterTimer\.restart\(\);?\s*\}\s*\}\s*EnterKey\.onClicked:')
+        guards = [
+            r'albumGridView\.visible && !page\.fixedCollectionHeader && ',
+            r'list\.visible && !page\.fixedCollectionHeader && !page\.playlistSearch && page\.kind!=="offline" && ',
+            r'page\.playlistSearch && ',
+        ]
+        for guard in guards:
+            with self.subTest(guard=guard):
+                pattern = (r'onTextChanged:\s*\{\s*if\s*\(' + guard +
+                           r'page\.localFilter!==text\)\s*\{\s*page\.localFilter\s*=\s*text;\s*localFilterTimer\.restart\(\);?\s*\}\s*\}\s*EnterKey\.onClicked:')
                 self.assertRegex(source, pattern)
-        self.assertIn('interval: 120; repeat: false; onTriggered: page.rebuild()', source)
+        self.assertIn('interval: 120; repeat: false; onTriggered: { page.rebuild();', source)
         self.assertIn('autoScrollEnabled: false; canHide: false', source)
 
     def test_no_original_unbraced_conditional_handler_with_trailing_separator(self):

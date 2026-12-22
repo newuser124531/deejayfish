@@ -78,6 +78,8 @@ engine-extension/offline_start.go
 engine-extension/offline_start_test.go
 engine-extension/pipe_features.go
 engine-extension/pipe_features_test.go
+engine-extension/playlist_queue.go
+engine-extension/playlist_queue_test.go
 engine-extension/profile_context.go
 engine-extension/profile_context_test.go
 engine-extension/profile_library.go
@@ -218,7 +220,7 @@ tests/test_visual_refinement.py
 tools/LoginMac.swift
 tools/album-identity-preimages.sha256
 tools/album-identity.patch
-tools/apply-1.1.18.py
+tools/apply-1.1.19.py
 tools/build-core.sh
 tools/build-docs-reader.py
 tools/check-device-links.sh
@@ -240,10 +242,12 @@ tools/offline-storage.patch
 tools/patch-cache.sh
 tools/playback-transition-preimages.sha256
 tools/playback-transition.patch
+tools/playlist-queue-preimages.sha256
+tools/playlist-queue.patch
 tools/prepare-private-repo.py
 tools/profile-client-preimages.sha256
 tools/profile-client.patch
-tools/publish-public-1.1.18-deejayfish.sh
+tools/publish-public-1.1.19-deejayfish.sh
 tools/queue-handoff-preimages.sha256
 tools/queue-handoff.patch
 tools/refresh-link-chooser.sh

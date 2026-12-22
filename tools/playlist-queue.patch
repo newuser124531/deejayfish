@@ -1,0 +1,45 @@
+diff --git a/corelib/services.go b/corelib/services.go
+index dbb4e30..2c8eb33 100644
+--- a/corelib/services.go
++++ b/corelib/services.go
+@@ -1171,6 +1171,9 @@ func engineQueueAdvance(finishedID string) (deezer.Track, bool) {
+ // uses that to decide whether to also bump the GUI finished-counter, so the
+ // engine queue and a native GUI's own queue never both advance on one finish.
+ func engineAdvanceOnFinish() bool {
++	if sfQueueStarting.Load() {
++		return true // explicit playlist or queue navigation owns this transition
++	}
+ 	// Gapless/crossfade promote: the player swapped the preloaded source in and
+ 	// kept playing (a real finish passes through Stopped before onFinish fires).
+ 	if p := curPlayer(); p != nil && p.State() == audio.Playing {
+diff --git a/internal/queue/queue.go b/internal/queue/queue.go
+index ee75182..eaa9cae 100644
+--- a/internal/queue/queue.go
++++ b/internal/queue/queue.go
+@@ -297,6 +297,26 @@ func (q *Queue) Move(i, j int) bool {
+ 	return true
+ }
+ 
++// Clone snapshots the queue for a playback change that may fail to resolve.
++func (q *Queue) Clone() *Queue {
++	copy := *q
++	copy.tracks = append([]deezer.Track(nil), q.tracks...)
++	copy.history = append([]int(nil), q.history...)
++	copy.order = append([]int(nil), q.order...)
++	copy.wrap = append([]int(nil), q.wrap...)
++	return &copy
++}
++
++// PlaybackOrder maps each displayed shuffle row to its original occurrence.
++// Linear queues need no mapping.
++func (q *Queue) PlaybackOrder() []int {
++	if !q.shuffle || len(q.tracks) == 0 {
++		return nil
++	}
++	q.ensureOrder()
++	return append([]int(nil), q.order...)
++}
++
+ // Version returns the mutation counter for the track-list contents. See the
+ // field doc: bumped by Set/Append/Remove/Move/InsertAfterCurrent only.
+ func (q *Queue) Version() uint64 { return q.version }

@@ -19,6 +19,7 @@ DeejayPage {
     property bool searchMode: kind==="search" || kind==="podcasts"
     property bool grouped: kind==="search" || kind==="artist" || kind==="charts" || kind==="discover"
     property bool offlineBrowse: kind==="offline" || kind==="offlineCollection"
+    readonly property bool playlistSearch: kind==="playlist" || (kind==="offlineCollection" && argument.indexOf("playlist:")===0)
     property bool albumSequence: kind==="album" || (kind==="offlineCollection" && (argument.indexOf("album:")===0||argument.indexOf("album-name:")===0))
     readonly property var albumPositions: albumSequence ? Browse.albumTrackPositions(tracks,kind==="offlineCollection"&&argument.indexOf("album:")===0?engine.offlineAlbumCatalogs[argument.slice(6)]:[],kind==="album") : []
     property bool loadPlaylistTitle: false
@@ -59,17 +60,26 @@ DeejayPage {
         if(copy[k])delete copy[k];else copy[k]=item;
         selectedIds=copy;selectedCount=Object.keys(copy).length;
     }
-    readonly property bool hasPlayableRows: rows.some(function(r){return r.type==="track"})
+    readonly property bool hasPlayableRows: playlistSearch ? tracks.length>0 : rows.some(function(r){return r.type==="track"})
     function playbackOrder() {
         if(filterable&&(kind!=="offline"||category==="all"||category==="track"))return Browse.visibleTrackOrder(tracks,rows);
         var indices=[];for(var i=0;i<tracks.length;i++)indices.push(i);
         return {tracks:tracks,indices:indices};
     }
+    function playlistOrder() {
+        if(!playlistSearch)return playbackOrder();
+        var all=Browse.rows(groups,category,false,0,"");
+        return Browse.visibleTrackOrder(tracks,Browse.sortCollectionRows(all,sortMode,addedDates,offlineBrowse,kind==="playlist"));
+    }
     function selectedTracks() {var ordered=playbackOrder().tracks,out=[];for(var i=0;i<ordered.length;i++)if(selectedIds[String(ordered[i].id)])out.push(ordered[i]);return out}
     function selectAll() {var copy={},ordered=playbackOrder().tracks;for(var i=0;i<ordered.length;i++)copy[String(ordered[i].id)]=ordered[i];selectedIds=copy;selectedCount=Object.keys(copy).length}
     function stopSelecting(){selectionMode=false;selectedIds={};selectedCount=0}
     function showCollectionActions(){actionFor(page.kind==="episodes"?"podcast":page.kind,page.detailItem.id?page.detailItem:{id:argument,name:titleText},page.kind==="episodes"?[]:playbackOrder().tracks)}
-    function shuffleAll(){var ordered=playbackOrder().tracks;if(ordered.length){engine.shufflePlay(homePlaybackTracks(ordered),offlineBrowse);pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"))}}
+    function shuffleAll() {
+        var ordered=playlistOrder().tracks;
+        if(ordered.length && engine.shufflePlay(homePlaybackTracks(ordered),offlineBrowse))
+            pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"));
+    }
     function toggleCollectionFavorite(){if(collectionFavorite<0)engine.refreshFavorites(favoriteKind);else engine.setFavorite(favoriteKind,argument,collectionFavorite===0)}
     function toggleCollectionDownload(){if(Browse.allSaved(tracks,function(id){return engine.isSaved(id)}))page.actionFor("selection",{name:titleText},tracks);else engine.saveOffline(Browse.downloadSelection(tracks,kind,detailItem.id?detailItem:{id:argument,name:titleText}))}
     function openActions() { if(searchMode&&loading)return; pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"),{collectionKind:kind,collectionId:argument,collectionTitle:titleText,selection:selectionMode?selectedTracks():playbackOrder().tracks,entity:detailItem.id?detailItem:{id:argument,name:titleText},offlineSource:offlineBrowse}) }
@@ -179,7 +189,7 @@ DeejayPage {
     }
     function homePlaybackTracks(items) {return kind==="playlist"?Browse.playlistPlaybackTracks(items,argument):kind==="offlineCollection"&&argument.indexOf("playlist:")===0?Browse.playlistPlaybackTracks(items,argument.slice(9)):items}
     function playAll() {
-        var ordered=playbackOrder().tracks;
+        var ordered=playlistOrder().tracks;
         if(!ordered.length || !engine.ready) return
         if(offlineBrowse) engine.playOffline(homePlaybackTracks(ordered),0)
         else engine.playList(homePlaybackTracks(ordered),0,kind==="flow")
@@ -193,7 +203,7 @@ DeejayPage {
         if(row.type==="track") {
             if(selectionMode){toggleSelection(x);return}
             if(!engine.ready) return
-            var order=playbackOrder(),index=order.indices.indexOf(row.trackIndex);
+            var order=playlistOrder(),index=order.indices.indexOf(row.trackIndex);
             if(index<0)return;
             if(offlineBrowse) engine.playOffline(homePlaybackTracks(order.tracks),index)
             else engine.playList(homePlaybackTracks(order.tracks),index,kind==="flow")
@@ -213,7 +223,7 @@ DeejayPage {
         if(firstFocus && kind==="search") { firstFocus=false; search.forceActiveFocus() }
         if(libraryDirty && (!searchMode||(kind==="podcasts"&&search.text.trim().length<2)) && requestToken<0){libraryDirty=false;load(true)}
     }
-    Timer { id: localFilterTimer; interval: 120; repeat: false; onTriggered: page.rebuild() }
+    Timer { id: localFilterTimer; interval: 120; repeat: false; onTriggered: { page.rebuild(); if(page.playlistSearch)list.positionViewAtBeginning() } }
     Timer { id: searchTimer; interval: 450; repeat: false; onTriggered: page.submitSearch() }
     Timer { id: noticeTimer; interval: 7000; repeat: false; onTriggered: page.notice="" }
     Connections {
@@ -245,8 +255,23 @@ DeejayPage {
         onMessageChanged: if(page.status===PageStatus.Active && engine.message.length>0) {page.notice=engine.message;noticeTimer.restart()}
     }
     Column {
-        id: topPanel; anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(0, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall/2) : 0; width: parent.width; visible: page.searchMode||page.kind==="offline"||page.fixedCollectionHeader; height: visible?implicitHeight:0; spacing: page.kind==="search"?Theme.paddingSmall/2:Theme.paddingSmall
-        PageHeader { title: I18n.t(engine.uiLanguage,page.titleText) }
+        id: topPanel; anchors.top: parent.top; anchors.topMargin: Screen.hasCutouts && parent.height>=parent.width ? Math.max(0, Screen.topCutout.y+Screen.topCutout.height+Theme.paddingSmall/2) : 0; width: parent.width; visible: page.searchMode||page.kind==="offline"||page.fixedCollectionHeader||page.playlistSearch; height: visible?implicitHeight:0; spacing: page.kind==="search"?Theme.paddingSmall/2:Theme.paddingSmall
+        PageHeader { visible: !page.playlistSearch; title: I18n.t(engine.uiLanguage,page.titleText) }
+        SearchField {
+            id: playlistFilter
+            visible: page.playlistSearch
+            width: parent.width
+            placeholderText: I18n.t(engine.uiLanguage,"Search in playlist")
+            text: page.localFilter
+            autoScrollEnabled: false; canHide: false
+            onTextChanged: {
+                if(page.playlistSearch && page.localFilter!==text){
+                    page.localFilter=text;
+                    localFilterTimer.restart();
+                }
+            }
+            EnterKey.onClicked: { focus=false }
+        }
         SearchField {
             id: search; visible: page.searchMode; width: parent.width; placeholderText: I18n.t(engine.uiLanguage,page.kind==="podcasts"?"Search podcasts":"Search music"); text: page.searchMode?page.argument:""
             autoScrollEnabled: false; canHide: false
@@ -334,7 +359,7 @@ DeejayPage {
             }
         }
     }
-    MiniPlayer { id: mini; anchors.bottom: parent.bottom; width: parent.width; visible: !!engine.current.id && !search.activeFocus && !offlineFilter.activeFocus && !collectionFilter.activeFocus; onOpenPlayer: page.showPlayer() }
+    MiniPlayer { id: mini; anchors.bottom: parent.bottom; width: parent.width; visible: !!engine.current.id && !search.activeFocus && !offlineFilter.activeFocus && !collectionFilter.activeFocus && !playlistFilter.activeFocus; onOpenPlayer: page.showPlayer() }
     Label {
         id: feedback; anchors.bottom: mini.top; x: Theme.horizontalPageMargin; width: parent.width-2*x
         height: visible?implicitHeight+Theme.paddingMedium:0; visible: page.notice.length>0; text: page.notice; wrapMode: Text.Wrap; color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; verticalAlignment: Text.AlignVCenter
@@ -401,12 +426,12 @@ DeejayPage {
             Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !page.searchMode && page.grouped && page.category!=="all"; text: I18n.t(engine.uiLanguage,"Show all sections"); onClicked: page.chooseCategory("all") }
             SearchField {
                 width: parent.width
-                visible: page.filterable&&page.kind!=="offline"&&!page.fixedCollectionHeader
+                visible: page.filterable&&page.kind!=="offline"&&!page.fixedCollectionHeader&&!page.playlistSearch
                 text: page.localFilter
                 placeholderText: I18n.t(engine.uiLanguage,"Filter this collection")
                 autoScrollEnabled: false; canHide: false
                 onTextChanged: {
-                    if (list.visible && !page.fixedCollectionHeader && page.kind!=="offline" && page.localFilter!==text) {
+                    if (list.visible && !page.fixedCollectionHeader && !page.playlistSearch && page.kind!=="offline" && page.localFilter!==text) {
                         page.localFilter = text; localFilterTimer.restart();
                     }
                 }

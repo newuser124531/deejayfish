@@ -26,8 +26,10 @@ class ActionContracts(unittest.TestCase):
     def test_queue_update_does_not_restart_current_track(self):
         c=(ROOT/'src/engine.cpp').read_text().split('void Engine::enqueue(',1)[1].split('void Engine::removeOffline(',1)[0]
         self.assertIn('playingIndex+1:updated.size()',c)
-        self.assertIn('DZQueueIndex()!=playingIndex',c)
-        self.assertIn('DZQueueSetIndex(playingIndex)',c)
+        self.assertIn('SFEnqueue(q.data(),playingIndex,playNext?1:0)',c)
+        bridge=(ROOT/'engine-extension/playlist_queue.go').read_text()
+        self.assertIn('engineQ.Index() != int(playing)',bridge)
+        self.assertIn('engineQ.InsertAfterCurrent(tracks...)',bridge)
         self.assertNotIn('DZPlay(',c)
     def test_layout_preferences_persist(self):
         c=(ROOT/'src/engine.cpp').read_text(); q=(ROOT/'qml/pages/BrowsePage.qml').read_text()

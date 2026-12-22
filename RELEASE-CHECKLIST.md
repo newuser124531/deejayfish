@@ -1,9 +1,9 @@
-# Release acceptance — 1.1.18
+# Release acceptance — 1.1.19
 
 - [ ] Exact source archive and checksums verified.
 - [ ] Host regression suite passed; record skips and limitations.
 - [ ] ARM64 build, module verification, `go vet`, vulnerability scan and RPM inspection succeeded; no phone-side Python dependency.
-- [ ] Disposable SDK transactions upgrade the published 1.1.17, 1.1.16, 1.1.15 and 1.1.11 RPM headers with the new package. Only 1.1.11 queues the migration job.
+- [ ] Disposable SDK transactions upgrade the published 1.1.18, 1.1.17, 1.1.16, 1.1.15 and 1.1.11 RPM headers with the new package. Only 1.1.11 queues the migration job.
 - [ ] Move existing downloads to ext4 microSD and back. Check an interrupted move, card removal and reconnect, and isolation between profiles.
 - [ ] On Jolla, check pause and resume after idle and after Bluetooth output changes.
 - [ ] Installation or update preserves profile libraries, preferences and saved music.

@@ -9,13 +9,13 @@ The source ZIP and `SOURCE-SHA256SUMS` describe the exact release. `build.sh` us
 ```sh
 OD_SECURITY_SCAN=1 sh build.sh
 sh tools/test-legacy-upgrade.sh "$(python3 tools/select_rpm.py)"
-python3 tools/curate-release.py ~/Downloads/deejayfish-1.1.18.zip release-output
+python3 tools/curate-release.py ~/Downloads/deejayfish-1.1.19.zip release-output
 ```
 
-Curation validates the inspected RPM, source archive inventory, embedded source checksums, scan receipt and SDK upgrade receipt. The SDK checks exercise upgrades from the published 1.1.17, 1.1.16, 1.1.15 and 1.1.11 package headers. Never edit the source after manifest generation or reuse an old RPM for changed source. If a build fails, extract a fresh copy into a new directory.
+Curation validates the inspected RPM, source archive inventory, embedded source checksums, scan receipt and SDK upgrade receipt. The SDK checks exercise upgrades from the published 1.1.18, 1.1.17, 1.1.16, 1.1.15 and 1.1.11 package headers. Never edit the source after manifest generation or reuse an old RPM for changed source. If a build fails, extract a fresh copy into a new directory.
 
 ## Publishing
 
-Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.18.py --check /path/to/repo`, then build, run the SDK upgrade checks, check the device upgrade and curate the release. Run the same apply command without `--check` on the clean main branch at the published 1.1.17 commit. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.18`, push, and run `sh tools/publish-public-1.1.18-deejayfish.sh /path/to/release-output`.
+Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.19.py --check /path/to/repo`, then build, run the SDK upgrade checks, check the device upgrade and curate the release. Run the same apply command without `--check` in a clean checkout at the published 1.1.18 tag. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.19`, push, and run `sh tools/publish-public-1.1.19-deejayfish.sh /path/to/release-output`.
 
 See [Installation](INSTALLATION.md), [Dependencies](DEPENDENCIES.md) and [Maintenance](MAINTENANCE.md).

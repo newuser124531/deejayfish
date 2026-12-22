@@ -41,7 +41,7 @@ DeejayPage {
         if(entityType==="episode") {engine.playEpisode(itemData);pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"));return}
         if(!readyTracks)return
         var playable=entityType==="playlist"?Browse.playlistPlaybackTracks(music,String(itemData.id)):music;
-        if(shuffled)engine.shufflePlay(playable,offlineSource)
+        if(shuffled){if(!engine.shufflePlay(playable,offlineSource))return}
         else if(offlineSource)engine.playOffline(playable,0)
         else engine.playList(playable,0,false)
         pageStack.push(Qt.resolvedUrl("NowPlayingPage.qml"))
