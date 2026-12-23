@@ -4,16 +4,27 @@
 
 Native ARM64 RPM targeting Sailfish OS 5.2.0.15 and Qt 5.6.3. A paid Deezer subscription is required for full music playback and offline listening.
 
-## Install or update
+## Install or update with Harpoon
 
-1. Download the verified `harbour-deejayfish` RPM from the [GitHub release](https://github.com/newuser124531/deejayfish/releases/latest), or build it using [Building](BUILDING.md). Verify its checksum.
-2. Finish or pause transfers, disconnect Cast and close the application completely. Do not sign out or clear storage to upgrade. Install with `devel-su rpm -Uvh /path/to/package.rpm` or use `sh deploy.sh --resume defaultuser@PHONE_ADDRESS` for an inspected local build. The RPM refuses updates while the application is running. Do not use `--nodeps` or force installation.
-3. Open DeejayFish for Deezer and verify the account, preferences and saved-track counts. The application preserves the private data namespace across updates. Never run another client against the same private storage; an exclusive engine lock prevents concurrent engine access. If another package using that namespace is installed, close and remove it before installation, without clearing private data.
-4. If retained data is not visible, stop and inspect before signing in to a different account or deleting files.
+1. Enable **Settings → Untrusted software**. Download the ARM64 RPM for your Sailfish version and open it to install Harpoon. [Latest Harpoon release](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest)
+2. Pull down in Harpoon and choose **Add app**. Enter `https://github.com/newuser124531/deejayfish`. The release description begins with **Unofficial Deezer client for Sailfish OS**.
+3. Choose **Install**. To upgrade, close DeejayFish, refresh its existing entry and choose **Update**.
 
-The RPM registers DeejayFish for Deezer as a handler for Deezer links in the active Sailfish session at installation and at Sailfish login. Upgrading to 1.1.10 removes the old user launcher symlink that could give DeejayFish a second app-grid icon. From Messages, select **DeejayFish for Deezer** in the Open link chooser.
+## Install directly from GitHub
 
-To update through Harpoon, close DeejayFish, refresh the existing repository entry and select **Update**. When upgrading from 1.1.11, the RPM starts a short-lived migration helper if RPM is removing 1.1.11. The helper can release the stalled cache watchdog on kernels with process-descriptor signalling (Linux 5.1 or later, or a backport). For devices that lack that support, the supplied deploy script can migrate the older package.
+1. Download the `harbour-deejayfish` ARM64 RPM and `SHA256SUMS`. Compare the RPM’s SHA-256 checksum with the matching filename in the manifest. [Latest DeejayFish release](https://github.com/newuser124531/deejayfish/releases/latest)
+2. Enable **Settings → Untrusted software**. Open the verified RPM from your browser’s downloads or **Settings → Transfers** and confirm installation. From a developer terminal, use `devel-su rpm -Uvh /path/to/package.rpm`.
+3. For a local build, follow [Building and publishing](BUILDING.md). Use `sh deploy.sh --resume defaultuser@PHONE_ADDRESS` to transfer and install an inspected build over SSH.
+
+## Before and after updating
+
+Finish or pause transfers, disconnect Cast and close the application before updating. Keep your account signed in and retain the app’s private storage. The RPM refuses to update while the application is running.
+
+Open DeejayFish and verify the account, preferences and saved tracks. The update uses the existing `harbour-deejayfish` package ID and private data namespace. If your data is missing, stop and inspect before signing in with a different account or clearing files. The app holds an exclusive lock on its private storage.
+
+The RPM registers DeejayFish as a handler for Deezer links in the active Sailfish session at installation and at Sailfish login. Upgrading to 1.1.10 removes the old user launcher symlink that could give DeejayFish a second app-grid icon. From Messages, select **DeejayFish** in the Open link chooser.
+
+When upgrading from 1.1.11, the RPM starts a short-lived migration helper if RPM is removing 1.1.11. The helper can release the stalled cache watchdog on kernels with process-descriptor signalling (Linux 5.1 or later, or a backport). For devices that lack that support, the supplied deploy script can migrate the older package.
 
 If an SSH transfer stalls, the deployment script retries over a fresh connection and checks the uploaded RPM before installation. Run the same script with `--resume` from the build directory to retry an inspected build. The install terminal prints a confirmation when developer authentication succeeds and RPM starts.
 
@@ -26,7 +37,3 @@ ssh defaultuser@PHONE_ADDRESS 'sh -s' < tools/retire-link-chooser.sh
 ```
 
 This restores only obsolete DeejayFish browser-default entries, preserves unrelated defaults, and validates the old private restore records. If migration refuses an unknown record, inspect it rather than deleting settings blindly. No new chooser setup is required.
-
-## Harpoon
-
-Add the public repository `https://github.com/newuser124531/deejayfish` to Harpoon, refresh and install the latest ARM64 RPM. A repository token is optional for public releases.

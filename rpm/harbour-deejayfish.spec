@@ -1,6 +1,6 @@
 Name: harbour-deejayfish
-Summary: DeejayFish for Deezer - unofficial Sailfish OS music client
-Version: 1.1.19
+Summary: Unofficial Deezer client for Sailfish OS
+Version: 1.1.20
 Release: 1
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
@@ -34,9 +34,9 @@ Requires(postun): %{_bindir}/systemd-run
 Conflicts: harbour-opendeezer
 
 %description
-DeejayFish for Deezer is an unofficial music, podcast and radio client for
-Sailfish OS, powered by the OpenDeezer engine. See the documentation for
-experimental casting and service compatibility.
+Unofficial Deezer client for Sailfish OS. Browse and play music, use native
+media controls, and save music for offline listening. Podcasts and radio are
+available where supported. DeejayFish uses the OpenDeezer engine.
 
 %pre
 # Refuse updates while the executable is active; never kill the process.

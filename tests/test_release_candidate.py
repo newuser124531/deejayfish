@@ -29,10 +29,10 @@ class ReleaseCandidateTests(unittest.TestCase):
     def test_branding_and_identity(self):
         desktop = configparser.ConfigParser(interpolation=None)
         desktop.read(ROOT / 'harbour-deejayfish.desktop')
-        self.assertEqual(desktop['Desktop Entry']['Name'], 'DeejayFish for Deezer')
+        self.assertEqual(desktop['Desktop Entry']['Name'], 'DeejayFish')
         self.assertEqual(desktop['X-Sailjail']['ApplicationName'], 'OpenDeezer')
         source = (ROOT / 'src/main.cpp').read_text()
-        self.assertIn('setApplicationDisplayName(QStringLiteral("DeejayFish for Deezer"))', source)
+        self.assertIn('setApplicationDisplayName(QStringLiteral("DeejayFish"))', source)
         self.assertIn('setApplicationName(QStringLiteral("OpenDeezer"))', source)
         self.assertIn('Release: 1', (ROOT / 'rpm/harbour-deejayfish.spec').read_text())
         self.assertIn('return QGuiApplication::applicationDisplayName();', (ROOT / 'src/mpris.h').read_text())
@@ -41,7 +41,7 @@ class ReleaseCandidateTests(unittest.TestCase):
         root = ET.parse(ROOT / 'branding/deejayfish.svg').getroot()
         ns = {'s': 'http://www.w3.org/2000/svg'}
         self.assertEqual(root.attrib['viewBox'], '0 0 256 256')
-        self.assertEqual(root.find('s:title', ns).text, 'DeejayFish for Deezer')
+        self.assertEqual(root.find('s:title', ns).text, 'DeejayFish')
         self.assertIsNotNone(root.find('s:g/s:circle', ns))
         badge = root.find('s:g[s:rect]', ns)
         self.assertIsNotNone(badge)

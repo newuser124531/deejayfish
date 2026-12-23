@@ -1,6 +1,6 @@
-# DeejayFish for Deezer user guide
+# DeejayFish user guide
 
-DeejayFish for Deezer is an unofficial native Deezer client for Sailfish OS. Sign in with a valid paid Deezer subscription to listen. Songs saved for offline playback remain in the encrypted app cache and cannot be exported.
+DeejayFish is an unofficial native Deezer client for Sailfish OS. Sign in with a valid paid Deezer subscription to listen. Songs saved for offline playback remain in the encrypted app cache and cannot be exported.
 
 [Installation](INSTALLATION.md) · [Screenshot gallery](SCREENSHOTS.md)
 
@@ -14,11 +14,11 @@ Linked profiles require an online check at startup. They block tracks marked exp
 
 ## Find and play music
 
-Use **Search music** on Home to find songs, albums, artists and playlists. The **Songs**, **Albums**, **Artists** and **Playlists** shortcuts open your saved library. The shelves below them offer quick access to your collections.
+Use **Search music** on Home to find songs, albums, artists and playlists. In a playlist, **Search in playlist** matches song titles, artists and albums. Tap a result to start at that song with the full playlist queued. The **Songs**, **Albums**, **Artists** and **Playlists** shortcuts open your saved library. The shelves below them offer quick access to your collections.
 
 Try **Flow** for a continuous mix. **Discover** contains mood mixes, genres, recommendations and editorial collections. Open **Podcasts** or **Radio** from Home when those services are available to your profile.
 
-Tap a song to start playback in the displayed order. Tap the mini-player for **Now playing**, where you can seek, shuffle, repeat, open the queue or view available lyrics. Album tracks follow the original sequence where available.
+Tap a song to start playback in the displayed order. Tap the mini-player for **Now playing**, where you can seek, shuffle, repeat, open the queue or view available lyrics. Album tracks follow the original sequence where available. **Shuffle Play** starts with the collection you selected. The queue shows the order songs will play. Turning Shuffle off restores the collection order and keeps the current song playing.
 
 ## Build a queue or organise a collection
 
@@ -36,7 +36,7 @@ With playback stopped and downloads paused, open **Settings → Downloads → Ma
 
 ## Open a Deezer link
 
-In Sailfish’s **Open link** chooser, select **DeejayFish for Deezer**. The app opens the linked song, album, artist, playlist or supported podcast. A song opens on its own page. Tap **Play** to listen. If sign-in is needed, the app keeps the link and opens it after restoring the session.
+In Sailfish’s **Open link** chooser, select **DeejayFish**. The app opens the linked song, album, artist, playlist or supported podcast. A song opens on its own page. Tap **Play** to listen. If sign-in is needed, the app keeps the link and opens it after restoring the session.
 
 Supported Deezer short links resolve automatically. If a link cannot be resolved, select **Retry** or **Open in browser**. To open a link from the clipboard, use **Settings → Link handling → Open copied link**. Some apps open links in their own browser and skip the Sailfish chooser.
 

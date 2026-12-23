@@ -1,6 +1,6 @@
 # DeejayFish screenshots
 
-Screenshots from DeejayFish on Sailfish OS. Select any image to view it at full resolution. Account labels in Home and Settings are redacted.
+Screenshots from DeejayFish on Sailfish OS. Select any image to view it at full resolution. Account labels in Home and Settings are redacted. The gallery includes earlier interface layouts. See the user guide for current controls and labels.
 
 ## Home and discovery
 

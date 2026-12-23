@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=DeejayFish for Deezer
+Name=DeejayFish
+Comment=Unofficial Deezer client for Sailfish OS
 Icon=harbour-deejayfish
 Exec=/usr/bin/harbour-deejayfish %U
 X-DBusActivatable=true

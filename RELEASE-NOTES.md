@@ -1,7 +1,7 @@
-# DeejayFish for Deezer 1.1.19
+Unofficial Deezer client for Sailfish OS
 
-- Shuffle Play switches to the selected album or playlist and highlights Shuffle. The queue follows the order your songs will play. Turn off Shuffle to see the original order again.
-- In My Songs and other collections, Shuffle Play skips an unavailable first pick.
-- Search within a playlist by song, artist or album. Tap a result to start there and keep the full playlist in the queue.
+- The launcher and media controls now show **DeejayFish**.
+- This update uses the existing `harbour-deejayfish` package and private storage paths, including the selected microSD folder.
+- The project documentation now includes a short Harpoon installation guide and an illustrated introduction.
 
-[Installation](https://github.com/newuser124531/deejayfish/blob/v1.1.19/docs/INSTALLATION.md) · [Device tests](https://github.com/newuser124531/deejayfish/blob/v1.1.19/tests/DEVICE-TESTS.md)
+Close DeejayFish before updating. [Installation and updates](https://github.com/newuser124531/deejayfish/blob/v1.1.20/docs/INSTALLATION.md) · [Getting started](https://github.com/newuser124531/deejayfish/blob/v1.1.20/START-HERE.md)

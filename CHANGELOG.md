@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.20
+
+- Restore DeejayFish as the launcher, cover and media player name.
+- Update installation instructions, the illustrated getting-started guide and licence notices.
+
 ## 1.1.19
 
 - Start Shuffle Play with the selected collection and skip unavailable first picks. Show the actual play order in the queue and keep Shuffle selected.

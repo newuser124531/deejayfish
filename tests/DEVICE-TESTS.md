@@ -1,10 +1,10 @@
-# Device acceptance — DeejayFish for Deezer 1.1.19
+# Device acceptance — DeejayFish 1.1.20
 
 Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the saved track counts before updating. After updating, the app should open with the same account. If not, stop without deleting files.
 
 | Test | Expected outcome |
 | --- | --- |
-| Launcher and cover | New icon and DeejayFish for Deezer label. Verify one app-grid icon and normal start. |
+| Launcher and cover | Verify one app-grid icon labelled DeejayFish, the name in media controls and normal start. |
 | Account and update | Same main account, saved count, settings and pending queue |
 | Linked profiles | Switch automatically both ways; separate libraries remain intact |
 | Music and album | Search keyboard stays open; album numbers, titles and durations fit; song and artist sizes match playlist, artist and Search rows; playback follows displayed order |
@@ -17,7 +17,7 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Library loading | Albums, Artists, Songs and Playlists do not flash sorting hints or empty states during the first request |
 | Language | Change to Euskara, Portuguese, Catalan, German, Japanese, Chinese variants and Arabic; verify labels, glyph rendering and navigation, persist after restart; switch to English |
 | Settings | Accounts and profiles, Experience, Services and privacy; About and tools, language and history controls reachable; safe confirmation actions |
-| Native links | Install the RPM on a user who has Android Deezer and has never run the repair. Leave DeejayFish closed. From Sailfish Messages, tap direct song, album, artist and playlist links and a current `link.deezer.com/s/` share. Select the single **DeejayFish for Deezer** entry. Check exact titles and IDs from a cold start and with the app running. Verify the song page and its Play action, the existing playback queue, sign-in continuation, failed short-link retry and the browser option. Test an ordinary site and a TubeFish link. |
+| Native links | Install the RPM on a user who has Android Deezer and has never run the repair. Leave DeejayFish closed. From Sailfish Messages, tap direct song, album, artist and playlist links and a current `link.deezer.com/s/` share. Select the single **DeejayFish** entry. Check exact titles and IDs from a cold start and with the app running. Verify the song page and its Play action, the existing playback queue, sign-in continuation, failed short-link retry and the browser option. Test an ordinary site and a TubeFish link. |
 | Privacy | Confirm native incognito icon in light/dark ambience; clear local history with confirmation; verify the current song is not immediately re-added, other profiles are unchanged and saved music remains available |
 | System media | Cover and lock-screen controls, Bluetooth, seek and pause |
 | Offline | Existing saved songs play under verified main profile; account rules unchanged |
@@ -25,7 +25,7 @@ Use the inspected ARM64 RPM. Close DeejayFish, do not sign out, and record the s
 | Security | Run the scoped audit with Cast off; document findings |
 | Catalogue replacements | On the affected Deezer account, try the reported tracks online. Confirm playback uses an entitled replacement when Deezer supplies one. Put a confirmed unavailable track between two playable tracks and check playback resumes on the second. Repeat with an interrupted connection and verify the app stops instead of skipping. Check linked profiles still reject explicit or unverified replacements. |
 | Offline replacements | Save a track for which Deezer supplies a playable replacement. Verify Downloads shows the original song. Turn off Wi-Fi and mobile data, relaunch, and play it alongside an older download, then remove the replacement and verify the other download still plays. |
-| Distribution | Close DeejayFish and upgrade 1.1.18 to 1.1.19. Confirm the same account, settings and storage location. Turn networking off and play a track saved under 1.1.17. Verify Harpoon offers the new ARM64 RPM after publication. If a phone still has 1.1.11, check the direct Harpoon migration separately. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
+| Distribution | Close DeejayFish and upgrade 1.1.19 to 1.1.20. Confirm the same account, settings and storage location. Turn networking off and play a track saved under 1.1.19. Verify Harpoon offers the new ARM64 RPM and shows **Unofficial Deezer client for Sailfish OS** in the release notes after publication. If a phone still has 1.1.11, check the direct Harpoon migration separately. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
 | microSD | Grant removable-media access. Open Manage storage with a large saved library. Choose an existing nested folder or create a new folder on the ext4 card. Cancel a move mid-copy and play the originals. Move again, check progress, then play the same tracks with networking off. Move between two folders on the same card. Remove the card and check that the app opens and retains the download list. Reinsert, reconnect, and move back to phone storage. Test an interrupted move and a separate Family profile. |
 | Idle audio | Pause for eight seconds, then resume. Repeat after disconnecting or reconnecting a Bluetooth output while paused. Check that playback becomes audible when the output is available again. |
 
