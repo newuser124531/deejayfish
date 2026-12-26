@@ -5,9 +5,9 @@ import "../components/Locale.js" as I18n
 import "../components"
 DeejayPage {
     id: page
-    property bool editable: engine.ready&&!engine.casting&&!engine.liveRadio&&!engine.current.isEpisode&&!engine.busy&&engine.queueIndex>=0
+    property bool editable: engine.ready&&!engine.casting&&!engine.liveRadio&&!engine.current.isEpisode&&engine.queueIndex>=0
     property string notice: ""
-    property bool canDrag: editable && !engine.shuffle && engine.queue.length>1
+    property bool canDrag: editable && engine.queue.length>1
     property int dragSource: -1
     property int dragDestination: -1
     property var dragExpected: ({})
@@ -75,15 +75,15 @@ DeejayPage {
             id: row; width: queueView.width; contentHeight: Math.max(Theme.itemSizeSmall*0.85,(Theme.itemSizeMedium+Theme.paddingSmall)*engine.uiDensityScale,queueWords.implicitHeight+2*Theme.paddingSmall*engine.uiDensityScale,art.height+Theme.paddingSmall*engine.uiDensityScale)
             property bool isCurrent: index===engine.queueIndex
             property bool removable: page.editable&&!isCurrent
-            property bool movable: page.editable&&!engine.shuffle&&!isCurrent
+            property bool movable: page.editable&&!isCurrent
             property real revealWidth: Math.min(width*0.38,Theme.itemSizeLarge*1.6)
             function closeSwipe(){if(slide)slide.x=0}
             function removeTrack(){closeSwipe();engine.removeQueueItem(index,modelData)}
-            function songActions(){closeSwipe();pageStack.push(Qt.resolvedUrl("TrackActions.qml"),{track:modelData,entityType:modelData.isEpisode?"episode":"track",offlineSource:engine.offlineMode})}
+            function songActions(){closeSwipe();pageStack.push(Qt.resolvedUrl("TrackActions.qml"),{track:modelData,entityType:modelData.isEpisode?"episode":"track",offlineSource:engine.offlineMode,sourceQueueRow:index})}
             onRemovableChanged: if(!removable)closeSwipe()
             Connections { target: engine; onQueueChanged: row.closeSwipe() }
             menu: ContextMenu {
-                MenuItem { text: I18n.t(engine.uiLanguage,"Move to play next"); enabled: row.movable&&index!==engine.queueIndex+1; onClicked: engine.moveQueueItem(index,index<engine.queueIndex?engine.queueIndex:engine.queueIndex+1,modelData) }
+                MenuItem { text: I18n.t(engine.uiLanguage,"Move to play next"); enabled: row.movable&&index!==engine.queueIndex+1; onClicked: engine.moveQueueItemNext(index,modelData) }
                 MenuItem { text: I18n.t(engine.uiLanguage,"Move up"); enabled: row.movable&&index>0; onClicked: engine.moveQueueItem(index,index-1,modelData) }
                 MenuItem { text: I18n.t(engine.uiLanguage,"Move down"); enabled: row.movable&&index<engine.queue.length-1; onClicked: engine.moveQueueItem(index,index+1,modelData) }
                 MenuItem { text: I18n.t(engine.uiLanguage,"Remove from queue"); enabled: row.removable; onClicked: row.removeTrack() }
@@ -125,7 +125,7 @@ DeejayPage {
                 } // trackArea: clip horizontal swipes away from both controls
                 Item {
                     id: grip; anchors.left: parent.left; anchors.leftMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; width: Theme.itemSizeSmall; height: width
-                    visible: !engine.shuffle&&!row.isCurrent&&engine.queue.length>1
+                    visible: !row.isCurrent&&engine.queue.length>1
                     opacity: page.canDrag?1:0.35
                     Column { anchors.centerIn: parent; spacing: Math.max(3,Theme.paddingSmall/2)
                         Repeater { model: 3; Rectangle { width: Theme.iconSizeSmall*0.60*engine.uiIconScale; height: Math.max(2,Theme.paddingSmall/4); radius: height/2; color: Theme.secondaryColor } }

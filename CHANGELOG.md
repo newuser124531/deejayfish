@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.22
+
+- Apply queue edits that arrive during a track handoff as soon as playback can accept them. Keep preloaded audio when an edit leaves the next song in place.
+
+## 1.1.21
+
+- Restore dragging and **Move to play next** in shuffled queues, including shuffled downloads.
+- Keep the edited play order when adding or removing songs in Shuffle. Turning Shuffle off shows the underlying collection order.
+- Keep prepared audio flowing at track boundaries and fade in a late successor after a faded tail.
+
 ## 1.1.20
 
 - Restore DeejayFish as the launcher, cover and media player name.

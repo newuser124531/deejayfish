@@ -1,26 +1,25 @@
 #!/bin/sh
-# Publish only the curated, newly audited 1.1.20; never read a phone token.
+# Publish only the curated, newly audited 1.1.22; never read a phone token.
 set -eu
 umask 077
 cd "$(dirname "$0")/.."
-[ "$#" -eq 1 ] || { echo 'Usage: sh tools/publish-public-1.1.20-deejayfish.sh CURATED_RELEASE_DIRECTORY' >&2; exit 2; }
+[ "$#" -eq 1 ] || { echo 'Usage: sh tools/publish-public-1.1.22-deejayfish.sh CURATED_RELEASE_DIRECTORY' >&2; exit 2; }
 CURATED=$(cd "$1" && pwd -P)
-TAG=v1.1.20
+TAG=v1.1.22
 RPM=$(PYTHONDONTWRITEBYTECODE=1 python3 -c 'import sys; sys.path.insert(0,"tools"); from select_rpm import select_rpm; from pathlib import Path; p=select_rpm(Path(sys.argv[1])); sys.exit("RPM must be in curated directory root") if p.parent.resolve()!=Path(sys.argv[1]).resolve() else print(p.name)' "$CURATED")
-SOURCE=deejayfish-1.1.20.zip
-PROV=deejayfish-1.1.20-build-provenance.zip
-SUMMARY=$(sed -n 's/^Summary: //p' rpm/harbour-deejayfish.spec)
+SOURCE=deejayfish-1.1.22.zip
+PROV=deejayfish-1.1.22-build-provenance.zip
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || fail 'Repository is not clean.'
-[ "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")" ] || fail 'Publish from the exact 1.1.20 release commit.'
+[ "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")" ] || fail 'Publish from the exact 1.1.22 release commit.'
 OWNER=$(gh api --hostname github.com user --jq .login)
 [ "$OWNER" = newuser124531 ] || fail 'Authenticate as newuser124531 first.'
 REPO="newuser124531/deejayfish"
 [ "$(gh repo view "$REPO" --json visibility --jq .visibility)" = PUBLIC ] || fail 'Repository is not public.'
 [ "$(gh repo view "$REPO" --json nameWithOwner --jq .nameWithOwner)" = "$REPO" ] || fail 'Unexpected repository owner/name.'
 [ "$(git rev-parse "$TAG^{commit}")" = "$(gh api --hostname github.com "repos/$REPO/git/ref/tags/$TAG" --jq .object.sha)" ] || fail 'Remote release tag does not match the local release commit.'
-[ -f "$CURATED/$RPM" ] && [ ! -L "$CURATED/$RPM" ] || fail 'Expected audited 1.1.20 RPM not found.'
-[ -f "$CURATED/$SOURCE" ] && [ ! -L "$CURATED/$SOURCE" ] || fail '1.1.20 source ZIP not found.'
+[ -f "$CURATED/$RPM" ] && [ ! -L "$CURATED/$RPM" ] || fail 'Expected audited 1.1.22 RPM not found.'
+[ -f "$CURATED/$SOURCE" ] && [ ! -L "$CURATED/$SOURCE" ] || fail '1.1.22 source ZIP not found.'
 [ -f "$CURATED/SHA256SUMS" ] && [ ! -L "$CURATED/SHA256SUMS" ] || fail 'Curated checksum manifest not found.'
 (cd "$CURATED" && shasum -a 256 -c SHA256SUMS)
 # Do not publish another source tree under the same build tag.
@@ -56,9 +55,6 @@ cp "$CURATED/$RPM" "$CURATED/$SOURCE" "$STAGE/"
 (cd "$STAGE" && shasum -a 256 "$RPM" "$SOURCE" "$PROV" > SHA256SUMS)
 # Check visibility again immediately before uploading. gh release create refuses an existing tag release.
 [ "$(gh repo view "$REPO" --json visibility --jq .visibility)" = PUBLIC ] || fail 'Repository is not public.'
-gh release create "$TAG" "$STAGE/$RPM" "$STAGE/$SOURCE" "$STAGE/$PROV" "$STAGE/SHA256SUMS" --repo "$REPO" --verify-tag --latest --title 'DeejayFish 1.1.20' --notes-file RELEASE-NOTES.md
-[ "$(gh release view "$TAG" --repo "$REPO" --json isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == false)')" = true ] || fail 'Published release is not a regular release; inspect GitHub.'
-[ "$(gh api --hostname github.com "repos/$REPO/releases/latest" --jq .tag_name)" = "$TAG" ] || fail 'The latest stable release does not point to this tag.'
-gh repo edit "$REPO" --description "$SUMMARY"
-[ "$(gh repo view "$REPO" --json description --jq .description)" = "$SUMMARY" ] || fail 'GitHub repository description did not match the RPM summary.'
+gh release create "$TAG" "$STAGE/$RPM" "$STAGE/$SOURCE" "$STAGE/$PROV" "$STAGE/SHA256SUMS" --repo "$REPO" --verify-tag --prerelease --title 'DeejayFish 1.1.22' --notes-file RELEASE-NOTES.md
+[ "$(gh release view "$TAG" --repo "$REPO" --json isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == true)')" = true ] || fail 'Published release is not a public prerelease; inspect GitHub.'
 gh release view "$TAG" --repo "$REPO" --json url,isDraft,isPrerelease,assets --jq '{url,isDraft,isPrerelease,assets:[.assets[].name]}'

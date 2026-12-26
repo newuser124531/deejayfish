@@ -10,11 +10,18 @@ import (
 	"encoding/json"
 	"sync/atomic"
 
+	"github.com/Cycl0o0/OpenDeezer/v3/internal/audio"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/queue"
 )
 
 var sfQueueStarting atomic.Bool
+
+const (
+	sfQueueEditInvalid = iota
+	sfQueueEditOK
+	sfQueueEditDeferred
+)
 
 // sfPlaySelection advances past unavailable tracks only when asked to start or
 // advance a shuffled collection. A connection error belongs to the whole
@@ -127,34 +134,109 @@ func SFEnqueue(payload *C.char, playing, playNext C.int) C.int {
 	if err != nil || len(tracks) == 0 {
 		return 0
 	}
+	return sfEditPlaybackQueue(int(playing), func(q *queue.Queue) bool {
+		if q.Len()+len(tracks) > 10000 {
+			return false
+		}
+		if playNext != 0 {
+			q.InsertAfterCurrent(tracks...)
+		} else {
+			q.AppendInPlaybackOrder(tracks...)
+		}
+		return true
+	})
+}
+
+//export SFEditShuffledQueue
+func SFEditShuffledQueue(from, to, playing, source, target C.int) C.int {
+	return sfEditPlaybackQueue(int(playing), func(q *queue.Queue) bool {
+		return sfChangeShuffleOrder(q, int(from), int(to), int(playing), int(source), int(target))
+	})
+}
+
+func sfChangeShuffleOrder(q *queue.Queue, from, to, playing, source, target int) bool {
+	order := q.PlaybackOrder()
+	if playing < 0 || q.Index() != playing || source < 0 || source == playing ||
+		from < 0 || from >= len(order) || order[from] != source {
+		return false
+	}
+	if to == -1 {
+		return q.Remove(source)
+	}
+	if to < 0 || to >= len(order) || order[to] != target {
+		return false
+	}
+	return q.MovePlaybackRow(from, to)
+}
+
+// Use the same handoff lock order as the preloader. A change which leaves the
+// successor alone can keep its armed audio and be applied at the end of a song.
+func sfEditPlaybackQueue(playing int, edit func(*queue.Queue) bool) C.int {
+	p := curPlayer()
+	preloadMu.Lock()
 	queueMu.Lock()
-	if engineQ.Index() != int(playing) || engineQ.Len()+len(tracks) > 10000 {
-		queueMu.Unlock()
-		return 0
-	}
-	if playNext != 0 {
-		engineQ.InsertAfterCurrent(tracks...)
-	} else {
-		engineQ.Append(tracks...)
-	}
+	result := sfCommitQueueEdit(playing, sfQueueTiming(p), edit, func() { clearEnginePreloadLocked(p) })
 	queueMu.Unlock()
-	clearEnginePreload()
-	notifyControlState()
-	return 1
+	preloadMu.Unlock()
+	if result == sfQueueEditOK {
+		notifyControlState()
+	}
+	return C.int(result)
+}
+
+type sfQueuePlaybackTiming struct {
+	unaligned, nearBoundary bool
+}
+
+func sfQueueTiming(p *audio.Player) sfQueuePlaybackTiming {
+	if p == nil || p.State() != audio.Playing {
+		return sfQueuePlaybackTiming{}
+	}
+	duration := p.DurationMS()
+	return sfQueuePlaybackTiming{
+		unaligned:    p.PreloadTarget() == 0,
+		nearBoundary: p.QueueHandoffStarted() || (duration > 0 && duration-p.PositionMS() <= min(3000, duration/2)),
+	}
+}
+
+// Caller holds queueMu and preloadMu. The cursor is an occurrence index, so
+// identical songs never stand in for one another when a deferred edit retries.
+func sfCommitQueueEdit(playing int, timing sfQueuePlaybackTiming, edit func(*queue.Queue) bool, clearPreload func()) int {
+	if playing < 0 || engineQ.Len() == 0 {
+		return sfQueueEditInvalid
+	}
+	if sfQueueStarting.Load() || engineQ.Index() != playing || timing.unaligned {
+		return sfQueueEditDeferred
+	}
+	oldNext, hadNext := engineQ.PeekAuto()
+	candidate := engineQ.Clone()
+	if !edit(candidate) {
+		return sfQueueEditInvalid
+	}
+	next, hasNext := candidate.PeekAuto()
+	successorChanged := hadNext != hasNext || (hadNext && oldNext.ID != next.ID)
+	// When the old successor may already be reaching the audio sink, let it
+	// play. The UI will retry against the new current song automatically.
+	if successorChanged && hadNext && timing.nearBoundary {
+		return sfQueueEditDeferred
+	}
+	engineQ = candidate
+	if successorChanged {
+		clearPreload()
+	}
+	return sfQueueEditOK
 }
 
 //export SFReplaceQueue
-func SFReplaceQueue(payload *C.char, row C.int) C.int {
+func SFReplaceQueue(payload *C.char, row, playing C.int) C.int {
 	tracks, err := queueTracksFromJSON(C.GoString(payload))
 	if err != nil || row < 0 || int(row) >= len(tracks) {
 		return 0
 	}
-	queueMu.Lock()
-	engineQ.Set(tracks, int(row))
-	queueMu.Unlock()
-	clearEnginePreload()
-	notifyControlState()
-	return 1
+	return sfEditPlaybackQueue(int(playing), func(q *queue.Queue) bool {
+		q.Set(tracks, int(row))
+		return true
+	})
 }
 
 //export SFQueueOrderJSON

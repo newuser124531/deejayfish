@@ -74,3 +74,97 @@ func TestSFShuffleStartsLargeCollectionAfterUnavailableTrack(t *testing.T) {
 		t.Fatalf("a connection error walked the queue, attempts %d", attempts)
 	}
 }
+
+func TestSFShuffleQueueEditsKeepPlaybackOrder(t *testing.T) {
+	q := queue.New()
+	sfLoadCollection(q, []deezer.Track{{ID: "1"}, {ID: "2"}, {ID: "2"}, {ID: "3"}}, 0, true)
+	before := q.PlaybackOrder()
+	source := before[3]
+	if sfChangeShuffleOrder(q, 3, 1, 0, before[2], before[1]) {
+		t.Fatal("a stale displayed row moved a different occurrence")
+	}
+	if !sfChangeShuffleOrder(q, 3, 1, 0, source, before[1]) {
+		t.Fatal("could not move a shuffled row to play next")
+	}
+	if q.Index() != 0 || !q.Shuffle() || q.PlaybackOrder()[1] != source {
+		t.Fatal("the edit changed the active occurrence or the shuffle setting")
+	}
+	q.InsertAfterCurrent(deezer.Track{ID: "4"})
+	q.AppendInPlaybackOrder(deezer.Track{ID: "5"})
+	if upcoming, ok := q.PeekAuto(); !ok || upcoming.ID != "4" {
+		t.Fatal("adding to the queue displaced the song selected to play next")
+	}
+	if !q.AdvanceAuto() || q.Index() != 1 || !q.AdvanceAuto() || q.Index() != source+1 {
+		t.Fatal("natural playback did not follow the edited shuffled order")
+	}
+	playing := q.Index()
+	order := q.PlaybackOrder()
+	if sfChangeShuffleOrder(q, 2, -1, playing, playing, -1) ||
+		!sfChangeShuffleOrder(q, 5, -1, playing, order[5], -1) {
+		t.Fatal("shuffle removal did not protect the current occurrence")
+	}
+	q.SetShuffle(false)
+	tracks := q.Tracks()
+	for row, id := range []string{"1", "4", "2", "2", "3"} {
+		if tracks[row].ID != id {
+			t.Fatal("leaving Shuffle changed the base collection order")
+		}
+	}
+}
+
+func TestSFQueueEditsAtAudioBoundary(t *testing.T) {
+	original := engineQ
+	t.Cleanup(func() { engineQ = original })
+	near := sfQueuePlaybackTiming{nearBoundary: true}
+	reset := func(shuffle bool) {
+		engineQ = queue.New()
+		sfLoadCollection(engineQ, []deezer.Track{{ID: "1"}, {ID: "2"}, {ID: "3"}}, 0, shuffle)
+	}
+	for _, shuffle := range []bool{false, true} {
+		reset(shuffle)
+		clears := 0
+		clear := func() { clears++ }
+		next, _ := engineQ.PeekAuto()
+		appendTrack := func(q *queue.Queue) bool {
+			q.AppendInPlaybackOrder(deezer.Track{ID: "4"})
+			return true
+		}
+		if got := sfCommitQueueEdit(0, near, appendTrack, clear); got != sfQueueEditOK || clears != 0 {
+			t.Fatalf("shuffle=%v: append holding the successor = %d, clears=%d", shuffle, got, clears)
+		}
+		if got, _ := engineQ.PeekAuto(); got.ID != next.ID {
+			t.Fatalf("shuffle=%v: append displaced prepared track %s", shuffle, next.ID)
+		}
+		playNext := func(q *queue.Queue) bool {
+			q.InsertAfterCurrent(deezer.Track{ID: "5"})
+			return true
+		}
+		if got := sfCommitQueueEdit(0, near, playNext, clear); got != sfQueueEditDeferred || clears != 0 || engineQ.Len() != 4 {
+			t.Fatalf("shuffle=%v: Play next during handoff = %d; edited before commit", shuffle, got)
+		}
+		if !engineQ.AdvanceAuto() {
+			t.Fatal("the prepared track did not advance")
+		}
+		playing, _ := engineQ.Current()
+		if playing.ID != next.ID {
+			t.Fatal("the deferred edit changed the audible successor")
+		}
+		if got := sfCommitQueueEdit(0, sfQueuePlaybackTiming{}, playNext, clear); got != sfQueueEditDeferred {
+			t.Fatalf("stale playback index was accepted: %d", got)
+		}
+		if got := sfCommitQueueEdit(engineQ.Index(), sfQueuePlaybackTiming{}, playNext, clear); got != sfQueueEditOK || clears != 1 || engineQ.Len() != 5 {
+			t.Fatalf("retry = %d, clears=%d, tracks=%d", got, clears, engineQ.Len())
+		}
+		if got, _ := engineQ.PeekAuto(); got.ID != "5" {
+			t.Fatalf("retry queued %s instead of the requested song", got.ID)
+		}
+	}
+	reset(false)
+	engineQ.SetIndex(2)
+	if got := sfCommitQueueEdit(2, near, func(q *queue.Queue) bool {
+		q.InsertAfterCurrent(deezer.Track{ID: "4"})
+		return true
+	}, func() {}); got != sfQueueEditOK {
+		t.Fatalf("a final track with no old successor rejected Play next: %d", got)
+	}
+}

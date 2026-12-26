@@ -220,7 +220,7 @@ tests/test_visual_refinement.py
 tools/LoginMac.swift
 tools/album-identity-preimages.sha256
 tools/album-identity.patch
-tools/apply-1.1.20.py
+tools/apply-1.1.22.py
 tools/build-core.sh
 tools/build-docs-reader.py
 tools/check-device-links.sh
@@ -247,7 +247,9 @@ tools/playlist-queue.patch
 tools/prepare-private-repo.py
 tools/profile-client-preimages.sha256
 tools/profile-client.patch
-tools/publish-public-1.1.20-deejayfish.sh
+tools/publish-public-1.1.22-deejayfish.sh
+tools/queue-edit-preimages.sha256
+tools/queue-edit.patch
 tools/queue-handoff-preimages.sha256
 tools/queue-handoff.patch
 tools/refresh-link-chooser.sh

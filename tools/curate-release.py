@@ -19,7 +19,7 @@ import zipfile
 from select_rpm import select_rpm
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDER = 'deejayfish-1.1.20'
+FOLDER = 'deejayfish-1.1.22'
 IMAGE = 'sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008'
 PROVENANCE = ('go-modules.json', 'go.mod', 'go.sum', 'go-version.txt',
               'builder-packages.tsv', 'security-scan-status.txt',
@@ -100,7 +100,7 @@ def make_bom(modules, go_version):
         components.append(component)
     components.append({'type': 'library', 'name': 'Go standard library', 'version': go_version})
     return {'bomFormat': 'CycloneDX', 'specVersion': '1.5', 'version': 1,
-            'metadata': {'component': {'type': 'application', 'name': 'DeejayFish', 'version': '1.1.20'},
+            'metadata': {'component': {'type': 'application', 'name': 'DeejayFish', 'version': '1.1.22'},
                          'properties': [{'name': 'deejayfish:scope', 'value': 'Resolved Go module inventory; native SDK packages are recorded separately; not a complete native SBOM.'}]},
             'components': components}
 

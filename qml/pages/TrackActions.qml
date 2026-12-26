@@ -12,6 +12,7 @@ DeejayPage {
     property var selection: []
     property string playlistId: ""
     property bool offlineSource: false
+    property int sourceQueueRow: -1
     property bool linkedSong: false
     property var itemData: entity.id || entity.name ? entity : track
     property var music: []
@@ -69,7 +70,10 @@ DeejayPage {
     function perform(action) {
         if(action==="play")play(false)
         else if(action==="shuffle")play(true)
-        else if(action==="next")engine.enqueue(music,true,offlineSource)
+        else if(action==="next") {
+            if(sourceQueueRow>=0)engine.moveQueueItemNext(sourceQueueRow,track)
+            else engine.enqueue(music,true,offlineSource)
+        }
         else if(action==="queue")engine.enqueue(music,false,offlineSource)
         else if(action==="radio")startMix()
         else if(action==="like")engine.setFavorite(entityType,String(itemData.id),true)
@@ -87,7 +91,9 @@ DeejayPage {
         var result=[];
         if(musical||entityType==="episode")result.push({a:"play",t:"Play",g:"icon-m-play",ok:engine.ready&&(readyTracks||entityType==="episode")});
         if(musical&&entityType!=="artist") {
-            result.push({a:"next",t:"Play next",g:"icon-m-next",ok:engine.ready&&readyTracks});
+            var canPlayNext=engine.ready&&readyTracks&&(sourceQueueRow<0||
+                (!engine.casting&&sourceQueueRow!==engine.queueIndex&&sourceQueueRow!==engine.queueIndex+1))
+            result.push({a:"next",t:sourceQueueRow>=0?"Move to play next":"Play next",g:"icon-m-next",ok:canPlayNext});
             result.push({a:"queue",t:"Add to queue",g:"icon-m-media-playlists",ok:engine.ready&&readyTracks});
         }
         if(entityType==="track"||entityType==="album"||entityType==="artist")result.push({a:"radio",t:"Start radio / mix",g:"icon-m-media-radio",ok:engine.connected&&radioToken<0&&(readyTracks||entityType==="artist")});

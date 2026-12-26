@@ -214,6 +214,7 @@ public:
     Q_INVOKABLE void enqueue(const QVariantList &tracks,bool next,bool offline);
     Q_INVOKABLE void removeQueueItem(int row,const QVariantMap &expected);
     Q_INVOKABLE void moveQueueItem(int row,int destination,const QVariantMap &expected);
+    Q_INVOKABLE void moveQueueItemNext(int row,const QVariantMap &expected);
     Q_INVOKABLE void clearQueue();
     bool canSkipNext() const;
     bool canSkipPrevious() const;
@@ -309,7 +310,19 @@ private:
     QList<int> queueOrder_;
     void updateBuffer(); bool bufferNetworkAllowed() const; void interruptBuffer();
     void cancelRecovery(); void scheduleRecovery(int row, qlonglong ms); void retryRecovery();
-    void applyQueueEdit(const QVariantList &updated,int newIndex,bool stopFlow,const QString &notice=QString());
+    struct QueueEdit {
+        enum Kind { Append, PlayNext, Remove, Move, MoveNext, Clear };
+        explicit QueueEdit(Kind operation):kind(operation){}
+        Kind kind;
+        QVariantList tracks, original;
+        int source=-1, target=-1;
+        bool afterTarget=false, waiting=false;
+    };
+    bool canEditQueue() const;
+    void stageQueueEdit(const QueueEdit &edit);
+    void stageQueueRowEdit(QueueEdit::Kind kind,int row,int destination,const QVariantMap &expected);
+    void processQueueEdits();
+    QList<QueueEdit> queueEdits_;
     void updateDownloadNetwork();
     bool persistDownloads();
     bool replaceDownloads(const QVariantList &next);

@@ -7,10 +7,10 @@ class FinalPolishTests(unittest.TestCase):
         c=(ROOT/'src/engine.cpp').read_text()
         for fragment in ['drag.axis: Drag.XAxis','Remove from queue','row.openMenu()','engine.removeQueueItem(index,modelData)','action:"clearQueue"','onQueueChanged: row.closeSwipe()']:
             self.assertIn(fragment,q)
-        part=c.split('void Engine::removeQueueItem(',1)[1].split('void Engine::removeOffline(',1)[0]
-        for fragment in ['row==index_', 'queue_[row].toMap()!=expected','updated.removeAt(row)','index_-(row<index_?1:0)','QVariantList{queue_[index_]}','if(stopFlow)flow_=false','DZClearPreload()','SFReplaceQueue(q.data(),newIndex)','d-pos>3000']:
+        part=c.split('void Engine::stageQueueRowEdit(',1)[1].split('void Engine::removeOffline(',1)[0]
+        for fragment in ['source==index_', 'queue_.at(source).toMap()!=expected','edit.original!=queue_||edit.source==playingIndex','updated.removeAt(edit.source)','playingIndex-(edit.source<playingIndex?1:0)','QVariantList{queue_.at(playingIndex)}','if(stopFlow)flow_=false','SFReplaceQueue(q.data(),newIndex,playingIndex)']:
             self.assertIn(fragment,part)
-        for forbidden in ['DZPlay(', 'editPlaylist', 'removeOffline(', 'DZStop()']:
+        for forbidden in ['DZPlay(', 'editPlaylist', 'removeOffline(', 'DZStop()', 'DZSetGapless(', 'DZClearPreload()']:
             self.assertNotIn(forbidden,part)
         self.assertIn('engine.clearQueue()', (ROOT/'qml/pages/ConfirmPage.qml').read_text())
     def test_artist_top_only_on_first_successful_load(self):

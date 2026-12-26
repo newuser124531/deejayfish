@@ -1,6 +1,6 @@
 Name: harbour-deejayfish
 Summary: Unofficial Deezer client for Sailfish OS
-Version: 1.1.20
+Version: 1.1.22
 Release: 1
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT

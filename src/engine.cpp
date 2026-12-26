@@ -169,7 +169,7 @@ void Engine::initialise(){
     connect(this,&Engine::queueChanged,this,[this]{if(bufferInFlight_)interruptBuffer();});
     connect(this,&Engine::libraryChanged,this,[this]{libraryRefreshTimes_.clear();});
     connect(&castTimer_,&QTimer::timeout,this,[this]{castNetworkChanged();if(casting_&&!castBusy_)castCommand("GET_STATUS");});
-    connect(&timer_,&QTimer::timeout,this,&Engine::poll);timer_.start(350);
+    connect(&timer_,&QTimer::timeout,this,[this]{poll();processQueueEdits();});timer_.start(350);
     connect(&sleepTimer_,&QTimer::timeout,this,&Engine::checkSleep);
     connect(&playlistTimer_,&QTimer::timeout,this,&Engine::updateDownloadedPlaylists);playlistTimer_.start(30*60*1000);
     connect(&network_,&QNetworkConfigurationManager::configurationChanged,this,[this](const QNetworkConfiguration &){if(!bufferNetworkAllowed())interruptBuffer();updateDownloadNetwork();castNetworkChanged();});
@@ -416,7 +416,7 @@ void Engine::forgetSession(){
     signingOut_=true;localDataUnlocked_=false;
     cancelRecovery();stopRadio();if(ready())DZStop();
     revokeOfflineAccess();connected_=false;account_.clear();offlineMode_=false;
-    downloading_=false;status_="Stopped";current_.clear();queue_.clear();queueOrder_.clear();index_=-1;position_=duration_=0;format_.clear();downloadStatus_.clear();
+    downloading_=false;status_="Stopped";current_.clear();queue_.clear();queueOrder_.clear();queueEdits_.clear();index_=-1;position_=duration_=0;format_.clear();downloadStatus_.clear();
     // All retained lists stay on disk untouched; accessors hide them and the
     // next process loads them only after the owner has authenticated.
     emit accountChanged();emit offlineChanged();emit artistsChanged();emit recentChanged();emit radiosChanged();emit pinsChanged();emit pendingChangesChanged();++libraryRevision_;emit libraryStateChanged();emit currentChanged();emit queueChanged();emit playbackChanged();emit positionChanged();emit artworkChanged();
@@ -651,7 +651,7 @@ bool Engine::playOfflineCollection(const QVariantList &tracks,int row,bool shuff
             return false;
         }
     }
-    offlineMode_=true;DZSetGapless(0);episode_=false;flow_=false;queue_=tracks;queueOrder_.clear();
+    offlineMode_=true;DZSetGapless(0);episode_=false;flow_=false;queue_=tracks;queueOrder_.clear();queueEdits_.clear();
     index_=row;shuffle_=shuffled;DZSetShuffle(0);
     emit settingsChanged();emit accountChanged();emit queueChanged();
     startAt(row);
@@ -689,7 +689,7 @@ void Engine::startMusic(const QVariantList &replacement,int row,bool shuffled,bo
             return;
         }
         if(replacing){
-            queue_=replacement;shuffle_=shuffled;flow_=flow;
+            queue_=replacement;queueEdits_.clear();shuffle_=shuffled;flow_=flow;
             offlineMode_=false;episode_=false;
         }
         index_=result.value("row").toInt();
@@ -748,7 +748,7 @@ void Engine::playEpisode(const QVariantMap &episode) {
     if(casting()){setMessage("Disconnect Cast before changing the local queue");return;}
     if(!connected_||switching_)return;
     if(idOf(episode).isEmpty())return;
-    offlineMode_=false;emit accountChanged();auto item=episode;item["isEpisode"]=true;queue_=QVariantList{item};queueOrder_.clear();shuffle_=false;index_=0;episode_=true;flow_=false;emit settingsChanged();emit queueChanged();startAt(0);
+    offlineMode_=false;emit accountChanged();auto item=episode;item["isEpisode"]=true;queue_=QVariantList{item};queueOrder_.clear();queueEdits_.clear();shuffle_=false;index_=0;episode_=true;flow_=false;emit settingsChanged();emit queueChanged();startAt(0);
 }
 void Engine::preloadNext() {
     if (profileSelecting_ || signingOut_ || !connected_ || !premium() ||
@@ -1293,61 +1293,169 @@ bool Engine::shufflePlay(const QVariantList &tracks,bool offline){
 }
 void Engine::enqueue(const QVariantList &tracks,bool playNext,bool offline){
     if(casting()){setMessage("Disconnect Cast before changing the local queue");return;}
-    if(!ready()||!premium()||switching_||tracks.isEmpty()||trackIDs(tracks).isEmpty())return;
+    if(!ready()||!premium()||tracks.isEmpty()||trackIDs(tracks).isEmpty())return;
     if(radioActive_){setMessage("Select a music track to leave live radio");return;}
     if(episode_&&status_!="Stopped"){setMessage("Finish the podcast before queueing music");return;}
-    if(queue_.isEmpty()||index_<0||episode_){if(offline)playOffline(tracks,0);else playList(tracks,0,false);return;}
-    if(queue_.size()+tracks.size()>10000){setMessage("Queue is full");return;}
-    if(offlineMode_){auto cache=cacheIndex();for(const auto &t:tracks)if(cacheKey(cache,idOf(t.toMap())).isEmpty()){setMessage("Only downloaded songs can be added to an offline queue");return;}}
-    const int playingIndex=index_;auto updated=queue_;int at=playNext?playingIndex+1:updated.size();
-    for(const auto &t:tracks)updated.insert(at++,t);
-    if(offlineMode_){queue_=updated;emit queueChanged();setMessage(playNext?"Added to play next":"Added to queue");return;}
-    switching_=true;
-    run([tracks,playingIndex,playNext]{
-        auto q=QJsonDocument::fromVariant(tracks).toJson(QJsonDocument::Compact);
-        if(!SFEnqueue(q.data(),playingIndex,playNext?1:0))return err("Track changed while editing queue; try again");
-        return QVariantMap{{"ok",true}};
-    },[this,updated,playNext](const QVariantMap&r){switching_=false;if(r.contains("error")){setMessage(r.value("error").toString());poll();return;}queue_=updated;updateQueueOrder();emit queueChanged();poll();setMessage(playNext?"Added to play next":"Added to queue");},true,&playbackPool_);
+    if(queue_.isEmpty()||index_<0||episode_){
+        if(!switching_){if(offline)playOffline(tracks,0);else playList(tracks,0,false);}
+        return;
+    }
+    if(tracks.size()>10000){setMessage("Queue is full");return;}
+    QueueEdit edit(playNext?QueueEdit::PlayNext:QueueEdit::Append);
+    edit.tracks=tracks;
+    stageQueueEdit(edit);
 }
-// Queue edits are local to this playback session, not library/playlist mutations.
-// Keep the active occurrence (including duplicate tracks) and its playback position.
+
+bool Engine::canEditQueue() const {
+    return ready()&&!casting()&&!radioActive_&&!episode_&&
+        !signingOut_&&!profileSelecting_&&index_>=0&&index_<queue_.size();
+}
+
+void Engine::stageQueueEdit(const QueueEdit &edit){
+    if(!canEditQueue()){setMessage("Queue is unavailable for editing");return;}
+    queueEdits_.append(edit);
+    if(queueEdits_.size()==1)processQueueEdits();
+}
+
+void Engine::stageQueueRowEdit(QueueEdit::Kind kind,int row,int destination,const QVariantMap &expected){
+    const int source=queueRow(row);
+    const int target=destination<0?-1:queueRow(destination);
+    if(source<0||source>=queue_.size()||source==index_||queue_.at(source).toMap()!=expected||
+       (kind==QueueEdit::Move&&(target<0||target>=queue_.size()||target==source))){
+        setMessage("Queue changed; select the song again");
+        return;
+    }
+    QueueEdit edit(kind);
+    edit.original=queue_;
+    edit.source=source;
+    edit.target=target;
+    edit.afterTarget=row<destination;
+    stageQueueEdit(edit);
+}
+
 void Engine::removeQueueItem(int row,const QVariantMap &expected){
-    row=queueRow(row);
-    if(casting()||radioActive_||episode_||switching_||!ready()||index_<0||index_>=queue_.size()||row<0||row>=queue_.size()||row==index_||queue_[row].toMap()!=expected){setMessage("Queue changed or track is currently playing; try again");return;}
-    auto updated=queue_;updated.removeAt(row);applyQueueEdit(updated,index_-(row<index_?1:0),false);
+    stageQueueRowEdit(QueueEdit::Remove,row,-1,expected);
 }
 void Engine::moveQueueItem(int row,int destination,const QVariantMap &expected){
-    const int newIndex=QueueMove::activeAfter(index_,row,destination,queue_.size());
-    if(casting()||radioActive_||episode_||switching_||busy()||shuffle_||!ready()||newIndex<0||queue_[row].toMap()!=expected){setMessage("Queue changed; reorder other tracks with shuffle off");return;}
-    auto updated=queue_;updated.move(row,destination);applyQueueEdit(updated,newIndex,false,QStringLiteral("Queue reordered"));
+    stageQueueRowEdit(QueueEdit::Move,row,destination,expected);
+}
+void Engine::moveQueueItemNext(int row,const QVariantMap &expected){
+    stageQueueRowEdit(QueueEdit::MoveNext,row,-1,expected);
 }
 void Engine::clearQueue(){
-    if(casting()||radioActive_||episode_||switching_||!ready()||index_<0||index_>=queue_.size()){setMessage("Queue is unavailable for editing");return;}
-    applyQueueEdit(QVariantList{queue_[index_]},0,true);
+    stageQueueEdit(QueueEdit(QueueEdit::Clear));
 }
-void Engine::applyQueueEdit(const QVariantList &updated,int newIndex,bool stopFlow,const QString &notice){
-    const QString confirmation=notice.isEmpty()?(stopFlow?QStringLiteral("Queue cleared; current track retained"):QStringLiteral("Removed from queue")):notice;
-    cancelRecovery();interruptBuffer();
-    if(newIndex<0||newIndex>=updated.size()||index_<0||index_>=queue_.size()||updated[newIndex]!=queue_[index_])return;
-    if(offlineMode_){queue_=updated;index_=newIndex;if(stopFlow)flow_=false;emit queueChanged();setMessage(confirmation);return;}
-    if(!connected_||status_=="Buffering"||status_=="Error"){setMessage("Wait for playback to be ready before editing the queue");return;}
-    const int oldIndex=index_;const auto playingID=idOf(current_);const bool restoreGapless=gapless_;
-    if(playingID.isEmpty()||playingID!=idOf(queue_[oldIndex].toMap())){setMessage("Track changed; retry queue edit");return;}
+
+void Engine::processQueueEdits(){
+    if(queueEdits_.isEmpty()||switching_)return;
+    if(!canEditQueue()){
+        queueEdits_.clear();
+        setMessage("Queue is unavailable for editing");
+        return;
+    }
+    const auto edit=queueEdits_.first();
+    const int playingIndex=index_;
+    const bool add=edit.kind==QueueEdit::Append||edit.kind==QueueEdit::PlayNext;
+    const bool playNext=edit.kind==QueueEdit::PlayNext;
+    const bool stopFlow=edit.kind==QueueEdit::Clear;
+    const bool remove=edit.kind==QueueEdit::Remove;
+    const bool displayedOrder=shuffle_&&!offlineMode_&&!add&&!stopFlow;
+    if(!add&&!stopFlow&&(edit.original!=queue_||edit.source==playingIndex)){
+        queueEdits_.removeFirst();
+        setMessage(edit.original==queue_?"The selected song is now playing":"Queue changed; select the song again");
+        return;
+    }
+    auto updated=queue_;
+    int newIndex=playingIndex;
+    int from=-1,to=-1,target=-1;
+    QString confirmation;
+    if(add){
+        if(!premium()){
+            queueEdits_.removeFirst();setMessage("Connect to Deezer to verify playback access");return;
+        }
+        if(queue_.size()+edit.tracks.size()>10000){
+            queueEdits_.removeFirst();setMessage("Queue is full");return;
+        }
+        if(offlineMode_){
+            const auto cache=cacheIndex();
+            for(const auto &track:edit.tracks){
+                if(cacheKey(cache,idOf(track.toMap())).isEmpty()){
+                    queueEdits_.removeFirst();setMessage("Only downloaded songs can be added to an offline queue");return;
+                }
+            }
+        }
+        int at=playNext?playingIndex+1:updated.size();
+        for(const auto &track:edit.tracks)updated.insert(at++,track);
+        confirmation=playNext?"Added to play next":"Added to queue";
+    }else if(stopFlow){
+        updated=QVariantList{queue_.at(playingIndex)};
+        newIndex=0;
+        confirmation="Queue cleared; current track retained";
+    }else{
+        from=displayedOrder?queueOrder_.indexOf(edit.source):edit.source;
+        if(from<0){queueEdits_.removeFirst();setMessage("Queue changed; select the song again");return;}
+        if(remove){
+            updated.removeAt(edit.source);
+            newIndex=playingIndex-(edit.source<playingIndex?1:0);
+            confirmation="Removed from queue";
+        }else{
+            if(edit.kind==QueueEdit::MoveNext){
+                const int current=queueIndex();
+                to=from<current?current:current+1;
+            }else{
+                const int anchor=displayedOrder?queueOrder_.indexOf(edit.target):edit.target;
+                if(anchor>=0)to=anchor-(from<anchor?1:0)+(edit.afterTarget?1:0);
+            }
+            if(to==from){queueEdits_.removeFirst();return;}
+            if(to<0||to>=queue_.size()){
+                queueEdits_.removeFirst();setMessage("Queue changed; select the song again");return;
+            }
+            if(displayedOrder){
+                target=queueRow(to);
+            }else{
+                newIndex=QueueMove::activeAfter(playingIndex,from,to,queue_.size());
+                if(newIndex<0){queueEdits_.removeFirst();return;}
+                updated.move(from,to);
+            }
+            confirmation="Queue reordered";
+        }
+    }
+    if(offlineMode_){
+        queueEdits_.removeFirst();
+        queue_=updated;index_=newIndex;if(stopFlow)flow_=false;
+        emit queueChanged();setMessage(confirmation);
+        return;
+    }
     switching_=true;
-    run([updated,newIndex,oldIndex,playingID,restoreGapless]{
-        // The existing engine exports separate queue and index setters. Avoid
-        // transitions and invalidate the old gapless preload before replacing.
-        auto stable=[oldIndex,playingID]{const auto state=DZState();const auto d=DZDurationMS();const auto pos=DZPositionMS();return DZQueueIndex()==oldIndex&&idOf(json(DZNowPlayingJSON()))==playingID&&state!=1&&(state!=2||d<=0||d-pos>3000);};
-        if(!stable())return err("Track is changing; retry queue edit in a moment");
-        DZSetGapless(0);DZClearPreload();
-        if(!stable()){DZSetGapless(restoreGapless?1:0);return err("Track changed; retry queue edit");}
-        auto q=QJsonDocument::fromVariant(updated).toJson(QJsonDocument::Compact);
-        if(!SFReplaceQueue(q.data(),newIndex)){DZSetGapless(restoreGapless?1:0);return err("Could not update queue");}
-        DZSetGapless(restoreGapless?1:0);return QVariantMap{{"ok",true}};
-    },[this,updated,newIndex,stopFlow,confirmation](const QVariantMap&r){
+    run([edit,add,playNext,displayedOrder,updated,from,to,target,playingIndex,newIndex]{
+        int result;
+        if(add){
+            auto q=QJsonDocument::fromVariant(edit.tracks).toJson(QJsonDocument::Compact);
+            result=SFEnqueue(q.data(),playingIndex,playNext?1:0);
+        }else if(displayedOrder){
+            result=SFEditShuffledQueue(from,to,playingIndex,edit.source,target);
+        }else{
+            auto q=QJsonDocument::fromVariant(updated).toJson(QJsonDocument::Compact);
+            result=SFReplaceQueue(q.data(),newIndex,playingIndex);
+        }
+        return QVariantMap{{"queueEditResult",result}};
+    },[this,updated,newIndex,stopFlow,confirmation](const QVariantMap &result){
         switching_=false;
-        if(r.contains("error")){setMessage(r.value("error").toString());poll();return;}
-        queue_=updated;index_=newIndex;if(stopFlow)flow_=false;updateQueueOrder();emit queueChanged();poll();setMessage(confirmation);
+        if(queueEdits_.isEmpty()){poll();return;}
+        const int outcome=result.value("queueEditResult").toInt();
+        if(outcome==2){
+            if(!queueEdits_.first().waiting){
+                queueEdits_.first().waiting=true;
+                setMessage("Queue edit will apply after the track changes");
+            }
+            poll();
+            return;
+        }
+        queueEdits_.removeFirst();
+        if(outcome!=1){poll();setMessage("Could not update the queue");return;}
+        if(stopFlow)cancelRecovery();
+        queue_=updated;index_=newIndex;if(stopFlow)flow_=false;
+        updateQueueOrder();emit queueChanged();poll();setMessage(confirmation);
     },true,&playbackPool_);
 }
 void Engine::removeOffline(const QVariantList &tracks){
@@ -1393,7 +1501,7 @@ void Engine::playRadio(const QVariantMap &station){
         stopRadio();if(!radioPlayer_)radioPlayer_.reset(new QMediaPlayer(this));
         radioActive_=true;offlineMode_=false;episode_=false;flow_=false;shuffle_=false;repeat_=0;
         current_={{"id","radio:"+id},{"stationId",id},{"name",r.value("name")},{"artistLine",QString("Live radio")},{"artworkUrl",r.value("artworkUrl")},{"isLiveRadio",true}};
-        queue_=QVariantList{current_};queueOrder_.clear();index_=0;position_=duration_=0;format_.clear();preview_=false;status_="Buffering";
+        queue_=QVariantList{current_};queueOrder_.clear();queueEdits_.clear();index_=0;position_=duration_=0;format_.clear();preview_=false;status_="Buffering";
         radioPlayer_->setVolume(qRound(volume_*100));radioPlayer_->setMedia(QMediaContent(url));radioPlayer_->play();
         setMessage(QString());emit accountChanged();emit currentChanged();emit queueChanged();emit settingsChanged();emit playbackChanged();emit positionChanged();
     },true,&playbackPool_);

@@ -1,7 +1,8 @@
 Unofficial Deezer client for Sailfish OS
 
-- The launcher and media controls now show **DeejayFish**.
-- This update uses the existing `harbour-deejayfish` package and private storage paths, including the selected microSD folder.
-- The project documentation now includes a short Harpoon installation guide and an illustrated introduction.
+- Play next and Add to queue can be used at the end of a song. An edit that would interrupt an ongoing handoff applies when the next song starts.
+- Drag queue rows and use **Move to play next** with Shuffle on or off.
+- Adding or removing songs keeps the other songs in their current shuffled order.
+- Fix two audio boundary cases that could interrupt or click when handing off to the next song.
 
-Close DeejayFish before updating. [Installation and updates](https://github.com/newuser124531/deejayfish/blob/v1.1.20/docs/INSTALLATION.md) · [Getting started](https://github.com/newuser124531/deejayfish/blob/v1.1.20/START-HERE.md)
+Close DeejayFish before updating. [Installation and updates](https://github.com/newuser124531/deejayfish/blob/v1.1.22/docs/INSTALLATION.md) · [Getting started](https://github.com/newuser124531/deejayfish/blob/v1.1.22/START-HERE.md)

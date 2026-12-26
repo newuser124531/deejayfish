@@ -70,6 +70,9 @@ git apply "$ROOT/tools/queue-handoff.patch"
 sha256sum -c "$ROOT/tools/playlist-queue-preimages.sha256"
 git apply --check "$ROOT/tools/playlist-queue.patch"
 git apply "$ROOT/tools/playlist-queue.patch"
+sha256sum -c "$ROOT/tools/queue-edit-preimages.sha256"
+git apply --check "$ROOT/tools/queue-edit.patch"
+git apply "$ROOT/tools/queue-edit.patch"
 cp "$ROOT/engine-extension/playlist_queue.go" corelib/sailfish_playlist_queue.go
 cp "$ROOT/engine-extension/playlist_queue_test.go" corelib/sailfish_playlist_queue_test.go
 cp "$ROOT/engine-extension/idle_output.go" internal/audio/sailfish_idle_output.go
@@ -105,9 +108,10 @@ test -s "$ROOT/build/core/builder-packages.tsv"
 go test -p 2 ./internal/deezer -run '^(TestSF|TestPrepareStream)' -count=1
 go test -p 2 ./internal/mediacache -run "^TestSF" -count=1
 go test -p 2 ./internal/sfdownload ./internal/sfcast -count=1
+go test -p 2 ./internal/queue -count=1
 go test -p 2 ./internal/audio ./corelib -run '^(TestSF|TestGapless|TestEngineQueueAutoAdvance|TestEnginePlaySkipping|TestRepeatShuffleToggleClearsArmedPreload)' -count=1
 printf '%s\n' '=== Security analysis (exact patched source) ==='
-go vet ./corelib ./internal/deezer ./internal/mediacache ./internal/sfdownload ./internal/sfcast ./internal/audio
+go vet ./corelib ./internal/deezer ./internal/mediacache ./internal/sfdownload ./internal/sfcast ./internal/audio ./internal/queue
 printf '%s\n' 'go vet: passed' > "$ROOT/build/core/security-scan-status.txt"
 if [ "${OD_SECURITY_SCAN:-1}" = 1 ]; then
     # Scanner uses a separate tool module; scan the actual patched corelib.

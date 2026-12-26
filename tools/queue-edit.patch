@@ -1,0 +1,213 @@
+diff --git a/corelib/services.go b/corelib/services.go
+--- a/corelib/services.go
++++ b/corelib/services.go
+@@ -196,6 +196,10 @@
+ 	p := curPlayer()
+ 	preloadMu.Lock()
+ 	defer preloadMu.Unlock()
++	clearEnginePreloadLocked(p)
++}
++
++func clearEnginePreloadLocked(p *audio.Player) {
+ 	preloadEpoch++
+ 	preloadAttempted = 0
+ 	preloadedTrack = deezer.Track{}
+diff --git a/internal/audio/player.go b/internal/audio/player.go
+--- a/internal/audio/player.go
++++ b/internal/audio/player.go
+@@ -160,11 +160,12 @@
+ 	errMsg  atomic.Value // string: download/decode error, if any
+ 	decoded atomic.Int64 // PCM bytes successfully decoded and written to the ring
+ 
+-	serial  uint64       // assigned before publication, unique within the player
+-	follows uint64       // preloaded for this source serial, zero for an explicit play
+-	played  atomic.Int64 // PCM position, including samples used before promotion
+-	joined  atomic.Bool  // the callback reached EOF with a ready successor
+-	aligned atomic.Bool  // the queue has caught up with this source
++	serial    uint64       // assigned before publication, unique within the player
++	follows   uint64       // preloaded for this source serial, zero for an explicit play
++	played    atomic.Int64 // PCM position, including samples used before promotion
++	joined    atomic.Bool  // the callback reached EOF with a ready successor
++	tailFaded atomic.Bool  // the outgoing tail was faded before the successor was ready
++	aligned   atomic.Bool  // the queue has caught up with this source
+ 
+ 	// mu/cond let the decode goroutine park after decoder EOF and wake on a seek
+ 	// or kill (so seeking back into a finished-decoding track still works).
+@@ -523,8 +524,10 @@
+ 		if xfadeMS == 0 && cur.eof.Load() && cur.seekTo.Load() < 0 && p.cur.Load() == cur {
+ 			remaining := cur.ring.buffered()
+ 			gapless := p.gapless.Load()
++			// Require the startup buffer once. After any successor audio has
++			// been rendered, keep draining it while the manager catches up.
+ 			ready := !p.fadeOutArmed.Load() && next != nil && p.next.Load() == next &&
+-				next.readyForBoundary(len(out)-n)
++				(cur.joined.Load() || next.readyForBoundary(len(out)-n))
+ 			if !gapless || !ready {
+ 				tailFrames = remaining / frameBytes
+ 			}
+@@ -538,9 +541,9 @@
+ 				applyGain(out[n:n+m], gain)
+ 				next.played.Add(int64(m))
+ 				n += m
+-				if gapless || m > 0 {
++				if (gapless && !cur.tailFaded.Load()) || m > 0 {
+ 					first := !cur.joined.Swap(true)
+-					fadeIncoming = !gapless && first
++					fadeIncoming = first && (!gapless || cur.tailFaded.Load())
+ 				}
+ 			}
+ 		}
+@@ -554,8 +557,9 @@
+ 	if fl := p.fadeLeft.Load(); fl > 0 {
+ 		p.fadeLeft.Store(applyFadeIn(out[:n], fl))
+ 	}
+-	if tailFrames >= 0 {
++	if tailFrames >= 0 && int64(tailFrames) < fadeOutFrames && outgoingBytes > 0 {
+ 		fadeNaturalTail(out[:outgoingBytes], tailFrames)
++		cur.tailFaded.Store(true)
+ 	}
+ 	if fadeIncoming {
+ 		p.fadeLeft.Store(applyFadeIn(out[outgoingBytes:n], fadeInFrames))
+@@ -586,7 +590,16 @@
+ 
+ func (s *source) readyForBoundary(need int) bool {
+ 	buffered := s.ring.buffered()
+-	return buffered > 0 && buffered >= need && (buffered >= prebufferB || s.eof.Load())
++	return buffered > 0 && (s.eof.Load() || buffered >= max(prebufferB, need))
+ }
+ 
++// QueueHandoffStarted protects a successor already in the output, even if
++// catalogue duration and the actual decoded duration differ.
++func (p *Player) QueueHandoffStarted() bool {
++	cur, next := p.cur.Load(), p.next.Load()
++	return cur != nil && (cur.joined.Load() ||
++		(next != nil && next.follows == cur.serial && next.played.Load() > 0) ||
++		(cur.eof.Load() && cur.seekTo.Load() < 0 && cur.ring.buffered() <= bytesPerSec/10))
++}
++
+ // Fade only the final frames before a real break in the audio. The offset
+@@ -989,6 +1002,7 @@
+ 	cur.ring.flush()
+ 	cur.played.Store(off)
+ 	cur.joined.Store(false)
++	cur.tailFaded.Store(false)
+ 	p.endFadeOut()
+ 	p.fadeLeft.Store(fadeInFrames) // anti-click ramp on the first post-seek PCM
+ }
+diff --git a/internal/audio/sailfish_transition_test.go b/internal/audio/sailfish_transition_test.go
+--- a/internal/audio/sailfish_transition_test.go
++++ b/internal/audio/sailfish_transition_test.go
+@@ -146,3 +146,45 @@
+ 		t.Fatalf("handoff interrupted playback: state %v, position %d", p.State(), p.PositionMS())
+ 	}
+ }
++
++func TestSFSuccessorKeepsRenderingBeforePromotion(t *testing.T) {
++	for _, gapless := range []bool{true, false} {
++		t.Run(map[bool]string{true: "gapless", false: "separate"}[gapless], func(t *testing.T) {
++			p := newPlaybackTestPlayer()
++			p.SetGapless(gapless)
++			cur := boundarySource(t, 1, 50, 9000)
++			next := boundarySource(t, 2, 2000, -16000)
++			next.follows = cur.serial
++			next.eof.Store(false)
++			p.cur.Store(cur)
++			p.next.Store(next)
++			p.state.Store(int32(Playing))
++			block := make([]byte, 100*bytesPerSec/1000)
++			if n := p.readPCM(block); n != len(block) || next.ring.buffered() >= prebufferB {
++				t.Fatalf("test did not cross into the successor: %d bytes", n)
++			}
++			if n := p.readPCM(block); n != len(block) {
++				t.Fatalf("successor went silent before manager promotion: %d bytes", n)
++			}
++			if p.State() != Playing || int16(binary.LittleEndian.Uint16(block)) != -16000 {
++				t.Fatal("successor did not continue at full level")
++			}
++		})
++	}
++}
++
++func TestSFLateSuccessorRampsUpAfterFadedTail(t *testing.T) {
++	p := newPlaybackTestPlayer()
++	p.SetGapless(true)
++	cur := boundarySource(t, 1, 50, 9000)
++	p.cur.Store(cur)
++	p.state.Store(int32(Playing))
++	block := make([]byte, 100*bytesPerSec/1000)
++	p.readPCM(block)
++	next := boundarySource(t, 2, 400, -16000)
++	next.follows = cur.serial
++	p.next.Store(next)
++	if n := p.readPCM(block); n != len(block) || int16(binary.LittleEndian.Uint16(block)) != 0 {
++		t.Fatal("a late successor began at full volume after a faded tail")
++	}
++}
+diff --git a/internal/queue/queue.go b/internal/queue/queue.go
+--- a/internal/queue/queue.go
++++ b/internal/queue/queue.go
+@@ -176,6 +176,7 @@
+ 	if len(tracks) == 0 {
+ 		return -1
+ 	}
++	q.wrap = nil
+ 	at := q.index + 1 // index == -1 (empty/no current) → insert at 0
+ 	k := len(tracks)
+ 	n := len(q.tracks)
+@@ -219,6 +220,7 @@
+ 	if i < 0 || i >= len(q.tracks) {
+ 		return false
+ 	}
++	q.wrap = nil
+ 	q.tracks = append(q.tracks[:i], q.tracks[i+1:]...)
+ 	q.version++
+ 	hist := q.history[:0]
+@@ -317,6 +319,48 @@
+ 	return append([]int(nil), q.order...)
+ }
+ 
++// MovePlaybackRow edits the displayed shuffle order, leaving the underlying
++// collection and visited track occurrences intact.
++func (q *Queue) MovePlaybackRow(from, to int) bool {
++	if !q.shuffle {
++		return false
++	}
++	q.ensureOrder()
++	if from < 0 || from >= len(q.order) || to < 0 || to >= len(q.order) ||
++		from == to || q.order[from] == q.index {
++		return false
++	}
++	moved := q.order[from]
++	if from < to {
++		copy(q.order[from:to], q.order[from+1:to+1])
++	} else {
++		copy(q.order[to+1:from+1], q.order[to:from])
++	}
++	q.order[to] = moved
++	q.syncPos()
++	q.wrap = nil
++	q.version++
++	return true
++}
++
++// AppendInPlaybackOrder adds songs after the rest of the current shuffle cycle.
++func (q *Queue) AppendInPlaybackOrder(tracks ...deezer.Track) {
++	if len(tracks) == 0 {
++		return
++	}
++	first := len(q.tracks)
++	if q.shuffle {
++		q.ensureOrder()
++	}
++	q.Append(tracks...)
++	if q.shuffle {
++		for row := first; row < len(q.tracks); row++ {
++			q.order = append(q.order, row)
++		}
++	}
++	q.wrap = nil
++}
++
+ // Version returns the mutation counter for the track-list contents. See the
+ // field doc: bumped by Set/Append/Remove/Move/InsertAfterCurrent only.
+ func (q *Queue) Version() uint64 { return q.version }

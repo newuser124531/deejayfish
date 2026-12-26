@@ -22,7 +22,7 @@ Tap a song to start playback in the displayed order. Tap the mini-player for **N
 
 ## Build a queue or organise a collection
 
-From a song’s three-dot menu, select **Play next**, **Add to queue** or **Add to playlist**. Long-press a queue row for more actions. With shuffle off, drag waiting tracks to change their order. The current song continues while you move other entries.
+From a song’s three-dot menu, select **Play next**, **Add to queue**, or **Add to playlist**. In the queue, drag the handle on a waiting song or use **Move to play next**. Long-press a queue row for more actions. Moving tracks works with Shuffle on or off and keeps the current song playing.
 
 Sort saved collections by date or name. In **Albums**, use the list and grid buttons to change the layout. Pull down to refresh when you want the latest library from Deezer. Playlist reordering requires a complete, current list.
 

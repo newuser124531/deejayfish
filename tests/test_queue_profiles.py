@@ -34,6 +34,13 @@ int main(){
         self.assertIn('onPressAndHold: {held=true;row.closeSwipe();row.openMenu()}',q)
         for action in ('Move to play next','Move up','Move down','Remove from queue','Play','Song actions'):
             self.assertTrue('text: "'+action+'"' in q or 'text: I18n.t(engine.uiLanguage,"'+action+'")' in q, action)
+    def test_queue_controls_use_displayed_rows_in_shuffle(self):
+        page=(ROOT/'qml/pages/QueuePage.qml').read_text()
+        self.assertNotIn('!engine.shuffle',page)
+        self.assertIn('engine.moveQueueItem(from,to,expected)',page)
+        actions=(ROOT/'qml/pages/TrackActions.qml').read_text()
+        self.assertIn('engine.moveQueueItemNext(sourceQueueRow,track)',actions)
+        self.assertIn('else engine.enqueue(music,true,offlineSource)',actions)
     def test_family_discovery_and_selection_boundaries(self):
         g=(ROOT/'engine-extension/family_profiles.go').read_text()
         for s in ('sfCanProbeProfile(rows, id)','isLoggableAs','cookiejar.New(nil)','http.ErrUseLastResponse','sfProbeProfileIdentity','"profileVerified": true, "gateway": status'):

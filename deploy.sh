@@ -8,7 +8,7 @@ TARGET=$1
 case "$TARGET" in defaultuser@?*) ;; *) printf '%s\n' 'Expected defaultuser@PHONE_ADDRESS' >&2; exit 2 ;; esac
 case "$TARGET" in *[!a-zA-Z0-9._@-]*) printf '%s\n' 'Invalid SSH target' >&2; exit 2 ;; esac
 if [ "$RESUME" = 0 ] && { [ -e RPMS ] || [ -L RPMS ]; }; then printf '%s\n' 'Existing RPMS directory; use --resume for an inspected build or move it aside deliberately.' >&2; exit 1; fi
-SESSION=$(mktemp -d /tmp/odssh.XXXXXXXX)
+SESSION=$(mktemp -d "${TMPDIR:-/tmp}/odssh.XXXXXXXX")
 SOCKET="$SESSION/control"
 cleanup() { ssh -S "$SOCKET" -O exit "$TARGET" >/dev/null 2>&1 || true; rm -rf "$SESSION"; }
 trap cleanup EXIT
@@ -55,7 +55,7 @@ ssh "$@" "$TARGET" "
     set -e
     staged=\"\$HOME/$remote_rpm\"
     printf '%s  %s\n' '$LOCAL_SHA' \"\$staged\" | sha256sum -c -
-    mv -f \"\$staged\" \"\$HOME/Downloads/harbour-deejayfish-1.1.20.rpm\"
+    mv -f \"\$staged\" \"\$HOME/Downloads/harbour-deejayfish-1.1.22.rpm\"
 " || { printf '%s\n' 'Could not verify and place the transferred RPM.' >&2; exit 1; }
 # Recover the local terminal when deploy.sh is called from a pasted heredoc.
 if [ ! -t 0 ] && ( : </dev/tty ) 2>/dev/null; then
@@ -64,7 +64,7 @@ fi
 # Use an independent terminal channel for developer authentication.
 printf '%s\n' 'Opening the install terminal. SSH and developer passwords may both be requested.'
 ssh -tt -o ControlPath=none "$TARGET" '
-    rpm_file="$HOME/Downloads/harbour-deejayfish-1.1.20.rpm"
+    rpm_file="$HOME/Downloads/harbour-deejayfish-1.1.22.rpm"
     devel-su /bin/sh -c '"'"'
         printf "%s\n" "DeejayFish: developer authentication accepted; starting RPM."
         if rpm -q --qf "%{VERSION}\n" harbour-deejayfish </dev/null | grep -Fxq "1.1.11"; then

@@ -28,8 +28,10 @@ class ActionContracts(unittest.TestCase):
         self.assertIn('playingIndex+1:updated.size()',c)
         self.assertIn('SFEnqueue(q.data(),playingIndex,playNext?1:0)',c)
         bridge=(ROOT/'engine-extension/playlist_queue.go').read_text()
-        self.assertIn('engineQ.Index() != int(playing)',bridge)
-        self.assertIn('engineQ.InsertAfterCurrent(tracks...)',bridge)
+        self.assertIn('engineQ.Index() != playing',bridge)
+        self.assertIn('q.InsertAfterCurrent(tracks...)',bridge)
+        self.assertIn('if(outcome==2)',c)
+        self.assertLess(c.index('if(outcome==2)'),c.index('queueEdits_.removeFirst();',c.index('if(outcome==2)')))
         self.assertNotIn('DZPlay(',c)
     def test_layout_preferences_persist(self):
         c=(ROOT/'src/engine.cpp').read_text(); q=(ROOT/'qml/pages/BrowsePage.qml').read_text()

@@ -5,8 +5,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def src(path):return (ROOT/path).read_text()
 class LastPolishTests(unittest.TestCase):
     def test_move_any_nonplaying_occurrence(self):
-        s=src('src/engine.cpp').split('void Engine::moveQueueItem(',1)[1].split('void Engine::clearQueue(',1)[0]
-        for text in ('QueueMove::activeAfter(index_,row,destination,queue_.size())','newIndex<0','shuffle_','queue_[row].toMap()!=expected','updated.move(row,destination)','applyQueueEdit(updated,newIndex,false'):
+        s=src('src/engine.cpp').split('void Engine::stageQueueRowEdit(',1)[1].split('void Engine::removeOffline(',1)[0]
+        for text in ('QueueMove::activeAfter(playingIndex,from,to,queue_.size())','newIndex<0','shuffle_','queue_.at(source).toMap()!=expected','updated.move(from,to)','SFEditShuffledQueue(from,to,playingIndex,edit.source,target)'):
             self.assertIn(text,s)
     def test_queue_menu_and_duration(self):
         s=src('qml/pages/QueuePage.qml')
