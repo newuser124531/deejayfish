@@ -272,6 +272,7 @@ signals:
     void bufferChanged();
     void accountChanged(); void busyChanged(); void messageChanged();
     void playbackChanged(); void currentChanged(); void positionChanged(); void queueChanged(); void offlineChanged();
+    void queueMoveNextAboutToChange(int from,int to);
     void artistsChanged(); void settingsChanged();
     void artworkChanged();
     void artworkCached(const QString &url);

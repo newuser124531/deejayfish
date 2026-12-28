@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.23
+
+- Keep the queue at the same scroll position when using **Move to play next**.
+
 ## 1.1.22
 
 - Apply queue edits that arrive during a track handoff as soon as playback can accept them. Keep preloaded audio when an edit leaves the next song in place.

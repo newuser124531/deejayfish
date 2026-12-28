@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import QtQuick 2.0
+import QtQuick 2.1
 import Sailfish.Silica 1.0
 import "../components/Locale.js" as I18n
 import "../components"
@@ -13,6 +13,53 @@ DeejayPage {
     property var dragExpected: ({})
     property real dragY: 0
     property bool dragging: dragSource>=0
+    property var moveNextAnchor: null
+    function rowAfterMove(row, from, to) {
+        if (row === from) return to
+        if (from < row && row <= to) return row - 1
+        if (to <= row && row < from) return row + 1
+        return row
+    }
+    function captureMoveNextAnchor(from, to) {
+        var top = queueView.contentY
+        var bottom = top + queueView.height
+        var children = queueView.contentItem.children
+        var anchor = null
+        var movedRowVisible = false
+        for (var i = 0; i < children.length; ++i) {
+            var item = children[i]
+            var row = item.viewportRow
+            if (row === undefined || row < 0 || item.y + item.height <= top || item.y >= bottom)
+                continue
+            if (row === from) {
+                movedRowVisible = true
+            } else if (!anchor || item.y < top + anchor.offset) {
+                anchor = {row: rowAfterMove(row, from, to), offset: item.y - top}
+            }
+        }
+        if (!anchor && movedRowVisible) {
+            var neighbour = from + 1 < queueView.count ? from + 1 : from - 1
+            anchor = {row: rowAfterMove(neighbour, from, to), offset: 0}
+        }
+        moveNextAnchor = anchor
+    }
+    function restoreMoveNextAnchor() {
+        var anchor = moveNextAnchor
+        moveNextAnchor = null
+        if (!anchor || anchor.row < 0 || anchor.row >= queueView.count) return
+        queueView.forceLayout()
+        queueView.positionViewAtIndex(anchor.row, ListView.Beginning)
+        var children = queueView.contentItem.children
+        for (var i = 0; i < children.length; ++i) {
+            var item = children[i]
+            if (item.viewportRow === anchor.row) {
+                var low = queueView.originY
+                var high = Math.max(low, low + queueView.contentHeight - queueView.height)
+                queueView.contentY = Math.max(low, Math.min(high, item.y - anchor.offset))
+                return
+            }
+        }
+    }
     function rowAt(y) {
         if(queueView.height<=0)return -1
         return queueView.indexAt(queueView.contentX+queueView.width/2,queueView.contentY+Math.max(1,Math.min(queueView.height-1,y)))
@@ -38,8 +85,23 @@ DeejayPage {
         if(allowed&&from!==to&&to>=0&&from!==engine.queueIndex)engine.moveQueueItem(from,to,expected)
     }
     onCanDragChanged: if(!canDrag)cancelDrag()
-    onStatusChanged: if(status!==PageStatus.Active)cancelDrag()
+    onStatusChanged: {
+        if (status !== PageStatus.Active) cancelDrag()
+        else if (moveNextAnchor) moveNextRestore.restart()
+    }
     Connections { target: engine; onQueueChanged: page.cancelDrag() }
+    Connections {
+        target: engine
+        onQueueMoveNextAboutToChange: {
+            page.captureMoveNextAnchor(from, to)
+            if (page.moveNextAnchor && page.status === PageStatus.Active) moveNextRestore.restart()
+        }
+    }
+    Timer {
+        id: moveNextRestore
+        interval: 0
+        onTriggered: if (page.status === PageStatus.Active) page.restoreMoveNextAnchor()
+    }
     Timer {
         interval: 35; repeat: true; running: page.dragging
         onTriggered: {
@@ -73,6 +135,7 @@ DeejayPage {
         }
         delegate: ListItem {
             id: row; width: queueView.width; contentHeight: Math.max(Theme.itemSizeSmall*0.85,(Theme.itemSizeMedium+Theme.paddingSmall)*engine.uiDensityScale,queueWords.implicitHeight+2*Theme.paddingSmall*engine.uiDensityScale,art.height+Theme.paddingSmall*engine.uiDensityScale)
+            readonly property int viewportRow: index
             property bool isCurrent: index===engine.queueIndex
             property bool removable: page.editable&&!isCurrent
             property bool movable: page.editable&&!isCurrent

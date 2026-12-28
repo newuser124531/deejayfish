@@ -22,6 +22,49 @@ ctx.canDrag=true;ctx.queueView.contentY=200;ctx.queueView.height=300;ctx.beginDr
 ctx.queueView.contentY=0;ctx.queueView.height=500;assert.strictEqual(ctx.beginDrag(30),true);ctx.finishDrag(150);assert.deepStrictEqual(moves[3],[0,1,queue[0]]); // move past current
 assert.strictEqual(ctx.beginDrag(150),false);
 console.log('Queue grip drag, both directions across current, duplicate occurrence, scrolling and cancellation fixtures passed.');
+
+function checkMoveNextViewport(from,to,scroll,expectedAnchor,height=160) {
+    let rows=Array.from({length:100},(_,occurrence)=>({occurrence,height:36+occurrence%4,
+        track:{id:'duplicate-song'}}));
+    function layout() {
+        let y=24; // The queue has a header and rows can have different heights.
+        return rows.map(({occurrence,height},viewportRow)=>{
+            const item={occurrence,viewportRow,y,height};
+            y+=height;
+            return item;
+        });
+    }
+    const view={count:rows.length,originY:0,height,contentY:scroll,
+        contentItem:{children:layout()},forceLayout(){},
+        positionViewAtIndex(index,mode) {
+            assert.strictEqual(mode,1);
+            this.contentY=this.contentItem.children[index].y;
+        }};
+    view.contentHeight=rows.reduce((sum,row)=>sum+row.height,24);
+    const page=vm.createContext({moveNextAnchor:null,queueView:view,ListView:{Beginning:1}});
+    install(q,page,['rowAfterMove','captureMoveNextAnchor','restoreMoveNextAnchor']);
+    const originalItem=view.contentItem.children[expectedAnchor];
+    const fallback=height<originalItem.height &&
+        (originalItem.y>=scroll+height || originalItem.y+originalItem.height<=scroll);
+    const offset=fallback?0:originalItem.y-scroll;
+    page.captureMoveNextAnchor(from,to);
+    assert(page.moveNextAnchor);
+    rows.splice(to,0,rows.splice(from,1)[0]);
+    view.contentY=0; // Qt can reset the viewport when the list-valued model changes.
+    view.contentItem.children=layout();
+    const anchored=view.contentItem.children[page.moveNextAnchor.row];
+    assert.strictEqual(anchored.occurrence,expectedAnchor);
+    page.restoreMoveNextAnchor();
+    assert.strictEqual(view.contentY,Math.max(0,Math.min(view.contentHeight-view.height,anchored.y-offset)));
+    assert.strictEqual(page.moveNextAnchor,null);
+}
+checkMoveNextViewport(80,10,24+20*150+6,81); // First visible song moves far above the viewport.
+checkMoveNextViewport(80,10,24+20*150-4,79); // A partially visible neighbour stays at its offset.
+checkMoveNextViewport(10,85,24+20*150+6,80); // Move an earlier song across the active viewport.
+checkMoveNextViewport(80,10,24+20*150+6,81,20); // Only the moved song was visible.
+checkMoveNextViewport(98,10,3614,95); // At the bottom, clamp to the scrollable range.
+console.log('Move to play next retains the visible occurrence and offset, including identical songs.');
+
 const n=source('qml/pages/NativeLoginPage.qml');
 let requests=[],logins=[],pops=0;
 const timer=()=>({running:false,restart(){this.running=true},stop(){this.running=false}});

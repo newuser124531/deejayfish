@@ -1359,6 +1359,7 @@ void Engine::processQueueEdits(){
     const bool playNext=edit.kind==QueueEdit::PlayNext;
     const bool stopFlow=edit.kind==QueueEdit::Clear;
     const bool remove=edit.kind==QueueEdit::Remove;
+    const bool moveNext=edit.kind==QueueEdit::MoveNext;
     const bool displayedOrder=shuffle_&&!offlineMode_&&!add&&!stopFlow;
     if(!add&&!stopFlow&&(edit.original!=queue_||edit.source==playingIndex)){
         queueEdits_.removeFirst();
@@ -1399,7 +1400,7 @@ void Engine::processQueueEdits(){
             newIndex=playingIndex-(edit.source<playingIndex?1:0);
             confirmation="Removed from queue";
         }else{
-            if(edit.kind==QueueEdit::MoveNext){
+            if(moveNext){
                 const int current=queueIndex();
                 to=from<current?current:current+1;
             }else{
@@ -1422,6 +1423,7 @@ void Engine::processQueueEdits(){
     }
     if(offlineMode_){
         queueEdits_.removeFirst();
+        if(moveNext)emit queueMoveNextAboutToChange(from,to);
         queue_=updated;index_=newIndex;if(stopFlow)flow_=false;
         emit queueChanged();setMessage(confirmation);
         return;
@@ -1439,7 +1441,7 @@ void Engine::processQueueEdits(){
             result=SFReplaceQueue(q.data(),newIndex,playingIndex);
         }
         return QVariantMap{{"queueEditResult",result}};
-    },[this,updated,newIndex,stopFlow,confirmation](const QVariantMap &result){
+    },[this,updated,newIndex,stopFlow,confirmation,moveNext,from,to](const QVariantMap &result){
         switching_=false;
         if(queueEdits_.isEmpty()){poll();return;}
         const int outcome=result.value("queueEditResult").toInt();
@@ -1454,6 +1456,7 @@ void Engine::processQueueEdits(){
         queueEdits_.removeFirst();
         if(outcome!=1){poll();setMessage("Could not update the queue");return;}
         if(stopFlow)cancelRecovery();
+        if(moveNext)emit queueMoveNextAboutToChange(from,to);
         queue_=updated;index_=newIndex;if(stopFlow)flow_=false;
         updateQueueOrder();emit queueChanged();poll();setMessage(confirmation);
     },true,&playbackPool_);

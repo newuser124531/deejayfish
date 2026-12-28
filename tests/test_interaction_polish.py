@@ -15,6 +15,16 @@ class InteractionPolishTests(unittest.TestCase):
         self.assertIn('Remove from queue',s)
         self.assertIn('modelData.durationMs',s)
         self.assertNotIn('engine.moveQueueItem',s.split('function updateDrag(y)',1)[1].split('function cancelDrag()',1)[0])
+    def test_move_next_capture_is_scoped_to_successful_queue_move(self):
+        s=src('src/engine.cpp').split('void Engine::processQueueEdits()',1)[1].split('void Engine::removeOffline(',1)[0]
+        capture='if(moveNext)emit queueMoveNextAboutToChange(from,to);'
+        self.assertIn('const bool moveNext=edit.kind==QueueEdit::MoveNext;',s)
+        self.assertEqual(s.count(capture),2)
+        self.assertIn(capture+'\n        queue_=updated;',s)
+        self.assertLess(s.index('if(outcome!=1)'),s.rindex(capture))
+        page=src('qml/pages/QueuePage.qml')
+        self.assertIn('onQueueMoveNextAboutToChange:',page)
+        self.assertNotIn('captureMoveNextAnchor',page.split('onQueueChanged:',1)[1].split('onQueueMoveNextAboutToChange:',1)[0])
     def test_podcast_shelf_and_inline_favourite(self):
         s=src('qml/pages/BrowsePage.qml')
         self.assertIn('engine.request(kind==="podcasts"&&!q?"favoritePodcasts":kind,q)',s)
