@@ -21,8 +21,8 @@ static int runApplication(int argc, char *argv[], bool &restart)
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     app->setOrganizationName(QStringLiteral("org.opendeezer.sailfish"));
     app->setApplicationName(QStringLiteral("OpenDeezer"));
-    app->setApplicationVersion(QStringLiteral("1.1.23"));
-    app->setApplicationDisplayName(QStringLiteral("DeejayFish"));
+    app->setApplicationVersion(QStringLiteral("1.1.24"));
+    app->setApplicationDisplayName(QStringLiteral("Newuser Deejay D"));
     qmlRegisterType<Player>("OpenDeezer.Diagnostics", 1, 0, "DiagnosticPlayer");
 
     LinkBridge links;
@@ -52,7 +52,7 @@ static int runApplication(int argc, char *argv[], bool &restart)
     if (!linkRegistered && !launchUrl.isEmpty())
         return LinkBridge::forward(launchUrl) ? 0 : 3;
     if (!linkRegistered)
-        qWarning("DeejayFish: could not register the link receiver");
+        qWarning("Newuser Deejay D: could not register the link receiver");
 
     Engine engine;
     QScopedPointer<QQuickView> view(SailfishApp::createView());
@@ -117,7 +117,7 @@ int main(int argc, char *argv[])
         DeejayFishLifecycle::replaceImage("/usr/bin/harbour-deejayfish");
         // If this platform disallows re-exec, exit safely; the saved selection
         // (or signed-out state) is recovered by opening the normal launcher.
-        std::fputs("DeejayFish: automatic relaunch unavailable; reopen from the launcher.\n",stderr);
+        std::fputs("Newuser Deejay D: automatic relaunch unavailable; reopen from the launcher.\n",stderr);
         return 1;
     }
     return result;

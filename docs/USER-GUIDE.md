@@ -1,13 +1,13 @@
-# DeejayFish user guide
+# Newuser Deejay D user guide
 
-DeejayFish is an unofficial native Deezer client for Sailfish OS. Sign in with a valid paid Deezer subscription to listen. Songs saved for offline playback remain in the encrypted app cache and cannot be exported.
+Newuser Deejay D is an unofficial native Deezer client for Sailfish OS. Sign in with a valid paid Deezer subscription to listen. Songs saved for offline playback remain in the encrypted app cache and cannot be exported.
 
 [Installation](INSTALLATION.md) · [Screenshot gallery](SCREENSHOTS.md)
 
 ## Sign in and switch profiles
 
 1. Open **Settings → Accounts and profiles** and choose **Sign in**.
-2. Complete the Deezer sign-in in the private browser. Tap **Finish sign-in** to return to DeejayFish.
+2. Complete the Deezer sign-in in the private browser. Tap **Finish sign-in** to return to Newuser Deejay D.
 3. To use an authorised linked Family profile, choose **Switch profile** from Home or Settings. The app restarts with that profile’s library and downloads.
 
 Linked profiles require an online check at startup. They block tracks marked explicit or with unknown ratings and have limited podcast and radio access. Signing out removes the session and locks retained offline music. Sign in online with the same account to regain access.
@@ -30,13 +30,13 @@ Sort saved collections by date or name. In **Albums**, use the list and grid but
 
 Choose **Download for offline listening** from a song, album or playlist’s action menu. In **Downloads**, you can browse saved songs, albums, artists and playlists. Use **Download queue** to pause, resume, reorder, cancel or retry transfers.
 
-The main profile can use previously saved music offline for up to 30 days after successful verification of the paid account. **Share Deezer link** shares the URL for the item. Playback of downloaded music takes place inside DeejayFish.
+The main profile can use previously saved music offline for up to 30 days after successful verification of the paid account. **Share Deezer link** shares the URL for the item. Playback of downloaded music takes place inside Newuser Deejay D.
 
-With playback stopped and downloads paused, open **Settings → Downloads → Manage storage**. Choose **Phone storage**, or tap the mounted ext4 card and browse to the folder you want. You can enter a new folder name inside the folder shown. DeejayFish stores the current profile’s encrypted audio in a private subfolder there. After you confirm the move, the app restarts once and shows how much audio has been verified. You can cancel the copy from Home before the app switches to the new folder. Its sign-in and library files stay on your phone. Close DeejayFish before ejecting the card in Sailfish. If it was removed while the app was open, insert the same card and choose **Reconnect microSD card** in Manage storage.
+With playback stopped and downloads paused, open **Settings → Downloads → Manage storage**. Choose **Phone storage**, or tap the mounted ext4 card and browse to the folder you want. You can enter a new folder name inside the folder shown. Newuser Deejay D stores the current profile’s encrypted audio in a private subfolder there. After you confirm the move, the app restarts once and shows how much audio has been verified. You can cancel the copy from Home before the app switches to the new folder. Its sign-in and library files stay on your phone. Close Newuser Deejay D before ejecting the card in Sailfish. If it was removed while the app was open, insert the same card and choose **Reconnect microSD card** in Manage storage.
 
 ## Open a Deezer link
 
-In Sailfish’s **Open link** chooser, select **DeejayFish**. The app opens the linked song, album, artist, playlist or supported podcast. A song opens on its own page. Tap **Play** to listen. If sign-in is needed, the app keeps the link and opens it after restoring the session.
+In Sailfish’s **Open link** chooser, select **Deejay D**. The app opens the linked song, album, artist, playlist or supported podcast. A song opens on its own page. Tap **Play** to listen. If sign-in is needed, the app keeps the link and opens it after restoring the session.
 
 Supported Deezer short links resolve automatically. If a link cannot be resolved, select **Retry** or **Open in browser**. To open a link from the clipboard, use **Settings → Link handling → Open copied link**. Some apps open links in their own browser and skip the Sailfish chooser.
 

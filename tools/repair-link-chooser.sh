@@ -3,7 +3,7 @@
 set -eu
 umask 077
 
-fail() { printf 'DeejayFish: %s\n' "$*" >&2; exit 1; }
+fail() { printf 'Newuser Deejay D: %s\n' "$*" >&2; exit 1; }
 [ "$(id -u)" -ne 0 ] || fail 'Run this as the ordinary Sailfish user.'
 
 case "${1:-}" in
@@ -20,7 +20,7 @@ types='x-scheme-handler/deezer x-url-handler/deezer.com x-url-handler/www.deezer
 user_apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 case "$user_apps" in /*) ;; *) fail 'The user application directory is not absolute.';; esac
 if [ "$remove" = no ]; then
-    grep -Fxq 'Exec=/usr/bin/harbour-deejayfish %U' "$installed" || fail 'Install DeejayFish first.'
+    grep -Fxq 'Exec=/usr/bin/harbour-deejayfish %U' "$installed" || fail 'Install Newuser Deejay D first.'
     mkdir -p "$user_apps"
 elif [ ! -d "$user_apps" ]; then
     exit 0
@@ -117,5 +117,5 @@ elif [ "$remove" = no ]; then
     mv -f "$work/mimeinfo.cache" "$user_cache"
 fi
 if [ "$remove" = no ]; then
-    printf 'Registered DeejayFish in the user chooser cache.\n'
+    printf 'Registered Newuser Deejay D in the user chooser cache.\n'
 fi

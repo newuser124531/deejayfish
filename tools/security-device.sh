@@ -55,7 +55,7 @@ find_app_pid(){
  [ -n "$found" ] || return 1
  printf '%s\n' "$found"
 }
-pid=$(find_app_pid) || { echo 'UNVERIFIED unique running executable not observable; open DeejayFish with Cast off and repeat'; exit 2; }
+pid=$(find_app_pid) || { echo 'UNVERIFIED unique running executable not observable; open Newuser Deejay D with Cast off and repeat'; exit 2; }
 printf 'Process security flags (not proof of Sailjail isolation):\n'
 if ! awk '/^(NoNewPrivs|Seccomp|CapEff):/{print; n++} END{exit n!=3}' "/proc/$pid/status"; then
  echo 'UNVERIFIED process security flags'; fail=1

@@ -42,9 +42,9 @@ printf 'Session bus: '
 if services=$(dbus-send --session --print-reply --dest=org.freedesktop.DBus \
     /org/freedesktop/DBus org.freedesktop.DBus.ListActivatableNames 2>/dev/null); then
     if printf '%s\n' "$services" | grep -Fq "\"$service\""; then
-        printf '%s\n' 'DeejayFish is activatable'
+        printf '%s\n' 'Newuser Deejay D is activatable'
     else
-        printf '%s\n' 'DeejayFish is missing from the activatable services'
+        printf '%s\n' 'Newuser Deejay D is missing from the activatable services'
     fi
 else
     printf '%s\n' 'could not query activation'

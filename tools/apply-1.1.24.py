@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Apply the verified 1.1.23 inventory to the published 1.1.22 commit."""
+"""Apply the verified 1.1.24 inventory to the published 1.1.23 commit."""
 import argparse
 import hashlib
 import shutil
 import subprocess
 from pathlib import Path, PurePosixPath
 ROOT=Path(__file__).resolve().parents[1]
-BASE_COMMIT='1808a3750a5a4ad03f293894718fde0d752a870e'
-BASE_MANIFEST='7fe92cb3863e0c7e020e3e9a4cf63d189791f86570f13d9d2b340eb62e340087'
+BASE_COMMIT='a847b3a90185c63f8a10d7eb3d21fb450d5250ea'
+BASE_MANIFEST='2f27a01ddb114ea8cd25148feaf1bda74d1836cd5d219be9bcc3218e3b22652c'
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def git(root,*args):return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
 def inventory(root):
@@ -23,8 +23,8 @@ def inventory(root):
 def apply(repo,check):
     repo=repo.resolve()
     if Path(git(repo,'rev-parse','--show-toplevel')).resolve()!=repo or git(repo,'status','--porcelain') or git(repo,'rev-parse','HEAD')!=BASE_COMMIT:
-        raise ValueError('Expected a clean checkout at the published 1.1.22 commit')
-    if digest(repo/'SOURCE-SHA256SUMS')!=BASE_MANIFEST:raise ValueError('Expected the published 1.1.22 source manifest')
+        raise ValueError('Expected a clean checkout at the published 1.1.23 commit')
+    if digest(repo/'SOURCE-SHA256SUMS')!=BASE_MANIFEST:raise ValueError('Expected the published 1.1.23 source manifest')
     before=inventory(repo);after=inventory(ROOT)
     if set(git(repo,'ls-files','-z').rstrip('\0').split('\0'))!=before:raise ValueError('Tracked paths differ from the base release inventory')
     # Refuse collisions with ignored files or directories, not just untracked ones.
@@ -32,12 +32,12 @@ def apply(repo,check):
         target=repo/name
         if target.exists() or target.is_symlink() or any(p.is_symlink() for p in target.parents if p!=repo):raise ValueError('Destination already exists or has a linked parent: '+name)
     changed={name for name in after if name not in before or digest(ROOT/name)!=digest(repo/name)}
-    if check:print('Verified 1.1.22 checkout; %d files to update, %d to remove.'%(len(changed),len(before-after)));return
+    if check:print('Verified 1.1.23 checkout; %d files to update, %d to remove.'%(len(changed),len(before-after)));return
     for name in sorted(before-after):(repo/name).unlink()
     for name in sorted(changed):
         dest=repo/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/name,dest)
     if inventory(repo)!=after:raise ValueError('Post-apply verification failed')
-    print('Applied and verified 1.1.23:',repo)
+    print('Applied and verified 1.1.24:',repo)
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');parser.add_argument('repo',type=Path);args=parser.parse_args()
     try:apply(args.repo,args.check)

@@ -26,7 +26,7 @@ final class Login: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         content.addSubview(bar); content.addSubview(view)
         NSLayoutConstraint.activate([bar.topAnchor.constraint(equalTo:content.topAnchor,constant:12),bar.leadingAnchor.constraint(equalTo:content.leadingAnchor,constant:12),bar.trailingAnchor.constraint(equalTo:content.trailingAnchor,constant:-12),view.topAnchor.constraint(equalTo:bar.bottomAnchor,constant:12),view.bottomAnchor.constraint(equalTo:content.bottomAnchor),view.leadingAnchor.constraint(equalTo:content.leadingAnchor),view.trailingAnchor.constraint(equalTo:content.trailingAnchor)])
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:960,height:720),styleMask:[.titled,.closable,.resizable],backing:.buffered,defer:false)
-        window.title = "DeejayFish — private sign-in"; window.contentView=content; window.center(); window.makeKeyAndOrderFront(nil)
+        window.title = "Newuser Deejay D — private sign-in"; window.contentView=content; window.center(); window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps:true)
         view.load(URLRequest(url:URL(string:"https://www.deezer.com/login")!))
     }
@@ -58,7 +58,7 @@ final class Login: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
             let remote = #"set -eu; umask 077; d="$HOME/.local/share/org.opendeezer.sailfish/OpenDeezer"; test -d "$d" && test ! -L "$d" && test ! -e "$d/session" && test ! -L "$d/session" && test ! -e "$d/session-inbox" && test ! -L "$d/session-inbox"; t=$(mktemp "$d/.session-inbox.XXXXXX"); trap 'rm -f "$t"' EXIT; cat > "$t"; test "$(wc -c < "$t")" -le 4096 && test -s "$t"; chmod 600 "$t"; ln "$t" "$d/session-inbox""#
             p.arguments=["-o","BatchMode=yes","-S",self.socket,self.target,remote]
             let input=Pipe();p.standardInput=input;p.standardOutput=FileHandle.nullDevice;p.standardError=FileHandle.nullDevice
-            p.terminationHandler={ p in DispatchQueue.main.async { self.message.stringValue=p.terminationStatus==0 ? "Transferred. Select Import Mac sign-in in DeejayFish." : "Transfer failed; no existing account was replaced."; if p.terminationStatus != 0 {self.send.isEnabled=true} } }
+            p.terminationHandler={ p in DispatchQueue.main.async { self.message.stringValue=p.terminationStatus==0 ? "Transferred. Select Import Mac sign-in in Newuser Deejay D." : "Transfer failed; no existing account was replaced."; if p.terminationStatus != 0 {self.send.isEnabled=true} } }
             do { try p.run(); input.fileHandleForWriting.write(Data(secret.utf8)); input.fileHandleForWriting.closeFile() } catch {self.message.stringValue="SSH transfer failed."; self.send.isEnabled=true}
         }
     }

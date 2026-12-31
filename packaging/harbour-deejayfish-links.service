@@ -1,5 +1,5 @@
 [Unit]
-Description=Register DeejayFish links for the Sailfish session
+Description=Register Newuser Deejay D links for the Sailfish session
 After=pre-user-session.target
 PartOf=user-session.target
 

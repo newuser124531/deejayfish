@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the selected DeejayFish SVG into Sailfish launcher and cover sizes (optional CairoSVG)."""
+"""Render the selected Newuser Deejay D SVG into Sailfish launcher and cover sizes (optional CairoSVG)."""
 from pathlib import Path
 from shutil import copyfile
 import cairosvg

@@ -20,7 +20,7 @@ find_app_pid(){
  [ -n "$found" ] || return 1
  printf '%s\n' "$found"
 }
-pid=$(find_app_pid) || { echo 'Open DeejayFish; a unique running executable must be observable' >&2; exit 1; }
+pid=$(find_app_pid) || { echo 'Open Newuser Deejay D; a unique running executable must be observable' >&2; exit 1; }
 hz=$(getconf CLK_TCK)
 read_stats(){ awk '{sub(/^.*\) /, ""); print $12+$13, $20}' "/proc/$pid/stat"; }
 battery(){ for d in /sys/class/power_supply/*; do if [ -r "$d/type" ] && [ "$(cat "$d/type")" = Battery ]; then for f in capacity status charge_now energy_now current_now voltage_now; do if [ -r "$d/$f" ]; then printf '%s: ' "$f"; cat "$d/$f"; fi; done; break; fi; done; }

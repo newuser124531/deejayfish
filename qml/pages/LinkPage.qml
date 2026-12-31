@@ -235,7 +235,7 @@ DeejayPage {
             }
 
             ActionRow {
-                title: I18n.t(engine.uiLanguage, page.externalRequest ? "Retry" : "Open in DeejayFish")
+                title: I18n.t(engine.uiLanguage, page.externalRequest ? "Retry" : "Open in Deejay D")
                 glyph: "icon-m-play"
                 navigate: false
                 visible: !page.externalRequest || page.errorText.length > 0

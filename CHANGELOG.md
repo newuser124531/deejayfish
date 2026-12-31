@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.24
+
+- Rename the project to Newuser Deejay D and show **Deejay D** in the Sailfish launcher and link chooser.
+- Use the vinyl-record artwork in the launcher and app cover. Keep the existing package ID and storage paths for in-place updates.
+
 ## 1.1.23
 
 - Keep the queue at the same scroll position when using **Move to play next**.

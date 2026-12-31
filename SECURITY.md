@@ -1,6 +1,6 @@
 # Security policy
 
-DeejayFish is privately maintained. Report security concerns privately to the maintainer. Do not include passwords, session credentials, private media or raw authenticated logs.
+Newuser Deejay D is privately maintained. Report security concerns privately to the maintainer. Do not include passwords, session credentials, private media or raw authenticated logs.
 
 ## Access boundaries
 

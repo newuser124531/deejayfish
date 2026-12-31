@@ -21,7 +21,7 @@ class HomeAndLocalesTests(unittest.TestCase):
         self.assertEqual(set(messages),set(expected)-{'en'})
         keys=set(messages['pt']);self.assertGreaterEqual(len(keys),219)
         for code,strings in messages.items():
-            self.assertTrue({"Songs","Saved artists","Privacy and local data","Clear local history","Open in DeejayFish"}.issubset(strings),code)
+            self.assertTrue({"Songs","Saved artists","Privacy and local data","Clear local history","Open in Deejay D"}.issubset(strings),code)
             self.assertEqual(set(strings),keys,code)
             self.assertEqual(set(strings),keys,code)
             self.assertTrue(all(isinstance(s,str) and s.strip() for s in strings.values()),code)

@@ -60,7 +60,7 @@ Dialog {
             Label {
                 x: Theme.horizontalPageMargin; width: parent.width - 2 * x
                 wrapMode: Text.Wrap; color: Theme.secondaryColor
-                text: I18n.t(engine.uiLanguage, "Moving storage copies your offline audio. DeejayFish restarts during the move.")
+                text: I18n.t(engine.uiLanguage, "Moving storage copies your offline audio. Newuser Deejay D restarts during the move.")
             }
             ActionRow {
                 visible: dialog.folder.length > 0

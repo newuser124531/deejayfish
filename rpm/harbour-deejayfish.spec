@@ -1,6 +1,6 @@
 Name: harbour-deejayfish
 Summary: Unofficial Deezer client for Sailfish OS
-Version: 1.1.23
+Version: 1.1.24
 Release: 1
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
@@ -36,7 +36,7 @@ Conflicts: harbour-opendeezer
 %description
 Unofficial Deezer client for Sailfish OS. Browse and play music, use native
 media controls, and save music for offline listening. Podcasts and radio are
-available where supported. DeejayFish uses the OpenDeezer engine.
+available where supported. Newuser Deejay D uses the OpenDeezer engine.
 
 %pre
 # Refuse updates while the executable is active; never kill the process.
@@ -44,7 +44,7 @@ for link in /proc/[0-9]*/exe; do
     target=$(readlink "$link" 2>/dev/null) || continue
     case "$target" in
         /usr/bin/harbour-deejayfish|/usr/bin/harbour-deejayfish\ \(deleted\))
-            echo 'Close DeejayFish before installing.' >&2
+            echo 'Close Deejay D before installing.' >&2
             exit 1;;
     esac
 done
@@ -100,7 +100,7 @@ ln -s ../%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/user-sess
 %{_bindir}/systemd-run --quiet --no-block --service-type=oneshot \
     --property=TimeoutStartSec=30s --property=TimeoutStopSec=3s \
     /bin/sh %{_datadir}/%{name}/tools/refresh-link-chooser.sh register ||
-    echo 'DeejayFish: chooser registration will retry at the next Sailfish login.' >&2
+    echo 'Newuser Deejay D: chooser registration will retry at the next Sailfish login.' >&2
 
 %preun
 if [ "$1" -eq 0 ]; then
@@ -108,7 +108,7 @@ if [ "$1" -eq 0 ]; then
     %{_bindir}/systemd-run --quiet --wait --service-type=oneshot \
         --property=TimeoutStartSec=20s --property=TimeoutStopSec=3s \
         /bin/sh %{_datadir}/%{name}/tools/refresh-link-chooser.sh unregister ||
-        echo 'DeejayFish: could not remove the active session chooser registration.' >&2
+        echo 'Newuser Deejay D: could not remove the active session chooser registration.' >&2
 fi
 
 %postun
@@ -116,7 +116,7 @@ if [ "$1" -eq 0 ]; then
     %{_bindir}/systemd-run --quiet --no-block --service-type=oneshot \
         --property=TimeoutStartSec=10s --property=TimeoutStopSec=3s \
         %{_bindir}/update-desktop-database %{_datadir}/applications ||
-        echo 'DeejayFish: application MIME cache refresh could not be queued.' >&2
+        echo 'Newuser Deejay D: application MIME cache refresh could not be queued.' >&2
 fi
 
 %triggerun -- %{name} = 1.1.11
@@ -128,7 +128,7 @@ rpm_start=$(awk '$2 == "(rpm)" { print $22 }' /proc/"$rpm_pid"/stat 2>/dev/null)
 %{_bindir}/systemd-run --quiet --no-block --service-type=oneshot \
     --property=TimeoutStartSec=40s --property=TimeoutStopSec=3s \
     %{_libexecdir}/%{name}/finish-legacy-cleanup "$rpm_pid" "$rpm_start" ||
-    echo 'DeejayFish: could not start the 1.1.11 upgrade helper.' >&2
+    echo 'Newuser Deejay D: could not start the 1.1.11 upgrade helper.' >&2
 
 %files
 %license LICENSE LICENSE.bootstrap build/core/upstream-LICENSE

@@ -9,7 +9,7 @@ DeejayPage {
         MusicMenu {onActionsRequested:pageStack.push(Qt.resolvedUrl("AppActionsPage.qml"))}
         Column {id:col;width:parent.width;spacing:Theme.paddingMedium
             PageHeader {title:I18n.t(engine.uiLanguage,"Sleep timer")}
-            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;text:engine.sleepSeconds>0?"Pause in "+engine.timeLabel(engine.sleepSeconds*1000):"Choose when to pause playback. The timer runs while DeejayFish remains open, including in the background.";color:Theme.secondaryColor}
+            Label {x:Theme.horizontalPageMargin;width:parent.width-2*x;wrapMode:Text.Wrap;text:engine.sleepSeconds>0?"Pause in "+engine.timeLabel(engine.sleepSeconds*1000):"Choose when to pause playback. The timer runs while Newuser Deejay D remains open, including in the background.";color:Theme.secondaryColor}
             Repeater {model:[15,30,45,60,90,120];ActionRow {title:modelData+" minutes";glyph:"icon-m-timer";navigate:false;onClicked:engine.setSleepTimer(modelData)}}
             ActionRow {title:"Cancel timer";glyph:"icon-m-close";navigate:false;enabled:engine.sleepSeconds>0;onClicked:engine.setSleepTimer(0)}
         }
