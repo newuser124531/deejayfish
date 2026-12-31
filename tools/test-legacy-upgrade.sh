@@ -25,6 +25,7 @@ latest=harbour-deejayfish-1.1.19-1.2612221333.aarch64.rpm
 current_stable=harbour-deejayfish-1.1.20-1.2612230853.aarch64.rpm
 previous_candidate=harbour-deejayfish-1.1.22-1.2612260821.aarch64.rpm
 latest_candidate=harbour-deejayfish-1.1.23-1.2612281233.aarch64.rpm
+network_base=harbour-deejayfish-1.1.24-1.2612312127.aarch64.rpm
 rm -f "$rpm_dir/.verified-upgrades-sha256"
 fetch_old() {
     curl -fLSs --retry 2 --max-time 60 "$origin/v$1/$2" -o "$work/$2"
@@ -39,11 +40,12 @@ fetch_old 1.1.19 "$latest" c6d51aafb77640b00c7f9fdf73664a0a784e546d27652606b538d
 fetch_old 1.1.20 "$current_stable" adce7d95ace9c27c02dc425be950bf426b5ef61598b3cb46184edbaa1495666f
 fetch_old 1.1.22 "$previous_candidate" 3be80d6c849ba552376cb68eabfacad7054965a2e98e33978ef7b7cc7b1137d1
 fetch_old 1.1.23 "$latest_candidate" 24407fd49e80cd1939cf624704baa7a8bbb4bf0edd260a7ea5598417c3f4f045
+fetch_old 1.1.24 "$network_base" a6a8677c6c24f7c2b0c2dcad461971df6ca8810484b5bad226e85741681af33d
 cat >"$work/test.sh" <<'CONTAINER'
 set -eu
 old_version=$1
 expected_triggers=$2
-test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-new.rpm)" = "harbour-deejayfish 1.1.24 aarch64"
+test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-new.rpm)" = "harbour-deejayfish 1.1.25 aarch64"
 test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /upgrade-old.rpm)" = "harbour-deejayfish $old_version aarch64"
 # Nothing installed outside this container is touched. Install the original
 # header so RPM itself runs the exact outgoing scriptlet during the upgrade.
@@ -65,21 +67,21 @@ done
 SYSTEMD
 chmod 0755 /usr/bin/systemd-run
 rpm -Uvh --nodeps /upgrade-new.rpm
-test "$(rpm -q --qf '%{VERSION}\n' harbour-deejayfish)" = 1.1.24
+test "$(rpm -q --qf '%{VERSION}\n' harbour-deejayfish)" = 1.1.25
 grep -Fxq "Name=Deejay D" /usr/share/applications/harbour-deejayfish.desktop
 test "$(grep -Ec '^--quiet --no-block .*finish-legacy-cleanup [0-9]+ [0-9]+$' /tmp/deejayfish-systemd-jobs || :)" -eq "$expected_triggers"
 test "$(grep -c 'finish-legacy-cleanup' /tmp/deejayfish-systemd-jobs || :)" -eq "$expected_triggers"
 test "$(grep -Ec '^--quiet --no-block .*refresh-link-chooser.sh register$' /tmp/deejayfish-systemd-jobs || :)" -eq 1
-printf 'Published %s header → 1.1.24 RPM: upgrade passed with %s legacy migration job(s).\n' "$old_version" "$expected_triggers"
+printf 'Published %s header → 1.1.25 RPM: upgrade passed with %s legacy migration job(s).\n' "$old_version" "$expected_triggers"
 CONTAINER
-python3 - "$container" "$work" "$legacy" "$previous" "$stable" "$current" "$prerelease" "$latest" "$current_stable" "$previous_candidate" "$latest_candidate" "$rpm_path" "$image" <<'PY'
+python3 - "$container" "$work" "$legacy" "$previous" "$stable" "$current" "$prerelease" "$latest" "$current_stable" "$previous_candidate" "$latest_candidate" "$network_base" "$rpm_path" "$image" <<'PY'
 import hashlib
 import pathlib
 import subprocess
 import sys
 import tempfile
 
-container, directory, legacy, previous, stable, current, prerelease, latest, current_stable, previous_candidate, latest_candidate, rpm_path, image = sys.argv[1:]
+container, directory, legacy, previous, stable, current, prerelease, latest, current_stable, previous_candidate, latest_candidate, network_base, rpm_path, image = sys.argv[1:]
 base = pathlib.Path(directory).resolve()
 rpm = pathlib.Path(rpm_path)
 digest = hashlib.sha256(rpm.read_bytes()).hexdigest()
@@ -93,6 +95,7 @@ upgrades = (
     (current_stable, '1.1.20', '0'),
     (previous_candidate, '1.1.22', '0'),
     (latest_candidate, '1.1.23', '0'),
+    (network_base, '1.1.24', '0'),
 )
 for old, version, triggers in upgrades:
     command = [

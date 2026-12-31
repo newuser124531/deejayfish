@@ -18,7 +18,7 @@ Item {
     BackgroundItem {
         anchors.left: parent.left; anchors.right: previous.left; height: parent.height
         onClicked: mini.openPlayer()
-        Artwork { id: art; x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; width: Theme.itemSizeSmall; height: width; artworkUrl: engine.current.artworkUrl || ""; networkAllowed: engine.connected }
+        Artwork { id: art; x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; width: Theme.itemSizeSmall; height: width; retryOnReconnect: true; artworkUrl: engine.current.artworkUrl || ""; networkAllowed: engine.connected }
         Column {
             id: miniWords
             anchors.left: art.right; anchors.leftMargin: Theme.paddingSmall; anchors.right: parent.right; anchors.rightMargin: Theme.paddingSmall; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.paddingSmall*engine.uiDensityScale/2

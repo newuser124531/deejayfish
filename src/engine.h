@@ -276,6 +276,7 @@ signals:
     void artistsChanged(); void settingsChanged();
     void artworkChanged();
     void artworkCached(const QString &url);
+    void networkRouteRestored();
     void pendingChangesChanged();
     void castChanged();
     void pinsChanged(); void sleepChanged();
@@ -324,6 +325,7 @@ private:
     void stageQueueRowEdit(QueueEdit::Kind kind,int row,int destination,const QVariantMap &expected);
     void processQueueEdits();
     QList<QueueEdit> queueEdits_;
+    void updateNetworkRoute();
     void updateDownloadNetwork();
     bool persistDownloads();
     bool replaceDownloads(const QVariantList &next);
@@ -413,6 +415,9 @@ private:
     qlonglong sleepDeadline_=0;
     QVariantList pinned_, downloadExclusions_;
     QNetworkConfigurationManager network_;
+    QString networkRoute_;
+    int networkBearer_=-1, networkRevision_=0;
+    bool networkOnline_=false;
     QThreadPool artworkPool_, datePool_;
     QStringList artworkPending_, playlistPending_;
     QHash<QString,QString> watchedPlaylists_;

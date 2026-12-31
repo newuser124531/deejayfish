@@ -1,25 +1,25 @@
 #!/bin/sh
-# Publish only the curated, newly audited 1.1.24; never read a phone token.
+# Publish only the curated, newly audited 1.1.25; never read a phone token.
 set -eu
 umask 077
 cd "$(dirname "$0")/.."
-[ "$#" -eq 1 ] || { echo 'Usage: sh tools/publish-public-1.1.24-deejayfish.sh CURATED_RELEASE_DIRECTORY' >&2; exit 2; }
+[ "$#" -eq 1 ] || { echo 'Usage: sh tools/publish-public-1.1.25-deejayfish.sh CURATED_RELEASE_DIRECTORY' >&2; exit 2; }
 CURATED=$(cd "$1" && pwd -P)
-TAG=v1.1.24
+TAG=v1.1.25
 RPM=$(PYTHONDONTWRITEBYTECODE=1 python3 -c 'import sys; sys.path.insert(0,"tools"); from select_rpm import select_rpm; from pathlib import Path; p=select_rpm(Path(sys.argv[1])); sys.exit("RPM must be in curated directory root") if p.parent.resolve()!=Path(sys.argv[1]).resolve() else print(p.name)' "$CURATED")
-SOURCE=newuser-deejay-d-1.1.24.zip
-PROV=newuser-deejay-d-1.1.24-build-provenance.zip
+SOURCE=newuser-deejay-d-1.1.25.zip
+PROV=newuser-deejay-d-1.1.25-build-provenance.zip
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || fail 'Repository is not clean.'
-[ "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")" ] || fail 'Publish from the exact 1.1.24 release commit.'
+[ "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")" ] || fail 'Publish from the exact 1.1.25 release commit.'
 OWNER=$(gh api --hostname github.com user --jq .login)
 [ "$OWNER" = newuser124531 ] || fail 'Authenticate as newuser124531 first.'
 REPO="newuser124531/deejayfish"
 [ "$(gh repo view "$REPO" --json visibility --jq .visibility)" = PUBLIC ] || fail 'Repository is not public.'
 [ "$(gh repo view "$REPO" --json nameWithOwner --jq .nameWithOwner)" = "$REPO" ] || fail 'Unexpected repository owner/name.'
 [ "$(git rev-parse "$TAG^{commit}")" = "$(gh api --hostname github.com "repos/$REPO/git/ref/tags/$TAG" --jq .object.sha)" ] || fail 'Remote release tag does not match the local release commit.'
-[ -f "$CURATED/$RPM" ] && [ ! -L "$CURATED/$RPM" ] || fail 'Expected audited 1.1.24 RPM not found.'
-[ -f "$CURATED/$SOURCE" ] && [ ! -L "$CURATED/$SOURCE" ] || fail '1.1.24 source ZIP not found.'
+[ -f "$CURATED/$RPM" ] && [ ! -L "$CURATED/$RPM" ] || fail 'Expected audited 1.1.25 RPM not found.'
+[ -f "$CURATED/$SOURCE" ] && [ ! -L "$CURATED/$SOURCE" ] || fail '1.1.25 source ZIP not found.'
 [ -f "$CURATED/SHA256SUMS" ] && [ ! -L "$CURATED/SHA256SUMS" ] || fail 'Curated checksum manifest not found.'
 (cd "$CURATED" && shasum -a 256 -c SHA256SUMS)
 # Do not publish another source tree under the same build tag.
@@ -55,7 +55,7 @@ cp "$CURATED/$RPM" "$CURATED/$SOURCE" "$STAGE/"
 (cd "$STAGE" && shasum -a 256 "$RPM" "$SOURCE" "$PROV" > SHA256SUMS)
 # Check visibility again immediately before uploading. gh release create refuses an existing tag release.
 [ "$(gh repo view "$REPO" --json visibility --jq .visibility)" = PUBLIC ] || fail 'Repository is not public.'
-gh release create "$TAG" "$STAGE/$RPM" "$STAGE/$SOURCE" "$STAGE/$PROV" "$STAGE/SHA256SUMS" --repo "$REPO" --verify-tag --prerelease --title 'Newuser Deejay D 1.1.24' --notes-file RELEASE-NOTES.md
+gh release create "$TAG" "$STAGE/$RPM" "$STAGE/$SOURCE" "$STAGE/$PROV" "$STAGE/SHA256SUMS" --repo "$REPO" --verify-tag --prerelease --title 'Newuser Deejay D 1.1.25' --notes-file RELEASE-NOTES.md
 [ "$(gh release view "$TAG" --repo "$REPO" --json isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == true)')" = true ] || fail 'Published release is not a public prerelease; inspect GitHub.'
 gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | grep -Fxq "$RPM" || fail 'Published release is missing the ARM64 RPM.'
 gh release view "$TAG" --repo "$REPO" --json url,isDraft,isPrerelease,assets --jq '{url,isDraft,isPrerelease,assets:[.assets[].name]}'

@@ -71,6 +71,8 @@ engine-extension/idle_output.go
 engine-extension/idle_output_test.go
 engine-extension/library_actions.go
 engine-extension/library_actions_test.go
+engine-extension/network_audio_test.go
+engine-extension/network_client_test.go
 engine-extension/next_features.go
 engine-extension/next_features_test.go
 engine-extension/offline_audio_test.go
@@ -91,6 +93,8 @@ engine-extension/sfcast/cast_test.go
 engine-extension/sfcast/dlna.go
 engine-extension/sfdownload/download.go
 engine-extension/sfdownload/download_test.go
+engine-extension/sfnetwork/transport.go
+engine-extension/sfnetwork/transport_test.go
 harbour-deejayfish.desktop
 harbour-deejayfish.pro
 icons/108x108/harbour-deejayfish.png
@@ -220,7 +224,7 @@ tests/test_visual_refinement.py
 tools/LoginMac.swift
 tools/album-identity-preimages.sha256
 tools/album-identity.patch
-tools/apply-1.1.24.py
+tools/apply-1.1.25.py
 tools/build-core.sh
 tools/build-docs-reader.py
 tools/check-device-links.sh
@@ -233,6 +237,8 @@ tools/idle-output-preimages.sha256
 tools/idle-output.patch
 tools/inspect-rpm.sh
 tools/login-mac.sh
+tools/network-handoff-preimages.sha256
+tools/network-handoff.patch
 tools/no-file-export-preimages.sha256
 tools/no-file-export.patch
 tools/offline-replacement-preimages.sha256
@@ -247,7 +253,7 @@ tools/playlist-queue.patch
 tools/prepare-private-repo.py
 tools/profile-client-preimages.sha256
 tools/profile-client.patch
-tools/publish-public-1.1.24-deejayfish.sh
+tools/publish-public-1.1.25-deejayfish.sh
 tools/queue-edit-preimages.sha256
 tools/queue-edit.patch
 tools/queue-handoff-preimages.sha256

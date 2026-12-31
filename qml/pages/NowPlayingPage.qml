@@ -55,7 +55,7 @@ DeejayPage {
                     }
                 }
             }
-            Artwork { anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width-2*Theme.horizontalPageMargin,page.height*0.43); height: width; artworkUrl: engine.current.artworkUrl || ""; networkAllowed: engine.connected }
+            Artwork { anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width-2*Theme.horizontalPageMargin,page.height*0.43); height: width; retryOnReconnect: true; artworkUrl: engine.current.artworkUrl || ""; networkAllowed: engine.connected }
             Item { width: 1; height: Theme.paddingSmall }
             Item { x: Theme.horizontalPageMargin; width: parent.width-2*x; height: Math.max(titleColumn.height,moreButton.height)
                 OverflowButton { id: moreButton; prominent: true; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; enabled: page.hasTrack; onClicked: page.more() }

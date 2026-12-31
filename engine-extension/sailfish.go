@@ -14,9 +14,16 @@ import (
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/config"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
 	"github.com/Cycl0o0/OpenDeezer/v3/internal/mediacache"
+	"github.com/Cycl0o0/OpenDeezer/v3/internal/sfnetwork"
 	"os"
 	"path/filepath"
 )
+
+//export SFNetworkChanged
+func SFNetworkChanged(online C.int) { sfnetwork.Change(online != 0) }
+
+//export SFNetworkStop
+func SFNetworkStop() { sfnetwork.Stop() }
 
 //export SFPrepareNext
 func SFPrepareNext() { prepareQueuedSuccessor() }

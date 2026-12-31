@@ -1,0 +1,136 @@
+diff --git a/internal/audio/player.go b/internal/audio/player.go
+index 6928816..2abee23 100644
+--- a/internal/audio/player.go
++++ b/internal/audio/player.go
+@@ -28,6 +28,7 @@ import (
+ 
+ 	"github.com/Cycl0o0/OpenDeezer/v3/internal/deezer"
+ 	odlog "github.com/Cycl0o0/OpenDeezer/v3/internal/log"
++	"github.com/Cycl0o0/OpenDeezer/v3/internal/sfnetwork"
+ )
+ 
+ // output is the platform audio sink. start() begins pulling PCM via read, which
+@@ -129,9 +130,10 @@ var ErrOffline = errors.New("offline: track not cached and no CDN URL available"
+ // timeouts so a stalled handshake or dead server fails fast, but deliberately
+ // has no Client.Timeout — that would abort long (multi-minute) track/podcast
+ // streams. A stalled mid-body read is unblocked instead by cancelling the
+-// per-source context in kill().
++// per-source context in kill() or by a Sailfish network handoff. A handoff
++// lets download() resume the same source via Range on a fresh connection.
+ var streamHTTPClient = &http.Client{
+-	Transport: &http.Transport{
++	Transport: sfnetwork.NewTransport(&http.Transport{
+ 		Proxy:                 http.ProxyFromEnvironment,
+ 		DialContext:           (&net.Dialer{Timeout: 15 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+ 		ForceAttemptHTTP2:     true,
+@@ -139,7 +141,7 @@ var streamHTTPClient = &http.Client{
+ 		ResponseHeaderTimeout: 30 * time.Second,
+ 		ExpectContinueTimeout: time.Second,
+ 		IdleConnTimeout:       90 * time.Second,
+-	},
++	}),
+ }
+ 
+ // source is one track's pipeline: download+decrypt -> streamBuffer -> decoder ->
+diff --git a/internal/deezer/client.go b/internal/deezer/client.go
+index 6dfd6e0..a9b6c80 100644
+--- a/internal/deezer/client.go
++++ b/internal/deezer/client.go
+@@ -23,6 +23,7 @@ import (
+ 
+ 	odlog "github.com/Cycl0o0/OpenDeezer/v3/internal/log"
+ 	"github.com/Cycl0o0/OpenDeezer/v3/internal/mediacache"
++	"github.com/Cycl0o0/OpenDeezer/v3/internal/sfnetwork"
+ )
+ 
+ // ErrARLExpired is returned by Login when the ARL cookie is missing/expired or
+@@ -82,8 +83,8 @@ func classifyNet(err error) error {
+ 	if err == nil {
+ 		return nil
+ 	}
+-	if isNetworkErr(err) {
+-		return fmt.Errorf("%w: %v", ErrNoNetwork, err)
++	if isNetworkErr(err) || errors.Is(err, sfnetwork.ErrRouteChanged) || errors.Is(err, sfnetwork.ErrClosing) {
++		return fmt.Errorf("%w: %w", ErrNoNetwork, err)
+ 	}
+ 	return err
+ }
+@@ -432,11 +433,10 @@ func (c *Client) fetchSession(cookie, prevSid string) (session, error) {
+ 	req.Header.Set("Content-Type", "application/json")
+ 	req.Header.Set("User-Agent", userAgent)
+ 
+-	resp, err := c.http.Do(req)
++	resp, body, err := sfnetwork.Read(c.http, req)
+ 	if err != nil {
+ 		return session{}, classifyNet(err)
+ 	}
+-	defer resp.Body.Close()
+ 	if c.sfProfile != "" && resp.StatusCode != http.StatusOK {
+ 		return session{}, sfProfileMismatch
+ 	}
+@@ -449,10 +449,6 @@ func (c *Client) fetchSession(cookie, prevSid string) (session, error) {
+ 		}
+ 	}
+ 
+-	body, err := io.ReadAll(resp.Body)
+-	if err != nil {
+-		return session{}, err
+-	}
+ 	var parsed struct {
+ 		Results struct {
+ 			CheckForm string `json:"checkForm"`
+@@ -561,6 +557,10 @@ func (c *Client) gwRawWith(apiToken, cookie, method, jsonBody string) ([]byte, e
+ 	req.Header.Set("Cookie", cookie)
+ 	req.Header.Set("Content-Type", "application/json")
+ 	req.Header.Set("User-Agent", userAgent)
++	if method == "song.getData" {
++		_, body, err := sfnetwork.Read(c.http, req)
++		return body, classifyNet(err)
++	}
+ 	resp, err := c.http.Do(req)
+ 	if err != nil {
+ 		return nil, classifyNet(err)
+@@ -634,15 +634,10 @@ func (c *Client) restGet(path string) ([]byte, error) {
+ 		return nil, err
+ 	}
+ 	req.Header.Set("User-Agent", userAgent)
+-	resp, err := c.http.Do(req)
++	resp, b, err := sfnetwork.Read(c.http, req)
+ 	if err != nil {
+ 		return nil, classifyNet(err)
+ 	}
+-	defer resp.Body.Close()
+-	b, err := io.ReadAll(resp.Body)
+-	if err != nil {
+-		return nil, err
+-	}
+ 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+ 		return nil, fmt.Errorf("deezer rest %s: HTTP %d", path, resp.StatusCode)
+ 	}
+@@ -1299,15 +1294,10 @@ func (c *Client) getMediaURL(licenseToken, trackToken, formats string) (urlStr,
+ 	}
+ 	req.Header.Set("Content-Type", "application/json")
+ 	req.Header.Set("User-Agent", userAgent)
+-	resp, err := c.http.Do(req)
++	resp, b, err := sfnetwork.Read(c.http, req)
+ 	if err != nil {
+ 		return "", "", "", classifyNet(err)
+ 	}
+-	defer resp.Body.Close()
+-	b, err := io.ReadAll(resp.Body)
+-	if err != nil {
+-		return "", "", "", err
+-	}
+ 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+ 		return "", "", fmt.Sprintf("HTTP %d", resp.StatusCode), nil
+ 	}
+@@ -1379,6 +1369,9 @@ func (c *Client) PrepareStream(trackID string) (*StreamPlan, error) {
+ 	)
+ 	for id := trackID; ; {
+ 		sm, sErr := c.songData(id)
++		if IsNoNetwork(sErr) {
++			return nil, sErr
++		}
+ 		if id == trackID {
+ 			gain = sm.gainDB
+ 		}

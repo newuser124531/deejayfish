@@ -164,7 +164,7 @@ void Engine::initialise(){
     }
     connect(&changeTimer_,&QTimer::timeout,this,&Engine::syncPendingChanges);changeTimer_.start(10000);
     downloading_=!pendingDownloads_.isEmpty();downloadTotal_=pendingDownloads_.size();
-    connect(&downloadTimer_,&QTimer::timeout,this,&Engine::updateDownloadNetwork);downloadTimer_.start(3000);
+    connect(&downloadTimer_,&QTimer::timeout,this,[this]{updateNetworkRoute();updateDownloadNetwork();});downloadTimer_.start(3000);
     connect(&bufferTimer_,&QTimer::timeout,this,[this]{retryRecovery();updateBuffer();});bufferTimer_.start(10000);
     connect(this,&Engine::queueChanged,this,[this]{if(bufferInFlight_)interruptBuffer();});
     connect(this,&Engine::libraryChanged,this,[this]{libraryRefreshTimes_.clear();});
@@ -172,8 +172,44 @@ void Engine::initialise(){
     connect(&timer_,&QTimer::timeout,this,[this]{poll();processQueueEdits();});timer_.start(350);
     connect(&sleepTimer_,&QTimer::timeout,this,&Engine::checkSleep);
     connect(&playlistTimer_,&QTimer::timeout,this,&Engine::updateDownloadedPlaylists);playlistTimer_.start(30*60*1000);
-    connect(&network_,&QNetworkConfigurationManager::configurationChanged,this,[this](const QNetworkConfiguration &){if(!bufferNetworkAllowed())interruptBuffer();updateDownloadNetwork();castNetworkChanged();});
-    connect(&network_,&QNetworkConfigurationManager::onlineStateChanged,this,[this](bool online){if(!online){lastNetworkLoss_=nowSeconds();interruptBuffer();}updateDownloadNetwork();castNetworkChanged();if(online){if(!connected_&&savedSession())restoreSession();else if(connected_){cacheOfflineArtwork();updateDownloadedPlaylists();}}});
+    networkOnline_=network_.isOnline();
+    const auto route=network_.defaultConfiguration();
+    networkRoute_=route.identifier();
+    networkBearer_=route.bearerType();
+    SFNetworkChanged(networkOnline_ ? 1 : 0);
+    const auto networkChanged=[this]{
+        updateNetworkRoute();
+        if(!bufferNetworkAllowed())interruptBuffer();
+        updateDownloadNetwork();
+        castNetworkChanged();
+    };
+    connect(&network_,&QNetworkConfigurationManager::configurationChanged,this,networkChanged);
+    connect(&network_,&QNetworkConfigurationManager::onlineStateChanged,this,networkChanged);
+}
+void Engine::updateNetworkRoute(){
+    const bool online=network_.isOnline();
+    const auto route=network_.defaultConfiguration();
+    const auto id=route.identifier();
+    const int bearer=route.bearerType();
+    if(online==networkOnline_&&id==networkRoute_&&bearer==networkBearer_)return;
+
+    const bool regained=online&&!networkOnline_;
+    networkOnline_=online;
+    networkRoute_=id;
+    networkBearer_=bearer;
+    ++networkRevision_;
+    lastNetworkLoss_=nowSeconds();
+    SFNetworkChanged(online ? 1 : 0);
+    if(!online)return;
+
+    emit networkRouteRestored();
+    retryRecovery();
+    if(!connected_){
+        if(!loginPending_&&savedSession())restoreSession();
+    }else if(regained){
+        cacheOfflineArtwork();
+        updateDownloadedPlaylists();
+    }
 }
 bool Engine::ensurePrivateStorage(){
     rootDir_=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -229,7 +265,7 @@ bool Engine::ensurePrivateStorage(){
     }
     return privateDirectory(configDir_);
 }
-Engine::~Engine(){storageCancel_=true;bufferTimer_.stop();timer_.stop();playlistTimer_.stop();sleepTimer_.stop();downloadTimer_.stop();castTimer_.stop();changeTimer_.stop();SFCastAbort();SFInterruptDownload();browsePool_.waitForDone();playbackPool_.waitForDone();downloadPool_.waitForDone();SFEndDownload();castPool_.waitForDone();SFCastStop();artworkPool_.waitForDone();datePool_.waitForDone();stopRadio();if(ready())DZStop();if(cacheFd_>=0)::close(cacheFd_);}
+Engine::~Engine(){storageCancel_=true;bufferTimer_.stop();timer_.stop();playlistTimer_.stop();sleepTimer_.stop();downloadTimer_.stop();castTimer_.stop();changeTimer_.stop();SFNetworkStop();SFCastAbort();SFInterruptDownload();browsePool_.waitForDone();playbackPool_.waitForDone();downloadPool_.waitForDone();SFEndDownload();castPool_.waitForDone();SFCastStop();artworkPool_.waitForDone();datePool_.waitForDone();stopRadio();if(ready())DZStop();if(cacheFd_>=0)::close(cacheFd_);}
 void Engine::loadLocal(){savedIdsDirty_=true;offline_=readList(dir_+"/offline.json");artists_=readList(dir_+"/artists.json");recent_=readList(dir_+"/recent.json");radios_=readList(dir_+"/radios.json");pinned_=readList(dir_+"/pinned.json");downloadExclusions_=readList(dir_+"/download-exclusions.json");}
 void Engine::unlockLocalData(){
     if(localDataUnlocked_)return;
@@ -326,6 +362,7 @@ void Engine::login(const QString &session){
     }else if(retainedOwner.isEmpty()&&savedSession())retainedOwner=verifiedCacheOwner();
     if(!savedSession()&&retainedOwner.isEmpty()&&hasUnownedData()){setMessage("Retained account data has no verified owner. Sign-in blocked to protect it");return;}
     const QString pinDir=cachePath_,metadataPath=dir_+"/offline.json",selected=profileId_,primary=rootOwner_;
+    const int loginRoute=networkRevision_;
     loginPending_=true;emit accountChanged();
     run([secret,retainedOwner,pinDir,metadataPath,selected,primary]()mutable{
         if(!selected.isEmpty()){
@@ -344,9 +381,15 @@ void Engine::login(const QString &session){
         }
         if(!DZInit(secret.data()))return QVariantMap{{"error","Could not connect to Deezer"},{"loginError",int(DZLoginErrorKind())}};
         auto r=json(DZAccountJSON());if(!retainedOwner.isEmpty()&&r.value("userId").toString()!=retainedOwner)return QVariantMap{{"error","Unexpected account"},{"unexpectedAccount",true}};return r;
-    },[this,secret](const QVariantMap&r){
+    },[this,secret,loginRoute](const QVariantMap&r){
         loginPending_=false;
         if(r.value("unexpectedAccount").toBool()){revokeOfflineAccess();DZStop();setMessage("Account mismatch; application closed to protect retained downloads");QCoreApplication::quit();return;}
+        // A route may recover while the saved login worker is still busy.
+        // Retry against the new route using the same credential and ownership checks.
+        if(r.contains("error")&&r.value("loginError").toInt()!=1&&loginRoute!=networkRevision_&&networkAvailable()&&savedSession()){
+            restoreSession();
+            return;
+        }
         if(r.value("linkedMismatch").toBool()){setMessage("Linked profile could not be verified. Retry or return to main profile");emit accountChanged();return;}
         if(r.value("retainedMismatch").toBool()){setMessage("Sign in to the account that owns your retained data");emit accountChanged();return;}
         if(r.contains("error")||!r.value("loggedIn").toBool()){
@@ -677,12 +720,12 @@ void Engine::startMusic(const QVariantList &replacement,int row,bool shuffled,bo
         }
         if(!ok)return err("Could not start track. Check connection, subscription, or cache.");
         return QVariantMap{{"row",DZQueueIndex()}};
-    },[this,replacement,row,shuffled,flow,resumeMs,automatic,replacing,wasOffline](const QVariantMap &result){
+    },[this,replacement,row,shuffled,flow,resumeMs,automatic,step,replacing,wasOffline](const QVariantMap &result){
         switching_=false;
         if(result.contains("error")){
             if(wasOffline)DZSetGapless(0);
             setMessage(result.value("error").toString());
-            if(!replacing&&(DZState()==0||DZState()==4)&&
+            if(!replacing&&!step&&(DZState()==0||DZState()==4)&&
                (!networkAvailable()||automatic||(lastNetworkLoss_>0&&nowSeconds()-lastNetworkLoss_<=120)))
                 scheduleRecovery(row,resumeMs);
             poll();

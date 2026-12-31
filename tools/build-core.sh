@@ -34,6 +34,8 @@ cp "$ROOT/engine-extension/download_control.go" corelib/sailfish_download_contro
 cp "$ROOT/engine-extension/cast_control.go" corelib/sailfish_cast_control.go
 mkdir -p internal/sfcast
 cp "$ROOT/engine-extension/sfcast/"*.go internal/sfcast/
+mkdir -p internal/sfnetwork
+cp "$ROOT/engine-extension/sfnetwork/"*.go internal/sfnetwork/
 mkdir -p internal/sfdownload
 cp "$ROOT/engine-extension/sfdownload/"*.go internal/sfdownload/
 cp "$ROOT/engine-extension/artwork.go" corelib/sailfish_artwork.go
@@ -60,6 +62,7 @@ git apply "$ROOT/tools/playback-transition.patch"
 sha256sum -c "$ROOT/tools/offline-replacement-preimages.sha256"
 git apply --check "$ROOT/tools/offline-replacement.patch"
 git apply "$ROOT/tools/offline-replacement.patch"
+cp "$ROOT/engine-extension/network_audio_test.go" internal/audio/sailfish_network_audio_test.go
 cp "$ROOT/engine-extension/offline_audio_test.go" internal/audio/sailfish_offline_audio_test.go
 sha256sum -c "$ROOT/tools/idle-output-preimages.sha256"
 git apply --check "$ROOT/tools/idle-output.patch"
@@ -73,12 +76,16 @@ git apply "$ROOT/tools/playlist-queue.patch"
 sha256sum -c "$ROOT/tools/queue-edit-preimages.sha256"
 git apply --check "$ROOT/tools/queue-edit.patch"
 git apply "$ROOT/tools/queue-edit.patch"
+sha256sum -c "$ROOT/tools/network-handoff-preimages.sha256"
+git apply --check "$ROOT/tools/network-handoff.patch"
+git apply "$ROOT/tools/network-handoff.patch"
 cp "$ROOT/engine-extension/playlist_queue.go" corelib/sailfish_playlist_queue.go
 cp "$ROOT/engine-extension/playlist_queue_test.go" corelib/sailfish_playlist_queue_test.go
 cp "$ROOT/engine-extension/idle_output.go" internal/audio/sailfish_idle_output.go
 cp "$ROOT/engine-extension/idle_output_test.go" internal/audio/sailfish_idle_output_test.go
 cp "$ROOT/engine-extension/album_catalog.go" internal/deezer/sailfish_album_catalog.go
 cp "$ROOT/engine-extension/album_catalog_test.go" internal/deezer/sailfish_album_catalog_test.go
+cp "$ROOT/engine-extension/network_client_test.go" internal/deezer/sailfish_network_client_test.go
 cp "$ROOT/engine-extension/family_profiles_test.go" internal/deezer/sailfish_family_test.go
 cp "$ROOT/engine-extension/editorial.go" internal/deezer/sailfish_editorial.go
 cp "$ROOT/engine-extension/editorial_test.go" internal/deezer/sailfish_editorial_test.go
@@ -107,11 +114,11 @@ LC_ALL=C rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{ARCH}\n' | LC_ALL=C sor
 test -s "$ROOT/build/core/builder-packages.tsv"
 go test -p 2 ./internal/deezer -run '^(TestSF|TestPrepareStream)' -count=1
 go test -p 2 ./internal/mediacache -run "^TestSF" -count=1
-go test -p 2 ./internal/sfdownload ./internal/sfcast -count=1
+go test -p 2 ./internal/sfdownload ./internal/sfcast ./internal/sfnetwork -count=1
 go test -p 2 ./internal/queue -count=1
 go test -p 2 ./internal/audio ./corelib -run '^(TestSF|TestGapless|TestEngineQueueAutoAdvance|TestEnginePlaySkipping|TestRepeatShuffleToggleClearsArmedPreload)' -count=1
 printf '%s\n' '=== Security analysis (exact patched source) ==='
-go vet ./corelib ./internal/deezer ./internal/mediacache ./internal/sfdownload ./internal/sfcast ./internal/audio ./internal/queue
+go vet ./corelib ./internal/deezer ./internal/mediacache ./internal/sfdownload ./internal/sfcast ./internal/sfnetwork ./internal/audio ./internal/queue
 printf '%s\n' 'go vet: passed' > "$ROOT/build/core/security-scan-status.txt"
 if [ "${OD_SECURITY_SCAN:-1}" = 1 ]; then
     # Scanner uses a separate tool module; scan the actual patched corelib.

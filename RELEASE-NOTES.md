@@ -1,9 +1,8 @@
 Unofficial Deezer client for Sailfish OS
 
-- DeejayFish is now **Newuser Deejay D**. Look for **Deejay D** in the Sailfish launcher.
-- The launcher and app cover use the new vinyl-record logo.
-- Use your existing Harpoon entry to update the `harbour-deejayfish` package in place.
+- Resume interrupted streams on the new connection and retry read-only track requests during a Wi-Fi or mobile data handoff.
+- Reload the current track’s cover if it stalled during the handoff.
 
-Close the app before updating. Enable **Include prereleases** in the app’s Harpoon settings to see this build.
+Close the app before updating.
 
-[Installation and updates](https://github.com/newuser124531/deejayfish/blob/v1.1.24/docs/INSTALLATION.md) · [Getting started](https://github.com/newuser124531/deejayfish/blob/v1.1.24/START-HERE.md)
+[Installation and updates](https://github.com/newuser124531/deejayfish/blob/v1.1.25/docs/INSTALLATION.md) · [Getting started](https://github.com/newuser124531/deejayfish/blob/v1.1.25/START-HERE.md)

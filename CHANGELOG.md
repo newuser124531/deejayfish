@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.25
+
+- Reconnect interrupted audio and track lookups when Sailfish switches between Wi-Fi and mobile data.
+- Reload a stalled or missing cover for the current track after the connection returns.
+
 ## 1.1.24
 
 - Rename the project to Newuser Deejay D and show **Deejay D** in the Sailfish launcher and link chooser.
