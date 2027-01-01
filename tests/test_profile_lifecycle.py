@@ -19,7 +19,7 @@ class ProfileLifecycleTests(unittest.TestCase):
         launch = re.search(r'const int result\s*=\s*runApplication\(', main)
         self.assertIsNotNone(launch)
         self.assertLess(launch.start(),
-                        main.index('DeejayFishLifecycle::replaceImage("/usr/bin/harbour-deejayfish")'))
+                        main.index('DeejayFishLifecycle::replaceImage("/usr/bin/harbour-deejayd")'))
         self.assertRegex(main, r'if\s*\(restart\)\s*\{')
         self.assertEqual(CPP.count('restartApplication();'), 4)
         move = CPP.split('void Engine::moveOfflineStorage(', 1)[1].split('void Engine::reconnectOfflineStorage(', 1)[0]

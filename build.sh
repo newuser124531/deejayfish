@@ -9,7 +9,7 @@ fi
 if [ "${OD_SECURITY_SCAN:-1}" = 1 ]; then shasum -a 256 -c SOURCE-SHA256SUMS; fi
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py'
 case "${OD_SECURITY_SCAN:-1}" in 0|1) ;; *) exit 2;; esac
-docker run --rm --pull=never --platform linux/arm64 -e OD_SECURITY_SCAN="${OD_SECURITY_SCAN:-1}" -v "$PWD:/source" "$IMAGE" buildrpm -s harbour-deejayfish.spec
+docker run --rm --pull=never --platform linux/arm64 -e OD_SECURITY_SCAN="${OD_SECURITY_SCAN:-1}" -v "$PWD:/source" "$IMAGE" buildrpm -s harbour-deejayd.spec
 rpm_file=$(python3 tools/select_rpm.py)
 sh tools/inspect-rpm.sh "$rpm_file"
 printf 'Built and inspected: %s\n' "$rpm_file"

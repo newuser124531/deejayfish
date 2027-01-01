@@ -22,13 +22,14 @@ class SecurityResilience(unittest.TestCase):
    base=pathlib.Path(d); rpm=base/'test.rpm';rpm.touch();fake=base/'docker'
    fake.write_text('''#!/bin/sh
 case "$*" in
- *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayfish 1.1.25 aarch64 AGPL-3.0-only AND MIT';;
+ *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayd 1.1.26 aarch64 AGPL-3.0-only AND MIT';;
  *"%{RELEASE}"*) echo 1.1;;
- *--triggers*) printf '%s\n' 'triggerun scriptlet (using /bin/sh) -- harbour-deejayfish = 1.1.11' '/usr/libexec/harbour-deejayfish/finish-legacy-cleanup';;
+ *--conflicts*) printf '%s\n' harbour-deejayfish harbour-opendeezer;;
+ *--obsoletes*) :;;
  *--scripts*) printf '%s\\n' '/usr/bin/systemd-run --quiet --no-block --service-type=oneshot' '/usr/bin/systemd-run --quiet --wait --service-type=oneshot' '/usr/bin/systemd-run --quiet --no-block --service-type=oneshot';;
- *-qpl*) echo '/usr/bin/harbour-deejayfish'; if [ "$HAS_LINKS" = 1 ]; then
-  printf '%s\n' /usr/share/applications/harbour-deejayfish.desktop /etc/sailjail/permissions/harbour-deejayfish.profile /usr/share/harbour-deejayfish/tools/repair-link-chooser.sh /usr/share/harbour-deejayfish/tools/refresh-link-chooser.sh /usr/lib/systemd/user/harbour-deejayfish-links.service /usr/lib/systemd/user/user-session.target.wants/harbour-deejayfish-links.service /usr/libexec/harbour-deejayfish/finish-legacy-cleanup
- fi; if [ "$HAS_RECEIPT" = 1 ]; then echo '/usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt'; fi;;
+ *-qpl*) echo '/usr/bin/harbour-deejayd'; if [ "$HAS_LINKS" = 1 ]; then
+  printf '%s\n' /usr/share/applications/harbour-deejayd.desktop /etc/sailjail/permissions/harbour-deejayd.profile /usr/share/harbour-deejayd/tools/repair-link-chooser.sh /usr/share/harbour-deejayd/tools/refresh-link-chooser.sh /usr/lib/systemd/user/harbour-deejayd-links.service /usr/lib/systemd/user/user-session.target.wants/harbour-deejayd-links.service /usr/share/harbour-deejayd/qml/harbour-deejayd.qml /usr/share/harbour-deejayd/audio/diagnostic.wav
+ fi; if [ "$HAS_RECEIPT" = 1 ]; then echo '/usr/share/harbour-deejayd/build-provenance/govulncheck-passed.txt'; fi;;
  *) echo fixture;;
 esac
 ''');fake.chmod(0o755)

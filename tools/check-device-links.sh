@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Read-only checks. Run in the normal Sailfish user session.
 set -eu
-desktop=harbour-deejayfish.desktop
+desktop=harbour-deejayd.desktop
 app_dir=/usr/share/applications
 service=org.opendeezer.sailfish.OpenDeezer
 
 printf 'Package: '
-rpm -q harbour-deejayfish
+rpm -q harbour-deejayd
 printf 'Desktop activation:\n'
 grep -E '^(Name|Exec|X-DBusActivatable|X-Maemo-Service|X-Maemo-Object-Path|X-Maemo-Method|ExecDBus)=' "$app_dir/$desktop"
 printf 'Installed MIME cache:\n'
@@ -35,7 +35,7 @@ if command -v lca-tool >/dev/null 2>&1; then
     lca-tool --actionsformime x-url-handler/link.deezer.com || :
 fi
 printf 'Link registration service:\n'
-if ! systemctl --user show -p ActiveState -p Result harbour-deejayfish-links.service; then
+if ! systemctl --user show -p ActiveState -p Result harbour-deejayd-links.service; then
     printf '%s\n' 'Could not query the Sailfish user service.'
 fi
 printf 'Session bus: '

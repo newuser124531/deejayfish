@@ -41,7 +41,7 @@ except subprocess.TimeoutExpired:
 }
 
 # Keep the last complete RPM intact while the new copy is being checked.
-staging_prefix="Downloads/.harbour-deejayfish-${SESSION##*.}"
+staging_prefix="Downloads/.harbour-deejayd-${SESSION##*.}"
 remote_rpm="$staging_prefix-sftp.rpm"
 set -- -o BatchMode=yes -S "$SOCKET"
 if ! copy_rpm -o BatchMode=yes -o ControlPath="$SOCKET" "$RPM" "$TARGET:$remote_rpm"; then
@@ -55,7 +55,7 @@ ssh "$@" "$TARGET" "
     set -e
     staged=\"\$HOME/$remote_rpm\"
     printf '%s  %s\n' '$LOCAL_SHA' \"\$staged\" | sha256sum -c -
-    mv -f \"\$staged\" \"\$HOME/Downloads/harbour-deejayfish-1.1.25.rpm\"
+    mv -f \"\$staged\" \"\$HOME/Downloads/harbour-deejayd-1.1.26.rpm\"
 " || { printf '%s\n' 'Could not verify and place the transferred RPM.' >&2; exit 1; }
 # Recover the local terminal when deploy.sh is called from a pasted heredoc.
 if [ ! -t 0 ] && ( : </dev/tty ) 2>/dev/null; then
@@ -64,14 +64,9 @@ fi
 # Use an independent terminal channel for developer authentication.
 printf '%s\n' 'Opening the install terminal. SSH and developer passwords may both be requested.'
 ssh -tt -o ControlPath=none "$TARGET" '
-    rpm_file="$HOME/Downloads/harbour-deejayfish-1.1.25.rpm"
+    rpm_file="$HOME/Downloads/harbour-deejayd-1.1.26.rpm"
     devel-su /bin/sh -c '"'"'
         printf "%s\n" "Newuser Deejay D: developer authentication accepted; starting RPM."
-        if rpm -q --qf "%{VERSION}\n" harbour-deejayfish </dev/null | grep -Fxq "1.1.11"; then
-            # The incoming package schedules its own cache and chooser refresh.
-            printf "%s\n" "Newuser Deejay D: migrating past the 1.1.11 cleanup hook."
-            exec rpm -Uvh --nopostun "$1"
-        fi
         exec rpm -Uvh "$1"
-    '"'"' deejayfish-install "$rpm_file"
+    '"'"' deejayd-install "$rpm_file"
 '

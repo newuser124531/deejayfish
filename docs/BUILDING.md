@@ -8,14 +8,16 @@ The source ZIP and `SOURCE-SHA256SUMS` describe the exact release. `build.sh` us
 
 ```sh
 OD_SECURITY_SCAN=1 sh build.sh
-sh tools/test-legacy-upgrade.sh "$(python3 tools/select_rpm.py)"
-python3 tools/curate-release.py ~/Downloads/newuser-deejay-d-1.1.25.zip release-output
+sh tools/test-clean-install.sh "$(python3 tools/select_rpm.py)"
+python3 tools/curate-release.py ~/Downloads/newuser-deejay-d-1.1.26.zip release-output
 ```
 
-Curation validates the inspected RPM, source archive inventory, embedded source checksums, scan receipt and SDK upgrade receipt. The SDK checks exercise upgrades from the published 1.1.24, 1.1.23, 1.1.22, 1.1.20, 1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15 and 1.1.11 package headers. Never edit the source after manifest generation or reuse an old RPM for changed source. If a build fails, extract a fresh copy into a new directory.
+Curation validates the inspected RPM, source archive inventory, embedded source checksums, scan receipt and SDK install receipt. The SDK check removes the published 1.1.25 RPM, installs the new package, and checks the launcher, compatibility identifiers and registration hooks. Use a fresh copy of the source ZIP in a new directory for each build.
 
 ## Publishing
 
-Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.25.py --check /path/to/repo`, then build, run the SDK upgrade checks, check the device upgrade and curate the release. Run the same apply command without `--check` in a clean checkout at the published `v1.1.24` tag. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`, tag `v1.1.25`, push the release commit to `main` together with its tag, and run `sh tools/publish-public-1.1.25-deejayfish.sh /path/to/release-output`. The publishing script creates a GitHub prerelease for testing in Harpoon.
+Authenticate GitHub CLI as `newuser124531`. From the extracted source, run `python3 tools/apply-1.1.26.py --check /path/to/repo`, then build, run the SDK install check and curate the release. Apply the source without `--check` in a clean checkout at the published `v1.1.25` tag. Commit with the noreply identity `362872423+newuser124531@users.noreply.github.com`.
+
+For this rename, change the existing GitHub repository’s name from `deejayfish` to `harbour-deejayd` after the local checks succeed. Its numeric GitHub ID is `1497065782`. Point the checkout’s remote to `https://github.com/newuser124531/harbour-deejayd.git`, tag `v1.1.26`, and push the commit and tag together. Then run `sh tools/publish-public-1.1.26-deejayd.sh /path/to/release-output`. The script creates a GitHub prerelease for Harpoon.
 
 See [Installation](INSTALLATION.md), [Dependencies](DEPENDENCIES.md) and [Maintenance](MAINTENANCE.md).

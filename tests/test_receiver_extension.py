@@ -26,6 +26,6 @@ class ReceiverExtensionTests(unittest.TestCase):
         self.assertNotIn('SetCookie',e);self.assertNotIn('Authorization',e)
     def test_provenance(self):
         s=read('tools/build-core.sh');self.assertIn('a32bef06b86b0eb7b62f69ca60b2574b3c402e73',s);self.assertIn('go mod verify',s);self.assertIn('go list -m -json all',s)
-        self.assertIn('build-provenance',read('rpm/harbour-deejayfish.spec'))
+        self.assertIn('build-provenance',read('rpm/harbour-deejayd.spec'))
     def test_metrics(self):
         s=read('tools/device-metrics.sh');self.assertIn('3600',s);self.assertIn('Process restarted',s);self.assertIn('Average CPU',s)

@@ -2,7 +2,7 @@
 
 **Unofficial Deezer client for Sailfish OS**
 
-<img src="icons/128x128/harbour-deejayfish.png" width="88" alt="Newuser Deejay D icon">
+<img src="icons/128x128/harbour-deejayd.png" width="88" alt="Newuser Deejay D icon">
 
 Newuser Deejay D brings your Deezer library and playback to the native Sailfish interface. It requires a valid paid Deezer subscription. The app was previously named DeejayFish and appears as **Deejay D** in the Sailfish launcher.
 
@@ -29,12 +29,12 @@ Newuser Deejay D targets **Sailfish OS 5.2 on ARM64**. Close the app before upda
 **Harpoon**
 
 1. Allow untrusted software in Sailfish settings, then install the appropriate ARM64 RPM for Harpoon. [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest)
-2. In Harpoon, pull down and choose **Add app**. Paste `https://github.com/newuser124531/deejayfish`.
-3. Tap **Install** or **Update** in the app’s Harpoon entry. If you already track DeejayFish, use that entry. For a test build, turn on **Include prereleases** in its app settings and refresh.
+2. In Harpoon, pull down and choose **Add app**. Paste `https://github.com/newuser124531/harbour-deejayd`.
+3. If `harbour-deejayfish` is installed, close and uninstall it first, then remove its old Harpoon entry. Add the address above and use **Install** for `harbour-deejayd`. Turn on **Include prereleases** to see test builds.
 
 **Direct from GitHub**
 
-Download the `harbour-deejayfish` ARM64 RPM and `SHA256SUMS` from the latest release. Verify the RPM checksum, then open the RPM from your browser’s downloads or **Settings → Transfers** and confirm installation. [Latest Newuser Deejay D release](https://github.com/newuser124531/deejayfish/releases/latest)
+Download the `harbour-deejayd` ARM64 RPM and `SHA256SUMS` from the same release. Verify the RPM checksum, then open the RPM from your browser’s downloads or **Settings → Transfers** and confirm installation. [Newuser Deejay D releases](https://github.com/newuser124531/harbour-deejayd/releases)
 
 [Detailed installation and upgrade instructions](docs/INSTALLATION.md)
 
@@ -54,11 +54,11 @@ That disclosure applies to my contributions.
 
 Newuser Deejay D is provided as is, without warranty to the extent permitted by applicable law. See sections 15 and 16 for the warranty and liability terms. [AGPL-3.0 licence](LICENSE)
 
-Deezer can change its services, so compatibility takes ongoing maintenance. Please report reproducible problems through GitHub Issues. [GitHub Issues](https://github.com/newuser124531/deejayfish/issues)
+Deezer can change its services, so compatibility takes ongoing maintenance. Please report reproducible problems through GitHub Issues. [GitHub Issues](https://github.com/newuser124531/harbour-deejayd/issues)
 
 ## Credits and licence
 
-Newuser Deejay D builds on OpenDeezer and uses Qt/QML and Sailfish Silica. Thanks to the OpenDeezer contributors and to solboki for the audio-idle contribution. [OpenDeezer](https://github.com/Cycl0o0/OpenDeezer) · [Audio-idle contribution](https://github.com/newuser124531/deejayfish/pull/1)
+Newuser Deejay D builds on OpenDeezer and uses Qt/QML and Sailfish Silica. Thanks to the OpenDeezer contributors and to solboki for the audio-idle contribution. [OpenDeezer](https://github.com/Cycl0o0/OpenDeezer) · [Audio-idle contribution](https://github.com/newuser124531/harbour-deejayd/pull/1)
 
 Newuser Deejay D is an independent, unofficial and unendorsed project. Deezer provides the streaming service. Use is subject to Deezer’s applicable terms and licensing conditions and to applicable law. Trademarks and media rights belong to their respective owners. [Deezer terms and subscription conditions](https://www.deezer.com/legal/cgu) · [Deezer developer terms where applicable](https://developers.deezer.com/termsofuse)
 

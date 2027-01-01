@@ -11,7 +11,7 @@ find_app_pid(){
  found=''
  for link in /proc/[0-9]*/exe; do
   target=$(readlink "$link" 2>/dev/null) || continue
-  [ "$target" = /usr/bin/harbour-deejayfish ] || continue
+  [ "$target" = /usr/bin/harbour-deejayd ] || continue
   candidate=${link%/exe}; candidate=${candidate##*/}
   case "$candidate" in ''|*[!0-9]*) continue;; esac
   [ -z "$found" ] || return 1

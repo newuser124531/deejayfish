@@ -14,7 +14,7 @@ START-HERE.md
 THIRD-PARTY-NOTICES.md
 audio/diagnostic.wav
 branding/README.md
-branding/deejayfish.svg
+branding/deejayd.svg
 build.sh
 deploy.sh
 docs/ARCHITECTURE.md
@@ -95,16 +95,15 @@ engine-extension/sfdownload/download.go
 engine-extension/sfdownload/download_test.go
 engine-extension/sfnetwork/transport.go
 engine-extension/sfnetwork/transport_test.go
-harbour-deejayfish.desktop
-harbour-deejayfish.pro
-icons/108x108/harbour-deejayfish.png
-icons/128x128/harbour-deejayfish.png
-icons/172x172/harbour-deejayfish.png
-icons/86x86/harbour-deejayfish.png
-packaging/finish-legacy-cleanup.cpp
-packaging/harbour-deejayfish-links.service
-packaging/harbour-deejayfish.profile
-qml/assets/deejayfish.png
+harbour-deejayd.desktop
+harbour-deejayd.pro
+icons/108x108/harbour-deejayd.png
+icons/128x128/harbour-deejayd.png
+icons/172x172/harbour-deejayd.png
+icons/86x86/harbour-deejayd.png
+packaging/harbour-deejayd-links.service
+packaging/harbour-deejayd.profile
+qml/assets/deejayd.png
 qml/components/ActionRow.qml
 qml/components/AlbumCard.qml
 qml/components/Artwork.qml
@@ -122,7 +121,7 @@ qml/components/MusicMenu.qml
 qml/components/OverflowButton.qml
 qml/components/SectionHeading.qml
 qml/cover/CoverPage.qml
-qml/harbour-deejayfish.qml
+qml/harbour-deejayd.qml
 qml/pages/AppActionsPage.qml
 qml/pages/ArtistToursPage.qml
 qml/pages/BrowsePage.qml
@@ -154,7 +153,7 @@ qml/pages/StorageFolderDialog.qml
 qml/pages/StoragePage.qml
 qml/pages/TrackActions.qml
 qml/pages/native-login-frame.js
-rpm/harbour-deejayfish.spec
+rpm/harbour-deejayd.spec
 src/downloadfailure.h
 src/engine.cpp
 src/engine.h
@@ -173,7 +172,6 @@ tests/DEVICE-TESTS.md
 tests/link_routing.cpp
 tests/offline_storage.cpp
 tests/protected-source.sha256
-tests/rpm_cleanup_fixture.cpp
 tests/source_contract.py
 tests/test_actions_source.py
 tests/test_album_numbers_and_search_focus.py
@@ -191,7 +189,6 @@ tests/test_download_queue.py
 tests/test_final_layout.js
 tests/test_final_layout.py
 tests/test_final_polish.py
-tests/test_harpoon_migration.py
 tests/test_home_and_locales.js
 tests/test_home_and_locales.py
 tests/test_integration_source.py
@@ -224,7 +221,7 @@ tests/test_visual_refinement.py
 tools/LoginMac.swift
 tools/album-identity-preimages.sha256
 tools/album-identity.patch
-tools/apply-1.1.25.py
+tools/apply-1.1.26.py
 tools/build-core.sh
 tools/build-docs-reader.py
 tools/check-device-links.sh
@@ -253,7 +250,7 @@ tools/playlist-queue.patch
 tools/prepare-private-repo.py
 tools/profile-client-preimages.sha256
 tools/profile-client.patch
-tools/publish-public-1.1.25-deejayfish.sh
+tools/publish-public-1.1.26-deejayd.sh
 tools/queue-edit-preimages.sha256
 tools/queue-edit.patch
 tools/queue-handoff-preimages.sha256
@@ -263,5 +260,5 @@ tools/repair-link-chooser.sh
 tools/retire-link-chooser.sh
 tools/security-device.sh
 tools/select_rpm.py
-tools/test-legacy-upgrade.sh
+tools/test-clean-install.sh
 tools/verify-go-deps.sh

@@ -1,11 +1,11 @@
-# Device acceptance — Newuser Deejay D 1.1.25
+# Device acceptance — Newuser Deejay D 1.1.26
 
 Use the inspected ARM64 RPM. Close Newuser Deejay D, do not sign out, and record the saved track counts before updating. After updating, the app should open with the same account. If not, stop without deleting files.
 
 | Test | Expected outcome |
 | --- | --- |
 | Launcher and cover | Verify one app-grid icon labelled **Deejay D**, the vinyl-record icon in the launcher and cover, and **Newuser Deejay D** in media controls. |
-| Account and update | Same main account, saved count, settings and pending queue |
+| Account and update | With existing private files retained, check that the same main account, saved tracks, settings and pending queue load. On a clean profile, complete private Deezer sign-in and verify the account connects. |
 | Linked profiles | Switch automatically both ways; separate libraries remain intact |
 | Music and album | Search keyboard stays open; album numbers, titles and durations fit; song and artist sizes match playlist, artist and Search rows; playback follows displayed order |
 | Track transitions | Set look-ahead to the next song and listen through several natural transitions without seeking. Try all four combinations of Shuffle and Gapless, then repeat one and a shuffled repeat-all wrap. Check that the Play/Pause button stays on Pause while playback advances, that the new song matches the title and queue cursor, and that there is no tick or repeated audio just before the change. With repeat off, the last track should stop normally. |
@@ -28,7 +28,7 @@ Use the inspected ARM64 RPM. Close Newuser Deejay D, do not sign out, and record
 | Security | Run the scoped audit with Cast off; document findings |
 | Catalogue replacements | On the affected Deezer account, try the reported tracks online. Confirm playback uses an entitled replacement when Deezer supplies one. Put a confirmed unavailable track between two playable tracks and check playback resumes on the second. Repeat with an interrupted connection and verify the app stops instead of skipping. Check linked profiles still reject explicit or unverified replacements. |
 | Offline replacements | Save a track for which Deezer supplies a playable replacement. Verify Downloads shows the original song. Turn off Wi-Fi and mobile data, relaunch, and play it alongside an older download, then remove the replacement and verify the other download still plays. |
-| Distribution | Close Newuser Deejay D and upgrade 1.1.24 to 1.1.25. Confirm the same account, settings and storage location. Turn networking off and play a track saved under 1.1.24. Verify Harpoon offers the new ARM64 RPM and shows **Unofficial Deezer client for Sailfish OS** in the release notes after publication. If a phone still has 1.1.11, check the direct Harpoon migration separately. Verify one app-grid icon after the next Sailfish login, then open a Deezer link. |
+| Distribution | Close and uninstall `harbour-deejayfish` 1.1.25, remove its old Harpoon entry, then add the renamed repository and install `harbour-deejayd` 1.1.26. Confirm one Deejay D launcher and one chooser entry after the next Sailfish login. With existing data retained, verify the account, settings and a previously saved track offline. |
 | microSD | Grant removable-media access. Open Manage storage with a large saved library. Choose an existing nested folder or create a new folder on the ext4 card. Cancel a move mid-copy and play the originals. Move again, check progress, then play the same tracks with networking off. Move between two folders on the same card. Remove the card and check that the app opens and retains the download list. Reinsert, reconnect, and move back to phone storage. Test an interrupted move and a separate Family profile. |
 | Idle audio | Pause for eight seconds, then resume. Repeat after disconnecting or reconnecting a Bluetooth output while paused. Check that playback becomes audible when the output is available again. |
 

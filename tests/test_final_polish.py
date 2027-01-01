@@ -33,7 +33,7 @@ class FinalPolishTests(unittest.TestCase):
         self.assertIn('return e->canSkipNext()',m);self.assertIn('return e->canSkipPrevious()',m)
         self.assertIn('repeat_==1||(!casting()&&!offlineMode_&&connected_&&flow_)',c)
         self.assertIn('void Next(){e->next();}',m);self.assertIn('void Previous(){e->previous();}',m)
-        self.assertNotIn('MediaKey {',(ROOT/'qml/harbour-deejayfish.qml').read_text())
+        self.assertNotIn('MediaKey {',(ROOT/'qml/harbour-deejayd.qml').read_text())
     def test_actions_use_flat_rows(self):
         app=(ROOT/'qml/pages/AppActionsPage.qml').read_text()
         self.assertIn('ActionRow {',app);self.assertNotIn('Button {',app)

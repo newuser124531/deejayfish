@@ -1,9 +1,9 @@
-# Release acceptance — 1.1.25
+# Release acceptance — 1.1.26
 
 - [ ] Exact source archive and checksums verified.
 - [ ] Host regression suite passed; record skips and limitations.
 - [ ] ARM64 build, module verification, `go vet`, vulnerability scan and RPM inspection succeeded; no phone-side Python dependency.
-- [ ] Disposable SDK transactions upgrade the published 1.1.24, 1.1.23, 1.1.22, 1.1.20, 1.1.19, 1.1.18, 1.1.17, 1.1.16, 1.1.15, and 1.1.11 RPM headers with the new package. Only 1.1.11 queues the migration job.
+- [ ] The disposable SDK checks the package conflict, removes the published 1.1.25 RPM, installs 1.1.26, and verifies the launcher, the preserved D-Bus endpoint and the chooser registration and removal hooks.
 - [ ] Move existing downloads to ext4 microSD and back. Check an interrupted move, card removal and reconnect, and isolation between profiles.
 - [ ] On Jolla, check pause and resume after idle and after Bluetooth output changes.
 - [ ] Installation or update preserves profile libraries, preferences and saved music.
@@ -17,6 +17,6 @@
 - [ ] Compare idle and active-browsing device metrics; record measured latency rather than assuming improvement.
 - [ ] Screenshot gallery checked for current interface labels, accurate captions and account redactions.
 - [ ] Scoped device security audit repeated; record unresolved findings.
-- [ ] Public release and Harpoon upgrade verified. Check the GitHub and Harpoon description. Confirm there is one app-grid icon labelled **Deejay D** with the vinyl-record artwork after upgrade and after the next Sailfish login.
+- [ ] Public prerelease and Harpoon clean install verified. Check the GitHub and Harpoon description. Confirm there is one app-grid icon labelled **Deejay D** with the vinyl-record artwork after upgrade and after the next Sailfish login.
 
 Host validation is recorded separately. A checked release does not constitute a legal or security certification.

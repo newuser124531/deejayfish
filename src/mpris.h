@@ -21,7 +21,7 @@ class MprisRoot : public QDBusAbstractAdaptor {
 public:
     explicit MprisRoot(Engine *engine):QDBusAbstractAdaptor(engine),e(engine){}
     bool canQuit()const{return true;} bool canRaise()const{return true;} bool hasTrackList()const{return false;}
-    QString identity()const{return QGuiApplication::applicationDisplayName();} QString desktopEntry()const{return "harbour-deejayfish";}
+    QString identity()const{return QGuiApplication::applicationDisplayName();} QString desktopEntry()const{return "harbour-deejayd";}
     QStringList supportedUriSchemes()const{return {};}
     QStringList supportedMimeTypes()const{return {};}
 public slots:

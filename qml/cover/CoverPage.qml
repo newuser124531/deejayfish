@@ -7,7 +7,7 @@ CoverBackground {
     Column {
         anchors.top: parent.top; anchors.topMargin: Theme.paddingMedium; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width-2*Theme.paddingMedium; spacing: Theme.paddingSmall
         Artwork { visible: !!engine.current.id; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width*0.65,parent.parent.height*0.33); height: width; retryOnReconnect: true; artworkUrl: engine.current.artworkUrl || "" }
-        Image { visible: !engine.current.id; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width*0.65,parent.parent.height*0.33); height: width; source: Qt.resolvedUrl("../assets/deejayfish.png"); fillMode: Image.PreserveAspectFit }
+        Image { visible: !engine.current.id; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width*0.65,parent.parent.height*0.33); height: width; source: Qt.resolvedUrl("../assets/deejayd.png"); fillMode: Image.PreserveAspectFit }
         Label {
             width: parent.width
             text: engine.current.name || appDisplayName

@@ -12,7 +12,8 @@ case "${1:-}" in
     *) fail 'Expected no argument or --remove.' ;;
 esac
 
-desktop=harbour-deejayfish.desktop
+desktop=harbour-deejayd.desktop
+legacy=harbour-deejayfish.desktop
 system_apps=/usr/share/applications
 installed=$system_apps/$desktop
 types='x-scheme-handler/deezer x-url-handler/deezer.com x-url-handler/www.deezer.com x-url-handler/link.deezer.com x-url-handler/deezer.page.link x-url-handler/dzr.page.link'
@@ -20,7 +21,7 @@ types='x-scheme-handler/deezer x-url-handler/deezer.com x-url-handler/www.deezer
 user_apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 case "$user_apps" in /*) ;; *) fail 'The user application directory is not absolute.';; esac
 if [ "$remove" = no ]; then
-    grep -Fxq 'Exec=/usr/bin/harbour-deejayfish %U' "$installed" || fail 'Install Newuser Deejay D first.'
+    grep -Fxq 'Exec=/usr/bin/harbour-deejayd %U' "$installed" || fail 'Install Newuser Deejay D first.'
     mkdir -p "$user_apps"
 elif [ ! -d "$user_apps" ]; then
     exit 0
@@ -36,7 +37,20 @@ if [ "$(readlink "$user_entry" 2>/dev/null || :)" = "$installed" ]; then
     rm -f "$user_entry"
 fi
 
-work=$(mktemp -d "$user_apps/.deejayfish-links.XXXXXXXX")
+# Retire a leftover legacy ID after the old system package is gone. Preserve
+# a user-supplied launcher and remove only our exact old launcher symlink.
+retired=
+if [ "$remove" = no ] && [ ! -e "$system_apps/$legacy" ]; then
+    old_entry=$user_apps/$legacy
+    if [ "$(readlink "$old_entry" 2>/dev/null || :)" = "$system_apps/$legacy" ]; then
+        rm -f "$old_entry"
+    fi
+    if [ ! -e "$old_entry" ] && [ ! -L "$old_entry" ]; then
+        retired=$legacy
+    fi
+fi
+
+work=$(mktemp -d "$user_apps/.deejayd-links.XXXXXXXX")
 cleanup() { rm -rf "$work"; }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -72,13 +86,13 @@ if [ "$remove" = no ]; then
     set +f
 fi
 
-awk -v app="$desktop" -v keys="$types" -v user="$work/input" -v remove="$remove" '
+awk -v app="$desktop" -v retired="$retired" -v keys="$types" -v user="$work/input" -v remove="$remove" '
     BEGIN {
         count = split(keys, order, " ")
         for (i = 1; i <= count; i++) wanted[order[i]] = 1
     }
     function add(key, id) {
-        if (id != "" && !(remove == "yes" && id == app) && !seen[key, id]++)
+        if (id != "" && id != retired && !(remove == "yes" && id == app) && !seen[key, id]++)
             handlers[key] = handlers[key] id ";"
     }
     {

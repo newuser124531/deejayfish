@@ -9,10 +9,10 @@ query() {
     docker run --rm --pull=never --platform linux/arm64 --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$DIR:/rpms:ro" --entrypoint /usr/bin/rpm "$IMAGE" "$@" "$FILE"
 }
 header=$(query -qp --qf '%{NAME} %{VERSION} %{ARCH} %{LICENSE}')
-[ "$header" = 'harbour-deejayfish 1.1.25 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
+[ "$header" = 'harbour-deejayd 1.1.26 aarch64 AGPL-3.0-only AND MIT' ] || { printf 'Unexpected RPM header: %s\n' "$header" >&2; exit 1; }
 printf '%s\n' "$header"
 release=$(query -qp --qf '%{RELEASE}')
-case "$release" in 1|1.*) ;; *) echo 'Unexpected RPM release; expected 1.1.25 release 1' >&2; exit 1;; esac
+case "$release" in 1|1.*) ;; *) echo 'Unexpected RPM release; expected 1.1.26 release 1' >&2; exit 1;; esac
 printf 'Release: %s\n' "$release"
 printf '\nRequirements:\n'
 requirements=$(query -qpR)
@@ -22,27 +22,30 @@ printf '\nPayload:\n'
 payload=$(query -qpl)
 printf '%s\n' "$payload"
 # Exactly one app desktop file: only host-specific Deezer registration.
-for member in /usr/share/applications/harbour-deejayfish.desktop \
-              /etc/sailjail/permissions/harbour-deejayfish.profile \
-              /usr/share/harbour-deejayfish/tools/repair-link-chooser.sh \
-              /usr/share/harbour-deejayfish/tools/refresh-link-chooser.sh \
-              /usr/lib/systemd/user/harbour-deejayfish-links.service \
-              /usr/lib/systemd/user/user-session.target.wants/harbour-deejayfish-links.service; do
+for member in /usr/share/applications/harbour-deejayd.desktop \
+              /usr/bin/harbour-deejayd \
+              /usr/share/harbour-deejayd/qml/harbour-deejayd.qml \
+              /usr/share/harbour-deejayd/audio/diagnostic.wav \
+              /etc/sailjail/permissions/harbour-deejayd.profile \
+              /usr/share/harbour-deejayd/tools/repair-link-chooser.sh \
+              /usr/share/harbour-deejayd/tools/refresh-link-chooser.sh \
+              /usr/lib/systemd/user/harbour-deejayd-links.service \
+              /usr/lib/systemd/user/user-session.target.wants/harbour-deejayd-links.service; do
     printf '%s\n' "$payload" | grep -Fx "$member" >/dev/null || { echo "Missing expected link handler file: $member" >&2; exit 1; }
 done
-printf '%s\n' "$payload" | grep -Eq '^/usr/lib(exec)?(64)?/harbour-deejayfish/finish-legacy-cleanup$' ||
-    { echo 'Missing 1.1.11 upgrade helper.' >&2; exit 1; }
-printf '\nUpgrade trigger:\n'
-triggers=$(query -qp --triggers)
-printf '%s\n' "$triggers"
-printf '%s\n' "$triggers" | grep -Eq '^[[:space:]]*triggerun.*harbour-deejayfish = 1\.1\.11[[:space:]]*$' &&
-    printf '%s\n' "$triggers" | grep -Fq '/harbour-deejayfish/finish-legacy-cleanup' ||
-    { echo 'Missing versioned 1.1.11 removal trigger.' >&2; exit 1; }
-if printf '%s\n' "$payload" | grep -E '/harbour-deejayfish-(shared-)?links\.(desktop|profile)$' >/dev/null; then
-    echo 'Obsolete generic browser chooser in RPM' >&2; exit 1
+conflicts=$(query -qp --conflicts)
+for entry in harbour-deejayfish harbour-opendeezer; do
+    printf '%s\n' "$conflicts" | grep -Fxq "$entry" || { echo "Missing package conflict: $entry" >&2; exit 1; }
+done
+obsoletes=$(query -qp --obsoletes)
+if printf '%s\n' "$obsoletes" | grep -Eq '^harbour-deejayfish([[:space:]]|$)'; then
+    echo 'The legacy package must be removed before installing this RPM.' >&2; exit 1
+fi
+if printf '%s\n' "$payload" | grep -Eq '/harbour-deejayfish([/.]|-(shared-)?links[.])|/harbour-deejayd-(shared-)?links[.](desktop|profile)$'; then
+    echo 'Obsolete launcher, profile or files in RPM' >&2; exit 1
 fi
 if [ "${OD_SECURITY_SCAN:-1}" = 1 ]; then
-    printf '%s\n' "$payload" | grep -Fx /usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt >/dev/null || { echo 'Audited scan receipt missing; refusing deployment' >&2; exit 1; }
+    printf '%s\n' "$payload" | grep -Fx /usr/share/harbour-deejayd/build-provenance/govulncheck-passed.txt >/dev/null || { echo 'Audited scan receipt missing; refusing deployment' >&2; exit 1; }
 fi
 printf '\nScriptlets:\n'
 scriptlets=$(query -qp --scripts)

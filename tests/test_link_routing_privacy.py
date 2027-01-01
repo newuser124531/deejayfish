@@ -75,22 +75,29 @@ esac
     def test_no_record_recovers_obsolete_defaults(self):
         self.defaults(ROUTER);self.manage('retire');self.assertEqual(self.values(),(BROWSER,BROWSER))
     def test_package_needs_no_phone_python(self):
-        spec=(ROOT/'rpm/harbour-deejayfish.spec').read_text();self.assertNotIn('Requires: python3',spec)
+        spec=(ROOT/'rpm/harbour-deejayd.spec').read_text();self.assertNotIn('Requires: python3',spec)
         self.assertFalse((ROOT/'tools/link-routing.py').exists());self.assertFalse((ROOT/'tools/link-routing.sh').exists())
         subprocess.run(['sh','-n',str(ROOT/'tools/retire-link-chooser.sh')],check=True)
     def test_only_deezer_host_associations(self):
-        main=configparser.ConfigParser(interpolation=None);main.read(ROOT/'harbour-deejayfish.desktop')
+        main=configparser.ConfigParser(interpolation=None);main.read(ROOT/'harbour-deejayd.desktop')
         types=set(main['Desktop Entry']['MimeType'].strip(';').split(';'))
         self.assertEqual(types,{'x-scheme-handler/deezer','x-url-handler/deezer.com','x-url-handler/www.deezer.com','x-url-handler/link.deezer.com','x-url-handler/deezer.page.link','x-url-handler/dzr.page.link'})
         self.assertEqual(main['Desktop Entry']['Name'],'Deejay D')
         self.assertEqual(main['X-Sailjail']['Permissions'],'Audio;Internet;RemovableMedia;WebView')
-        self.assertEqual([p.name for p in ROOT.glob('*.desktop')],['harbour-deejayfish.desktop'])
+        self.assertEqual([p.name for p in ROOT.glob('*.desktop')],['harbour-deejayd.desktop'])
         self.assertFalse(list((ROOT/'packaging').glob('*links.profile')))
         desktop=main['Desktop Entry']
         self.assertTrue(desktop.getboolean('X-DBusActivatable'))
+        service = 'org.opendeezer.sailfish.OpenDeezer'
+        self.assertEqual(desktop['X-Maemo-Service'], service)
         self.assertEqual(desktop['X-Maemo-Object-Path'], '/org/opendeezer/sailfish/OpenDeezer')
-        self.assertEqual(main['X-Sailjail']['ExecDBus'], '/usr/bin/harbour-deejayfish')
-        spec = (ROOT/'rpm/harbour-deejayfish.spec').read_text()
+        self.assertEqual(desktop['X-Maemo-Method'], service + '.openUrl')
+        self.assertIn(service, (ROOT/'src/linkbridge.h').read_text())
+        self.assertIn(service, (ROOT/'src/linkbridge.cpp').read_text())
+        self.assertEqual((ROOT/'packaging/harbour-deejayd.profile').read_text().splitlines()[-1],
+                         'dbus-user.talk org.sailfishos.browser.ui')
+        self.assertEqual(main['X-Sailjail']['ExecDBus'], '/usr/bin/harbour-deejayd')
+        spec = (ROOT/'rpm/harbour-deejayd.spec').read_text()
         posttrans = spec.split('%posttrans\n', 1)[1].split('\n%preun', 1)[0]
         self.assertIn('refresh-link-chooser.sh register', posttrans)
     def test_external_links_open_automatically_without_resolver_cookies(self):
@@ -126,7 +133,7 @@ class ChooserCacheTests(unittest.TestCase):
         self.user = root / 'user' / 'applications'
         self.system.mkdir(parents=True)
         self.user.mkdir(parents=True)
-        self.desktop = 'harbour-deejayfish.desktop'
+        self.desktop = 'harbour-deejayd.desktop'
         self.installed = self.system / self.desktop
         self.installed.write_bytes((ROOT / self.desktop).read_bytes())
         self.key = 'x-url-handler/link.deezer.com'
@@ -155,7 +162,7 @@ class ChooserCacheTests(unittest.TestCase):
         self.repair()
         result = cache.read_text()
         self.assertEqual([line for line in result.splitlines() if line.startswith(self.key + '=')], [
-            self.key + '=android-deezer.desktop;harbour-deejayfish.desktop;other-native.desktop;'
+            self.key + '=android-deezer.desktop;harbour-deejayd.desktop;other-native.desktop;'
         ])
         self.assertIn(generic, result.splitlines())
         self.assertEqual(defaults.read_text(), default_contents)
@@ -172,6 +179,35 @@ class ChooserCacheTests(unittest.TestCase):
         self.assertEqual(list(self.user.glob('*.desktop')), [])
         self.assertTrue(self.installed.is_file())
         self.assertIn(self.key + '=android-deezer.desktop;' + self.desktop + ';', cache.read_text())
+
+    def test_clean_install_retires_old_deezer_cache_entries_and_symlink(self):
+        old = 'harbour-deejayfish.desktop'
+        local = self.user / old
+        local.symlink_to(self.system / old)
+        cache = self.user / 'mimeinfo.cache'
+        generic = 'x-scheme-handler/https=harbour-tubefish-links.desktop;'
+        cache.write_text('[MIME Cache]\n' + self.key + '=android-deezer.desktop;' + old + ';\n' + generic + '\n')
+        with (self.system / 'mimeinfo.cache').open('a') as exported:
+            exported.write(self.key + '=' + old + ';\n')
+        self.repair()
+        result = cache.read_text()
+        self.assertFalse(local.is_symlink())
+        self.assertNotIn(old, result)
+        self.assertIn(self.key + '=android-deezer.desktop;' + self.desktop + ';other-native.desktop;', result)
+        self.assertIn(generic, result)
+        self.repair()
+        self.assertEqual(cache.read_text(), result)
+
+    def test_legacy_user_launcher_is_left_intact(self):
+        old = 'harbour-deejayfish.desktop'
+        local = self.user / old
+        content = '[Desktop Entry]\nName=My Link Handler\n'
+        local.write_text(content)
+        cache = self.user / 'mimeinfo.cache'
+        cache.write_text('[MIME Cache]\n' + self.key + '=' + old + ';\n')
+        self.repair()
+        self.assertEqual(local.read_text(), content)
+        self.assertIn(old + ';', cache.read_text())
 
     def test_preserves_a_user_supplied_launcher(self):
         local = self.user / self.desktop
@@ -212,37 +248,37 @@ class PackagedChooserTests(unittest.TestCase):
         path.chmod(0o755)
 
     def test_rpm_queues_bounded_systemd_jobs(self):
-        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
-        worker = '/bin/sh /usr/share/harbour-deejayfish/tools/refresh-link-chooser.sh'
+        spec = (ROOT / 'rpm/harbour-deejayd.spec').read_text()
+        worker = '/bin/sh /usr/share/harbour-deejayd/tools/refresh-link-chooser.sh'
         with tempfile.TemporaryDirectory() as temp:
             commands = Path(temp)
             self.stub(commands, 'systemd-run', 'printf "%s\\n" "$*"\n')
             for hook, next_hook, installed, expected in (
                 ('posttrans', 'preun', '1', ['--quiet --no-block --service-type=oneshot --property=TimeoutStartSec=30s --property=TimeoutStopSec=3s ' + worker + ' register']),
                 ('preun', 'postun', '0', ['--quiet --wait --service-type=oneshot --property=TimeoutStartSec=20s --property=TimeoutStopSec=3s ' + worker + ' unregister']),
-                ('postun', 'triggerun', '0', ['--quiet --no-block --service-type=oneshot --property=TimeoutStartSec=10s --property=TimeoutStopSec=3s /usr/bin/update-desktop-database /usr/share/applications']),
+                ('postun', 'files', '0', ['--quiet --no-block --service-type=oneshot --property=TimeoutStartSec=10s --property=TimeoutStopSec=3s /usr/bin/update-desktop-database /usr/share/applications']),
                 ('preun', 'postun', '1', []),
-                ('postun', 'triggerun', '1', []),
+                ('postun', 'files', '1', []),
             ):
                 with self.subTest(hook=hook, installed=installed):
                     body = spec.split('%' + hook + '\n', 1)[1].split('\n%' + next_hook, 1)[0]
                     self.assertNotRegex(body, r'(?:\bwait\s+\$|\bsleep\b|\btrap\b|&\s*$)')
                     body = body.replace('%{_bindir}/systemd-run', str(commands / 'systemd-run'))
-                    body = body.replace('%{_bindir}', '/usr/bin').replace('%{_datadir}', '/usr/share').replace('%{name}', 'harbour-deejayfish')
+                    body = body.replace('%{_bindir}', '/usr/bin').replace('%{_datadir}', '/usr/share').replace('%{name}', 'harbour-deejayd')
                     run = subprocess.run(['/bin/sh', '-e', '-c', body, hook, installed],
                                          check=True, capture_output=True, text=True, timeout=5)
                     self.assertEqual(run.stdout.splitlines(), expected)
 
     def test_user_session_starts_and_removes_the_packaged_registration(self):
         unit = configparser.ConfigParser()
-        unit.read(ROOT / 'packaging/harbour-deejayfish-links.service')
-        helper = '/bin/sh /usr/share/harbour-deejayfish/tools/repair-link-chooser.sh'
+        unit.read(ROOT / 'packaging/harbour-deejayd-links.service')
+        helper = '/bin/sh /usr/share/harbour-deejayd/tools/repair-link-chooser.sh'
         self.assertEqual(unit['Service']['ExecStart'], helper)
         self.assertEqual(unit['Service']['ExecStop'], helper + ' --remove')
         self.assertTrue(unit['Service'].getboolean('RemainAfterExit'))
         self.assertEqual(unit['Unit']['PartOf'], 'user-session.target')
         self.assertEqual(unit['Install']['WantedBy'], 'user-session.target')
-        spec = (ROOT / 'rpm/harbour-deejayfish.spec').read_text()
+        spec = (ROOT / 'rpm/harbour-deejayd.spec').read_text()
         self.assertIn('install -D -m 0644 tools/repair-link-chooser.sh', spec)
         self.assertIn('install -D -m 0644 tools/refresh-link-chooser.sh', spec)
         self.assertIn('ln -s ../%{name}-links.service', spec)
@@ -260,10 +296,10 @@ class PackagedChooserTests(unittest.TestCase):
                 self.stub(commands, name, body)
             script = worker.replace('/usr/bin/', str(commands) + '/')
             for action, seat, status, expected in (
-                ('register', '1', 0, ['system cache', 'user daemon-reload', 'user --no-block restart harbour-deejayfish-links.service']),
+                ('register', '1', 0, ['system cache', 'user daemon-reload', 'user --no-block restart harbour-deejayd-links.service']),
                 ('register', '0', 0, ['system cache']),
-                ('register', '1', 1, ['system cache', 'user daemon-reload', 'user --no-block restart harbour-deejayfish-links.service']),
-                ('unregister', '1', 0, ['user stop harbour-deejayfish-links.service']),
+                ('register', '1', 1, ['system cache', 'user daemon-reload', 'user --no-block restart harbour-deejayd-links.service']),
+                ('unregister', '1', 0, ['user stop harbour-deejayd-links.service']),
                 ('unregister', '0', 0, []),
             ):
                 with self.subTest(action=action, seat=seat, status=status):

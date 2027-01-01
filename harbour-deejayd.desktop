@@ -2,8 +2,8 @@
 Type=Application
 Name=Deejay D
 Comment=Unofficial Deezer client for Sailfish OS
-Icon=harbour-deejayfish
-Exec=/usr/bin/harbour-deejayfish %U
+Icon=harbour-deejayd
+Exec=/usr/bin/harbour-deejayd %U
 X-DBusActivatable=true
 MimeType=x-scheme-handler/deezer;x-url-handler/deezer.com;x-url-handler/www.deezer.com;x-url-handler/link.deezer.com;x-url-handler/deezer.page.link;x-url-handler/dzr.page.link;
 X-Maemo-Service=org.opendeezer.sailfish.OpenDeezer
@@ -14,5 +14,5 @@ X-Nemo-Application-Type=silica-qt5
 [X-Sailjail]
 OrganizationName=org.opendeezer.sailfish
 ApplicationName=OpenDeezer
-ExecDBus=/usr/bin/harbour-deejayfish
+ExecDBus=/usr/bin/harbour-deejayd
 Permissions=Audio;Internet;RemovableMedia;WebView

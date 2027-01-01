@@ -1,5 +1,5 @@
 TEMPLATE = app
-TARGET = harbour-deejayfish
+TARGET = harbour-deejayd
 QT += core gui qml quick multimedia dbus concurrent network
 CONFIG += c++11 link_pkgconfig
 PKGCONFIG += sailfishapp qt5embedwidget
@@ -13,17 +13,17 @@ qml.files = qml
 qml.path = /usr/share/$$TARGET
 audio.files = audio/diagnostic.wav
 audio.path = /usr/share/$$TARGET/audio
-desktop.files = harbour-deejayfish.desktop
+desktop.files = harbour-deejayd.desktop
 desktop.path = /usr/share/applications
 INSTALLS += target qml audio desktop
 ICON_SIZES = 86 108 128 172
 for(size, ICON_SIZES) {
     item = icon$${size}
-    eval($${item}.files = icons/$${size}x$${size}/harbour-deejayfish.png)
+    eval($${item}.files = icons/$${size}x$${size}/harbour-deejayd.png)
     eval($${item}.path = /usr/share/icons/hicolor/$${size}x$${size}/apps)
     INSTALLS += $$item
 }
 
-linkprofiles.files = packaging/harbour-deejayfish.profile
+linkprofiles.files = packaging/harbour-deejayd.profile
 linkprofiles.path = /etc/sailjail/permissions
 INSTALLS += linkprofiles

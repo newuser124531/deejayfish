@@ -19,13 +19,13 @@ import zipfile
 from select_rpm import select_rpm
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDER = 'newuser-deejay-d-1.1.25'
+FOLDER = 'newuser-deejay-d-1.1.26'
 IMAGE = 'sha256:3238a8434d0c678a3865ea38f2e55c78cca1d86e8deb9a07c0603cb314787008'
 PROVENANCE = ('go-modules.json', 'go.mod', 'go.sum', 'go-version.txt',
               'builder-packages.tsv', 'security-scan-status.txt',
               'govulncheck.txt', 'govulncheck-passed.txt', 'source-sha256sums.txt')
 REV = 'a32bef06b86b0eb7b62f69ca60b2574b3c402e73'
-UPGRADE_RECEIPT = 'rpm-upgrade-sha256.txt'
+INSTALL_RECEIPT = 'rpm-clean-install-sha256.txt'
 
 
 def digest(path):
@@ -100,7 +100,7 @@ def make_bom(modules, go_version):
         components.append(component)
     components.append({'type': 'library', 'name': 'Go standard library', 'version': go_version})
     return {'bomFormat': 'CycloneDX', 'specVersion': '1.5', 'version': 1,
-            'metadata': {'component': {'type': 'application', 'name': 'Newuser Deejay D', 'version': '1.1.25'},
+            'metadata': {'component': {'type': 'application', 'name': 'Newuser Deejay D', 'version': '1.1.26'},
                          'properties': [{'name': 'deejayfish:scope', 'value': 'Resolved Go module inventory; native SDK packages are recorded separately; not a complete native SBOM.'}]},
             'components': components}
 
@@ -125,16 +125,16 @@ def curate(archive, destination):
     rpm_digest = digest(rpm)
     if receipt.is_symlink() or not receipt.is_file() or receipt.read_text().split()[:1] != [rpm_digest]:
         raise ValueError('RPM does not match inspected build receipt')
-    upgrades = rpm.with_name('.verified-upgrades-sha256')
-    upgrade_receipt = f'{rpm_digest}  {rpm.name}\n'
-    if upgrades.is_symlink() or not upgrades.is_file() or upgrades.read_text() != upgrade_receipt:
-        raise ValueError('Run all SDK upgrade checks against this exact RPM before curation')
+    install_check = rpm.with_name('.verified-install-sha256')
+    install_receipt = f'{rpm_digest}  {rpm.name}\n'
+    if install_check.is_symlink() or not install_check.is_file() or install_check.read_text() != install_receipt:
+        raise ValueError('Run the SDK clean-install check against this exact RPM before curation')
     subprocess.run(['sh', str(ROOT / 'tools/inspect-rpm.sh'), str(rpm)],
                    env=dict(os.environ, OD_SECURITY_SCAN='1'), check=True)
-    prefix = 'usr/share/harbour-deejayfish/'
+    prefix = 'usr/share/harbour-deejayd/'
     payload = {name: read_rpm_file(rpm, prefix + 'build-provenance/' + name) for name in PROVENANCE}
     payload['upstream-revision.txt'] = read_rpm_file(rpm, prefix + 'upstream-revision.txt')
-    payload[UPGRADE_RECEIPT] = upgrade_receipt.encode()
+    payload[INSTALL_RECEIPT] = install_receipt.encode()
     if payload['source-sha256sums.txt'] != (ROOT / 'SOURCE-SHA256SUMS').read_bytes():
         raise ValueError('RPM source checksum manifest does not match this source release')
     if payload['upstream-revision.txt'].decode().strip() != 'v3.2.1 ' + REV:

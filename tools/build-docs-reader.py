@@ -90,7 +90,7 @@ def main():
         docs[path]={'title':title,'html':str(soup),'raw':raw,'toc':toc}
     nav=''.join('<details open>'+'<summary>'+html.escape(group)+'</summary>'+''.join('<a href="#'+html.escape(p,quote=True)+'" data-doc="'+html.escape(p,quote=True)+'">'+html.escape(docs[p]['title'])+'</a>' for p in items if p in docs)+'</details>' for group,items in groups.items())
     template=(ROOT/'tools/docs-reader-template.html').read_text(encoding='utf-8')
-    out=template.replace('@@LOGO@@',image_data('icons/128x128/harbour-deejayfish.png')).replace('@@NAV@@',nav).replace('@@COUNT@@',str(len(docs))).replace('@@IMAGES@@',json_script(images)).replace('@@DOCS@@',json_script(docs))
+    out=template.replace('@@LOGO@@',image_data('icons/128x128/harbour-deejayd.png')).replace('@@NAV@@',nav).replace('@@COUNT@@',str(len(docs))).replace('@@IMAGES@@',json_script(images)).replace('@@DOCS@@',json_script(docs))
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(out,encoding='utf-8')
     print(f'{len(docs)} documents, {len(images)} images: {output}')

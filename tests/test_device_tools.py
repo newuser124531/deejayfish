@@ -27,8 +27,8 @@ class DeviceToolTests(unittest.TestCase):
     def test_unique_exact_executable(self):
         for script in ('security-device.sh', 'device-metrics.sh'):
             with self.subTest(script=script):
-                result = self.run_lookup(script, {100: '/usr/bin/harbour-deejayfish',
-                    101: '/usr/bin/harbour-deejayfish-helper', 102: '/usr/bin/harbour-opendeezer',
+                result = self.run_lookup(script, {100: '/usr/bin/harbour-deejayd',
+                    101: '/usr/bin/harbour-deejayd-helper', 102: '/usr/bin/harbour-opendeezer',
                     103: None})
                 self.assertEqual(result.returncode, 0)
                 self.assertEqual(result.stdout.strip(), '100')
@@ -36,15 +36,15 @@ class DeviceToolTests(unittest.TestCase):
     def test_missing_or_ambiguous_executable(self):
         for script in ('security-device.sh', 'device-metrics.sh'):
             for executables in ({}, {100: None}, {100: '/usr/bin/harbour-opendeezer'},
-                    {100: '/usr/bin/harbour-deejayfish', 101: '/usr/bin/harbour-deejayfish'}):
+                    {100: '/usr/bin/harbour-deejayd', 101: '/usr/bin/harbour-deejayd'}):
                 with self.subTest(script=script, executables=executables):
                     result = self.run_lookup(script, executables)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertEqual(result.stdout, '')
 
     def test_legacy_package_conflict_and_entrypoint(self):
-        self.assertIn('Conflicts: harbour-opendeezer', (ROOT / 'rpm/harbour-deejayfish.spec').read_text())
-        self.assertTrue((ROOT / 'qml/harbour-deejayfish.qml').is_file())
+        self.assertIn('Conflicts: harbour-opendeezer', (ROOT / 'rpm/harbour-deejayd.spec').read_text())
+        self.assertTrue((ROOT / 'qml/harbour-deejayd.qml').is_file())
         self.assertFalse((ROOT / 'qml/harbour-opendeezer.qml').exists())
         for script in ('security-device.sh', 'device-metrics.sh'):
             subprocess.run(['sh', '-n', str(ROOT / 'tools' / script)], check=True)

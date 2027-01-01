@@ -1,11 +1,11 @@
-Name: harbour-deejayfish
+Name: harbour-deejayd
 Summary: Unofficial Deezer client for Sailfish OS
-Version: 1.1.25
+Version: 1.1.26
 Release: 1
 Group: Qt/Qt
 License: AGPL-3.0-only AND MIT
 ExclusiveArch: aarch64
-URL: https://github.com/newuser124531/deejayfish
+URL: https://github.com/newuser124531/harbour-deejayd
 Source0: %{name}-%{version}.tar.gz
 BuildRequires: pkgconfig(sailfishapp)
 BuildRequires: pkgconfig(qt5embedwidget)
@@ -32,6 +32,7 @@ Requires(preun): %{_bindir}/systemd-run
 Requires(postun): desktop-file-utils
 Requires(postun): %{_bindir}/systemd-run
 Conflicts: harbour-opendeezer
+Conflicts: harbour-deejayfish
 
 %description
 Unofficial Deezer client for Sailfish OS. Browse and play music, use native
@@ -43,7 +44,7 @@ available where supported. Newuser Deejay D uses the OpenDeezer engine.
 for link in /proc/[0-9]*/exe; do
     target=$(readlink "$link" 2>/dev/null) || continue
     case "$target" in
-        /usr/bin/harbour-deejayfish|/usr/bin/harbour-deejayfish\ \(deleted\))
+        /usr/bin/harbour-deejayd|/usr/bin/harbour-deejayd\ \(deleted\)|/usr/bin/harbour-deejayfish|/usr/bin/harbour-deejayfish\ \(deleted\))
             echo 'Close Deejay D before installing.' >&2
             exit 1;;
     esac
@@ -62,8 +63,6 @@ g++ -std=c++11 -fPIC $(pkg-config --cflags Qt5Core) tests/link_routing.cpp -o li
 ./link-routing-test
 g++ -std=c++11 -fPIC $(pkg-config --cflags Qt5Core) tests/offline_storage.cpp src/offlinestorage.cpp -o offline-storage-test $(pkg-config --libs Qt5Core)
 ./offline-storage-test
-g++ -std=c++11 -O2 -Wall -Wextra -Werror -fPIE -pie -pthread -fstack-protector-strong \
-    -D_FORTIFY_SOURCE=2 packaging/finish-legacy-cleanup.cpp -o finish-legacy-cleanup
 sh tools/build-core.sh
 %qmake5
 %make_build
@@ -85,12 +84,11 @@ install -m 0644 README.md START-HERE.md PRIVACY.md SECURITY.md THIRD-PARTY-NOTIC
 install -d %{buildroot}%{_datadir}/%{name}/documentation/docs %{buildroot}%{_datadir}/%{name}/documentation/tests %{buildroot}%{_datadir}/%{name}/documentation/icons/128x128 %{buildroot}%{_datadir}/%{name}/documentation/icons/172x172
 install -m 0644 docs/*.md %{buildroot}%{_datadir}/%{name}/documentation/docs/
 install -m 0644 tests/DEVICE-TESTS.md %{buildroot}%{_datadir}/%{name}/documentation/tests/
-install -m 0644 icons/128x128/harbour-deejayfish.png %{buildroot}%{_datadir}/%{name}/documentation/icons/128x128/
-install -m 0644 icons/172x172/harbour-deejayfish.png %{buildroot}%{_datadir}/%{name}/documentation/icons/172x172/
+install -m 0644 icons/128x128/harbour-deejayd.png %{buildroot}%{_datadir}/%{name}/documentation/icons/128x128/
+install -m 0644 icons/172x172/harbour-deejayd.png %{buildroot}%{_datadir}/%{name}/documentation/icons/172x172/
 
 install -D -m 0644 tools/repair-link-chooser.sh %{buildroot}%{_datadir}/%{name}/tools/repair-link-chooser.sh
 install -D -m 0644 tools/refresh-link-chooser.sh %{buildroot}%{_datadir}/%{name}/tools/refresh-link-chooser.sh
-install -D -m 0755 finish-legacy-cleanup %{buildroot}%{_libexecdir}/%{name}/finish-legacy-cleanup
 install -D -m 0644 packaging/%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/%{name}-links.service
 install -d %{buildroot}%{_prefix}/lib/systemd/user/user-session.target.wants
 ln -s ../%{name}-links.service %{buildroot}%{_prefix}/lib/systemd/user/user-session.target.wants/%{name}-links.service
@@ -119,21 +117,9 @@ if [ "$1" -eq 0 ]; then
         echo 'Newuser Deejay D: application MIME cache refresh could not be queued.' >&2
 fi
 
-%triggerun -- %{name} = 1.1.11
-# RPM runs this after installing our files and before the outgoing 1.1.11 hooks.
-# Bind the independent service to this particular RPM process and its lifetime.
-rpm_pid=$PPID
-rpm_start=$(awk '$2 == "(rpm)" { print $22 }' /proc/"$rpm_pid"/stat 2>/dev/null) || exit 0
-[ -n "$rpm_start" ] || exit 0
-%{_bindir}/systemd-run --quiet --no-block --service-type=oneshot \
-    --property=TimeoutStartSec=40s --property=TimeoutStopSec=3s \
-    %{_libexecdir}/%{name}/finish-legacy-cleanup "$rpm_pid" "$rpm_start" ||
-    echo 'Newuser Deejay D: could not start the 1.1.11 upgrade helper.' >&2
-
 %files
 %license LICENSE LICENSE.bootstrap build/core/upstream-LICENSE
 %{_bindir}/%{name}
-%{_libexecdir}/%{name}/finish-legacy-cleanup
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %{_prefix}/lib/systemd/user/%{name}-links.service

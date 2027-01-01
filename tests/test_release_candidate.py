@@ -28,17 +28,17 @@ class ReleaseCandidateTests(unittest.TestCase):
 
     def test_branding_and_identity(self):
         desktop = configparser.ConfigParser(interpolation=None)
-        desktop.read(ROOT / 'harbour-deejayfish.desktop')
+        desktop.read(ROOT / 'harbour-deejayd.desktop')
         self.assertEqual(desktop['Desktop Entry']['Name'], 'Deejay D')
         self.assertEqual(desktop['X-Sailjail']['ApplicationName'], 'OpenDeezer')
         source = (ROOT / 'src/main.cpp').read_text()
         self.assertIn('setApplicationDisplayName(QStringLiteral("Newuser Deejay D"))', source)
         self.assertIn('setApplicationName(QStringLiteral("OpenDeezer"))', source)
-        self.assertIn('Release: 1', (ROOT / 'rpm/harbour-deejayfish.spec').read_text())
+        self.assertIn('Release: 1', (ROOT / 'rpm/harbour-deejayd.spec').read_text())
         self.assertIn('return QGuiApplication::applicationDisplayName();', (ROOT / 'src/mpris.h').read_text())
 
     def test_selected_deejayfish_svg(self):
-        root = ET.parse(ROOT / 'branding/deejayfish.svg').getroot()
+        root = ET.parse(ROOT / 'branding/deejayd.svg').getroot()
         ns = {'s': 'http://www.w3.org/2000/svg'}
         self.assertEqual(root.attrib['viewBox'], '0 0 256 256')
         self.assertEqual(root.find('s:title', ns).text, 'Deejay')
@@ -52,7 +52,7 @@ class ReleaseCandidateTests(unittest.TestCase):
         for name in ('build.sh', 'deploy.sh', 'tools/inspect-rpm.sh', 'tools/build-core.sh'):
             self.assertIn('${OD_SECURITY_SCAN:-1}', (ROOT / name).read_text())
         self.assertIn('shasum -a 256 -c SOURCE-SHA256SUMS', (ROOT / 'build.sh').read_text())
-        self.assertIn('source-sha256sums.txt', (ROOT / 'rpm/harbour-deejayfish.spec').read_text())
+        self.assertIn('source-sha256sums.txt', (ROOT / 'rpm/harbour-deejayd.spec').read_text())
 
     def test_curated_go_inventory(self):
         main = {'Path': 'github.com/Cycl0o0/OpenDeezer/v3', 'Main': True}

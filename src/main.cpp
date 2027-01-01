@@ -19,9 +19,10 @@
 static int runApplication(int argc, char *argv[], bool &restart)
 {
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
+    // Keep the Sailjail and Qt storage identity used by the preceding package.
     app->setOrganizationName(QStringLiteral("org.opendeezer.sailfish"));
     app->setApplicationName(QStringLiteral("OpenDeezer"));
-    app->setApplicationVersion(QStringLiteral("1.1.25"));
+    app->setApplicationVersion(QStringLiteral("1.1.26"));
     app->setApplicationDisplayName(QStringLiteral("Newuser Deejay D"));
     qmlRegisterType<Player>("OpenDeezer.Diagnostics", 1, 0, "DiagnosticPlayer");
 
@@ -114,7 +115,7 @@ int main(int argc, char *argv[])
     // The view, Engine (including its workers and profile lock), and Qt
     // application have all been destroyed before replacing this process image.
     if (restart) {
-        DeejayFishLifecycle::replaceImage("/usr/bin/harbour-deejayfish");
+        DeejayFishLifecycle::replaceImage("/usr/bin/harbour-deejayd");
         // If this platform disallows re-exec, exit safely; the saved selection
         // (or signed-out state) is recovered by opening the normal launcher.
         std::fputs("Newuser Deejay D: automatic relaunch unavailable; reopen from the launcher.\n",stderr);

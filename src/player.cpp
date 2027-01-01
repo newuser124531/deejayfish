@@ -12,7 +12,7 @@
 #include <QtGlobal>
 
 namespace {
-const char samplePath[] = "/usr/share/harbour-deejayfish/audio/diagnostic.wav";
+const char samplePath[] = "/usr/share/harbour-deejayd/audio/diagnostic.wav";
 }
 
 Player::Player(QObject *parent) : QObject(parent)

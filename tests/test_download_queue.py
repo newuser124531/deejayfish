@@ -61,5 +61,5 @@ class DownloadQueueTests(unittest.TestCase):
             self.assertIn('engine.'+name,q);self.assertIn(name,H)
         self.assertIn('if(!localDataUnlocked_)return {};',body('downloadQueue','downloadEstimate'))
     def test_removable_media_permission_and_storage_identity(self):
-        d=(ROOT/'harbour-deejayfish.desktop').read_text()
+        d=(ROOT/'harbour-deejayd.desktop').read_text()
         self.assertIn('Permissions=Audio;Internet;RemovableMedia;WebView',d);self.assertIn('ApplicationName=OpenDeezer',d)

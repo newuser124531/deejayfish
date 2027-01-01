@@ -1,7 +1,7 @@
 #!/bin/sh
 # Normal-user, read-only audit. Never read or print the session, URL or logs.
 set -eu
-name=harbour-deejayfish
+name=harbour-deejayd
 fail=0
 rpm -q "$name"
 if rpm -V "$name"; then echo 'PASS installed RPM verification'; else echo 'FAIL RPM verification (review reported differences)'; fail=1; fi
@@ -38,15 +38,15 @@ elif [ -d "$base/profiles" ]; then
 else
  echo 'SKIP linked profile storage not present'
 fi
-if [ -r /usr/share/harbour-deejayfish/build-provenance/security-scan-status.txt ]; then cat /usr/share/harbour-deejayfish/build-provenance/security-scan-status.txt; else echo 'UNVERIFIED build scan status missing'; fail=1; fi
-if [ ! -r /usr/share/harbour-deejayfish/build-provenance/govulncheck-passed.txt ]; then echo 'FAIL audited Go scan receipt missing'; fail=1; fi
+if [ -r /usr/share/harbour-deejayd/build-provenance/security-scan-status.txt ]; then cat /usr/share/harbour-deejayd/build-provenance/security-scan-status.txt; else echo 'UNVERIFIED build scan status missing'; fail=1; fi
+if [ ! -r /usr/share/harbour-deejayd/build-provenance/govulncheck-passed.txt ]; then echo 'FAIL audited Go scan receipt missing'; fail=1; fi
 # Match the full executable path, not a truncated comm name or pidof option.
 # Refuse ambiguous or inaccessible matches; do not select an arbitrary PID.
 find_app_pid(){
  found=''
  for link in /proc/[0-9]*/exe; do
   target=$(readlink "$link" 2>/dev/null) || continue
-  [ "$target" = /usr/bin/harbour-deejayfish ] || continue
+  [ "$target" = /usr/bin/harbour-deejayd ] || continue
   candidate=${link%/exe}; candidate=${candidate##*/}
   case "$candidate" in ''|*[!0-9]*) continue;; esac
   [ -z "$found" ] || return 1

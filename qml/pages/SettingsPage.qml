@@ -126,7 +126,7 @@ DeejayPage {
                 }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Local audio test"); glyph: "icon-m-play"; onClicked: pageStack.push(Qt.resolvedUrl("DiagnosticPage.qml")) }
                 ActionRow { title: I18n.t(engine.uiLanguage,"Pending library changes"); subtitle: String(engine.pendingChanges.length); glyph: "icon-m-transfer"; visible: engine.localDataUnlocked; onClicked: pageStack.push(Qt.resolvedUrl("PendingChangesPage.qml")) }
-                ActionRow { title: I18n.t(engine.uiLanguage,"Project repository"); glyph: "icon-m-link"; onClicked: Qt.openUrlExternally("https://github.com/newuser124531/deejayfish") }
+                ActionRow { title: I18n.t(engine.uiLanguage,"Project repository"); glyph: "icon-m-link"; onClicked: Qt.openUrlExternally("https://github.com/newuser124531/harbour-deejayd") }
             } } }
             Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.notice.length>0; text: page.notice; font.pixelSize: Theme.fontSizeSmall*engine.uiTextScale; wrapMode: Text.Wrap; color: Theme.highlightColor }
         }

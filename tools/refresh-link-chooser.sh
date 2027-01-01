@@ -14,13 +14,13 @@ case "${1:-}" in
         /usr/bin/update-desktop-database /usr/share/applications || cache_status=$?
         if has_sailfish_session; then
             /usr/bin/systemctl-user daemon-reload
-            /usr/bin/systemctl-user --no-block restart harbour-deejayfish-links.service
+            /usr/bin/systemctl-user --no-block restart harbour-deejayd-links.service
         fi
         exit "$cache_status"
         ;;
     unregister)
         if has_sailfish_session; then
-            exec /usr/bin/systemctl-user stop harbour-deejayfish-links.service
+            exec /usr/bin/systemctl-user stop harbour-deejayd-links.service
         fi
         ;;
     *)

@@ -28,5 +28,5 @@ class IntegrationSourceTests(unittest.TestCase):
         self.assertIn('SailfishApp::createView()',s)
         self.assertIn('org.mpris.MediaPlayer2.harbour_deejayfish',s)
         self.assertIn('QDBusConnection::ExportAdaptors',s)
-        self.assertIn('libdeezercore.a',(ROOT/'harbour-deejayfish.pro').read_text())
+        self.assertIn('libdeezercore.a',(ROOT/'harbour-deejayd.pro').read_text())
 if __name__=='__main__': unittest.main()

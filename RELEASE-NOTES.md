@@ -1,8 +1,7 @@
 Unofficial Deezer client for Sailfish OS
 
-- Resume interrupted streams on the new connection and retry read-only track requests during a Wi-Fi or mobile data handoff.
-- Reload the current track’s cover if it stalled during the handoff.
+- The RPM and GitHub repository are now `harbour-deejayd`. The Sailfish launcher shows **Deejay D**.
+- Deezer links use the existing Sailjail and D-Bus identity. The new chooser replaces stale references to the old launcher.
+- To switch in Harpoon, close and uninstall `harbour-deejayfish`, remove its old Harpoon entry, then add `https://github.com/newuser124531/harbour-deejayd` with **Include prereleases** enabled.
 
-Close the app before updating.
-
-[Installation and updates](https://github.com/newuser124531/deejayfish/blob/v1.1.25/docs/INSTALLATION.md) · [Getting started](https://github.com/newuser124531/deejayfish/blob/v1.1.25/START-HERE.md)
+[Installation and updates](https://github.com/newuser124531/harbour-deejayd/blob/v1.1.26/docs/INSTALLATION.md) · [Getting started](https://github.com/newuser124531/harbour-deejayd/blob/v1.1.26/START-HERE.md)

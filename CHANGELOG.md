@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.26
+
+- Rename the RPM and GitHub repository to `harbour-deejayd`.
+- Preserve the Sailjail identity, Deezer link callback and account storage. Replace stale chooser references to the old package when registering links.
+
 ## 1.1.25
 
 - Reconnect interrupted audio and track lookups when Sailfish switches between Wi-Fi and mobile data.

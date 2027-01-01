@@ -6,8 +6,8 @@ PartOf=user-session.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/bin/sh /usr/share/harbour-deejayfish/tools/repair-link-chooser.sh
-ExecStop=/bin/sh /usr/share/harbour-deejayfish/tools/repair-link-chooser.sh --remove
+ExecStart=/bin/sh /usr/share/harbour-deejayd/tools/repair-link-chooser.sh
+ExecStop=/bin/sh /usr/share/harbour-deejayd/tools/repair-link-chooser.sh --remove
 TimeoutStartSec=15
 TimeoutStopSec=15
 
