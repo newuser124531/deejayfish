@@ -18,9 +18,12 @@ branding/deejayd.svg
 build.sh
 deploy.sh
 docs/ARCHITECTURE.md
+docs/BRANDING.md
 docs/BUILDING.md
+docs/CC-BY-3.0.txt
 docs/COMPATIBILITY.md
 docs/DEPENDENCIES.md
+docs/DEVELOPING.md
 docs/HOST-VALIDATION-1.0.0.md
 docs/HOST-VALIDATION-1.1.0.md
 docs/HOST-VALIDATION-1.1.1.md
@@ -33,8 +36,10 @@ docs/INSTALLATION.md
 docs/INTERFACE.md
 docs/LANGUAGES.md
 docs/MAINTENANCE.md
+docs/README.md
 docs/SCREENSHOTS.md
 docs/USER-GUIDE.md
+docs/USING.md
 docs/screenshots/album-actions.png
 docs/screenshots/album-sort.png
 docs/screenshots/album.png

@@ -37,16 +37,21 @@ class ReleaseCandidateTests(unittest.TestCase):
         self.assertIn('Release: 1', (ROOT / 'rpm/harbour-deejayd.spec').read_text())
         self.assertIn('return QGuiApplication::applicationDisplayName();', (ROOT / 'src/mpris.h').read_text())
 
-    def test_selected_deejayfish_svg(self):
+    def test_deejay_d_suite_svg(self):
         root = ET.parse(ROOT / 'branding/deejayd.svg').getroot()
         ns = {'s': 'http://www.w3.org/2000/svg'}
-        self.assertEqual(root.attrib['viewBox'], '0 0 256 256')
-        self.assertEqual(root.find('s:title', ns).text, 'Deejay')
-        self.assertIsNotNone(root.find('s:g/s:circle', ns))
-        badge = root.find('s:g[s:rect]', ns)
-        self.assertIsNotNone(badge)
-        self.assertEqual(badge.find('s:path', ns).attrib['fill'], '#7223BD')
-        self.assertIsNotNone(root.find('s:defs/s:linearGradient', ns))
+        self.assertEqual(root.attrib['viewBox'], '0 0 86 86')
+        self.assertEqual(root.find('s:title', ns).text, 'Newuser Deejay D')
+        gradient = root.find('s:defs/s:linearGradient', ns)
+        self.assertEqual(gradient.attrib['id'], 'deejay-tile')
+        self.assertEqual(root.find('s:path', ns).attrib['fill'], 'url(#deejay-tile)')
+        record, badge = root.findall('s:g', ns)
+        self.assertEqual([path.attrib['fill-rule'] for path in record.findall('s:path', ns)],
+                         ['evenodd', 'evenodd'])
+        self.assertEqual(badge.attrib['aria-label'], 'D')
+        self.assertIsNotNone(badge.find('s:rect', ns))
+        self.assertEqual(badge.find('s:path', ns).attrib['fill'], '#70349B')
+        self.assertIsNone(root.find('.//s:image', ns))
 
     def test_audit_default_and_source_manifest(self):
         for name in ('build.sh', 'deploy.sh', 'tools/inspect-rpm.sh', 'tools/build-core.sh'):

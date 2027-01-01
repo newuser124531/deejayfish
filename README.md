@@ -2,17 +2,11 @@
 
 **Unofficial Deezer client for Sailfish OS**
 
-<img src="icons/128x128/harbour-deejayd.png" width="88" alt="Newuser Deejay D icon">
+<img src="icons/172x172/harbour-deejayd.png" width="96" height="96" alt="Newuser Deejay D icon">
 
 Newuser Deejay D brings your Deezer library and playback to the native Sailfish interface. It requires a valid paid Deezer subscription. The app was previously named DeejayFish and appears as **Deejay D** in the Sailfish launcher.
 
-<p>
-<a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="210" alt="Home with library shortcuts and saved albums"></a>
-<a href="docs/screenshots/discover.png"><img src="docs/screenshots/discover.png" width="210" alt="Discover with Flow, moods and recommendations"></a>
-<a href="docs/screenshots/album.png"><img src="docs/screenshots/album.png" width="210" alt="Album with numbered songs and playback controls"></a>
-</p>
-
-[Full screenshot gallery](docs/SCREENSHOTS.md)
+*New screenshots are pending.*
 
 ## Features
 
@@ -26,13 +20,13 @@ Newuser Deejay D brings your Deezer library and playback to the native Sailfish 
 
 Newuser Deejay D targets **Sailfish OS 5.2 on ARM64**. Close the app before updating.
 
-**Harpoon**
+### Harpoon
 
 1. Allow untrusted software in Sailfish settings, then install the appropriate ARM64 RPM for Harpoon. [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest)
 2. In Harpoon, pull down and choose **Add app**. Paste `https://github.com/newuser124531/harbour-deejayd`.
 3. If `harbour-deejayfish` is installed, close and uninstall it first, then remove its old Harpoon entry. Add the address above and use **Install** for `harbour-deejayd`. Turn on **Include prereleases** to see test builds.
 
-**Direct from GitHub**
+### GitHub directly
 
 Download the `harbour-deejayd` ARM64 RPM and `SHA256SUMS` from the same release. Verify the RPM checksum, then open the RPM from your browser’s downloads or **Settings → Transfers** and confirm installation. [Newuser Deejay D releases](https://github.com/newuser124531/harbour-deejayd/releases)
 
@@ -64,7 +58,11 @@ Newuser Deejay D is an independent, unofficial and unendorsed project. Deezer pr
 
 The app’s source is licensed under AGPL-3.0-only. The bootstrap component is licensed under MIT. Third-party components retain their respective licences. [AGPL-3.0](LICENSE) · [MIT bootstrap licence](LICENSE.bootstrap) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 
+The app icon adapts Jolla’s Sailfish icon template under Creative Commons Attribution 3.0. [Artwork and attribution](docs/BRANDING.md)
+
 ## Documentation
+
+[Documentation index](docs/README.md) · [Using Newuser Deejay D](docs/USING.md) · [Developing Newuser Deejay D](docs/DEVELOPING.md)
 
 | Using Newuser Deejay D | Developing Newuser Deejay D |
 | --- | --- |
