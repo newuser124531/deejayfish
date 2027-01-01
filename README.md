@@ -6,7 +6,13 @@
 
 Newuser Deejay D brings your Deezer library and playback to the native Sailfish interface. It requires a valid paid Deezer subscription. The app was previously named DeejayFish and appears as **Deejay D** in the Sailfish launcher.
 
-*New screenshots are pending.*
+<p>
+<a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="210" alt="Home with library shortcuts and saved albums"></a>
+<a href="docs/screenshots/discover.png"><img src="docs/screenshots/discover.png" width="210" alt="Discover with Flow, moods and recommendations"></a>
+<a href="docs/screenshots/album.png"><img src="docs/screenshots/album.png" width="210" alt="Album with numbered songs and playback controls"></a>
+</p>
+
+[Full screenshot gallery](docs/SCREENSHOTS.md) · Screenshots from earlier builds.
 
 ## Features
 
