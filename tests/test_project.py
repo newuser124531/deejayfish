@@ -25,10 +25,10 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(d['X-Sailjail']['OrganizationName'], 'org.opendeezer.sailfish')
         self.assertEqual(d['X-Sailjail']['ApplicationName'], 'OpenDeezer')
         self.assertEqual(d['X-Sailjail']['Permissions'], 'Audio;Internet;RemovableMedia;WebView')
-        for name in ('org.opendeezer.sailfish', 'OpenDeezer', '1.1.26'):
+        for name in ('org.opendeezer.sailfish', 'OpenDeezer', '1.1.27'):
             self.assertIn('"%s"' % name, (ROOT/'src/main.cpp').read_text())
         spec = (ROOT/'rpm/harbour-deejayd.spec').read_text()
-        for field in ('Name: harbour-deejayd', 'Version: 1.1.26', 'License: AGPL-3.0-only AND MIT', 'ExclusiveArch: aarch64', 'BuildRequires: pkgconfig(Qt5Multimedia)'):
+        for field in ('Name: harbour-deejayd', 'Version: 1.1.27', 'License: AGPL-3.0-only AND MIT', 'ExclusiveArch: aarch64', 'BuildRequires: pkgconfig(Qt5Multimedia)'):
             self.assertIn(field, spec)
         self.assertTrue((ROOT/'LICENSE').is_file())
         self.assertIn('QStandardPaths::AppDataLocation', (ROOT/'src/player.cpp').read_text())
@@ -73,16 +73,16 @@ class ProjectTests(unittest.TestCase):
             arch.mkdir(parents=True)
             with self.assertRaises(ValueError):
                 select_rpm(base)
-            for name in ('harbour-deejayd-debuginfo-1.1.26-1.aarch64.rpm',
+            for name in ('harbour-deejayd-debuginfo-1.1.27-1.aarch64.rpm',
                          'harbour-deejayd-0.1.0-1.aarch64.rpm',
                          'harbour-deejayd-1.1.9-2.1.aarch64.rpm',
                          'harbour-deejayfish-1.1.16-3.2612192318.aarch64.rpm',
-                         'harbour-deejayd-1.1.26-1.1.x86_64.rpm'):
+                         'harbour-deejayd-1.1.27-1.1.x86_64.rpm'):
                 (arch/name).touch()
-            main = arch/'harbour-deejayd-1.1.26-1.1.aarch64.rpm'
+            main = arch/'harbour-deejayd-1.1.27-1.1.aarch64.rpm'
             main.touch()
             self.assertEqual(select_rpm(base), main)
-            (arch/'harbour-deejayd-1.1.26-1.2.aarch64.rpm').touch()
+            (arch/'harbour-deejayd-1.1.27-1.2.aarch64.rpm').touch()
             with self.assertRaises(ValueError):
                 select_rpm(base)
 
@@ -92,7 +92,7 @@ class ProjectTests(unittest.TestCase):
             base.mkdir()
             external = Path(tmp)/'other.rpm'
             external.touch()
-            (base/'harbour-deejayd-1.1.26-1.1.aarch64.rpm').symlink_to(external)
+            (base/'harbour-deejayd-1.1.27-1.1.aarch64.rpm').symlink_to(external)
             with self.assertRaises(ValueError):
                 select_rpm(base)
 
@@ -129,11 +129,11 @@ class DeployTests(unittest.TestCase):
                 p = commands/name
                 p.write_text('#!/bin/sh\n' + text)
                 p.chmod(0o755)
-            fake_build = 'exit 1\n' if fail_build else 'mkdir RPMS\ntouch RPMS/harbour-deejayd-1.1.26-1.1.aarch64.rpm\n'
+            fake_build = 'exit 1\n' if fail_build else 'mkdir RPMS\ntouch RPMS/harbour-deejayd-1.1.27-1.1.aarch64.rpm\n'
             if not fail_build:
-                fake_build += 'shasum -a 256 RPMS/harbour-deejayd-1.1.26-1.1.aarch64.rpm > RPMS/.verified-sha256\n'
+                fake_build += 'shasum -a 256 RPMS/harbour-deejayd-1.1.27-1.1.aarch64.rpm > RPMS/.verified-sha256\n'
             if ambiguous:
-                fake_build += 'touch RPMS/harbour-deejayd-1.1.26-1.2.aarch64.rpm\n'
+                fake_build += 'touch RPMS/harbour-deejayd-1.1.27-1.2.aarch64.rpm\n'
             (base/'build.sh').write_text(fake_build)
             sha = 'a' * 64
             stub('shasum', 'printf "%s  file\\n" ' + sha + '\n')
@@ -182,7 +182,7 @@ esac
                        EXPECTED_SHA=sha, HASH_STATUS=str(1 if mismatch else 2 if fail_remote_hash else 0))
             if resume:
                 (base/'RPMS').mkdir()
-                (base/'RPMS/harbour-deejayd-1.1.26-1.1.aarch64.rpm').touch()
+                (base/'RPMS/harbour-deejayd-1.1.27-1.1.aarch64.rpm').touch()
                 (base/'RPMS/.verified-sha256').write_text(('b'*64 if bad_receipt else sha)+'  file\n')
             result = subprocess.run(['sh', str(base/'deploy.sh')]+(['--resume'] if resume else [])+['defaultuser@phone.invalid'], env=env, capture_output=True, text=True)
             return result.returncode, calls.read_text().splitlines() if calls.exists() else []

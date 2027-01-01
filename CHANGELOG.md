@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.27
+
+- Refresh the repository documentation and Newuser artwork.
+
 ## 1.1.26
 
 - Rename the RPM and GitHub repository to `harbour-deejayd`.

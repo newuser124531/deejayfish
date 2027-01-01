@@ -1,9 +1,9 @@
-# Release acceptance — 1.1.26
+# Release acceptance — 1.1.27
 
 - [ ] Exact source archive and checksums verified.
 - [ ] Host regression suite passed; record skips and limitations.
 - [ ] ARM64 build, module verification, `go vet`, vulnerability scan and RPM inspection succeeded; no phone-side Python dependency.
-- [ ] The disposable SDK checks the package conflict, removes the published 1.1.25 RPM, installs 1.1.26, and verifies the launcher, the preserved D-Bus endpoint and the chooser registration and removal hooks.
+- [ ] The disposable SDK checks the package conflict, removes the published 1.1.25 RPM, installs 1.1.27, and verifies the launcher, the preserved D-Bus endpoint and the chooser registration and removal hooks.
 - [ ] Move existing downloads to ext4 microSD and back. Check an interrupted move, card removal and reconnect, and isolation between profiles.
 - [ ] On Jolla, check pause and resume after idle and after Bluetooth output changes.
 - [ ] Installation or update preserves profile libraries, preferences and saved music.

@@ -27,7 +27,7 @@ cat >"$work/test.sh" <<'CONTAINER'
 set -eu
 export LC_ALL=C
 test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /previous.rpm)" = 'harbour-deejayfish 1.1.25 aarch64'
-test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /candidate.rpm)" = 'harbour-deejayd 1.1.26 aarch64'
+test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' /candidate.rpm)" = 'harbour-deejayd 1.1.27 aarch64'
 
 # Record the actual RPM jobs without relying on a running Sailfish session in
 # the SDK. Chooser cache manipulation is exercised separately by host fixtures.
@@ -86,7 +86,7 @@ rpm -e --nodeps harbour-deejayd
 test ! -e "$desktop"
 test ! -e /usr/lib/systemd/user/user-session.target.wants/harbour-deejayd-links.service
 test "$(grep -c ' /usr/share/harbour-deejayd/tools/refresh-link-chooser.sh unregister$' /tmp/deejayd-systemd-jobs)" = 1
-printf '%s\n' 'Published 1.1.25 removal, fresh 1.1.26 installation, and chooser registration hooks passed.'
+printf '%s\n' 'Published 1.1.25 removal, fresh 1.1.27 installation, and chooser registration hooks passed.'
 CONTAINER
 python3 - "$container" "$work" "$rpm_path" "$image" <<'PY'
 import hashlib

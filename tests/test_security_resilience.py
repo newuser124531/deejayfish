@@ -22,7 +22,7 @@ class SecurityResilience(unittest.TestCase):
    base=pathlib.Path(d); rpm=base/'test.rpm';rpm.touch();fake=base/'docker'
    fake.write_text('''#!/bin/sh
 case "$*" in
- *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayd 1.1.26 aarch64 AGPL-3.0-only AND MIT';;
+ *"%{NAME} %{VERSION} %{ARCH} %{LICENSE}"*) echo 'harbour-deejayd 1.1.27 aarch64 AGPL-3.0-only AND MIT';;
  *"%{RELEASE}"*) echo 1.1;;
  *--conflicts*) printf '%s\n' harbour-deejayfish harbour-opendeezer;;
  *--obsoletes*) :;;

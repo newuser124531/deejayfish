@@ -22,7 +22,7 @@ static int runApplication(int argc, char *argv[], bool &restart)
     // Keep the Sailjail and Qt storage identity used by the preceding package.
     app->setOrganizationName(QStringLiteral("org.opendeezer.sailfish"));
     app->setApplicationName(QStringLiteral("OpenDeezer"));
-    app->setApplicationVersion(QStringLiteral("1.1.26"));
+    app->setApplicationVersion(QStringLiteral("1.1.27"));
     app->setApplicationDisplayName(QStringLiteral("Newuser Deejay D"));
     qmlRegisterType<Player>("OpenDeezer.Diagnostics", 1, 0, "DiagnosticPlayer");
 
